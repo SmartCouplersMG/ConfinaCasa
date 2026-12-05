@@ -439,6 +439,46 @@ def _autoprueba():
               f"mano de obra {r['mano_obra_total']:,.0f} = {r['total'] and format(r['total'], ',.0f')} "
               f"{r['moneda']} · por m² {r['por_m2'] and format(r['por_m2'], ',.0f')} · "
               f"estimable={r['estimable']} (cobertura {r['cobertura_precios']:.0%})")
+    # 4. no es solo para la casa de ejemplo: corre con cualquier planta, y lo que "no incluye" sigue a la casa
+    import copy, proyecto as PRO
+
+    def _1piso(pais):
+        q = copy.deepcopy(M.ejemplo(pais))
+        q["pisos"] = 1
+        for k in ("muros", "vanos", "columnas"):
+            q[k] = [x for x in q[k] if x["piso"] == 1]
+        q["niveles"] = {"1": q["niveles"]["1"]}
+        return q
+
+    incl = _1piso("CO")
+    incl["muros_inclinados"] = [{"id": "I1", "piso": 1, "x0": 0.0, "y0": 4.0, "x1": 3.0, "y1": 8.0,
+                                 "estructural": True, "origen": "cota"}]
+    variados = [
+        ("1 piso", _1piso("CO")), ("1 piso", _1piso("PE")),
+        ("techo de losa", dict(M.ejemplo("CO"), tipo_cubierta="losa_concreto")),
+        ("losa maciza", dict(M.ejemplo("CO"), losa={"tipo": "maciza", "h_mm": 120, "luz_mm": 4000, "apoyo": "simple"})),
+        ("losa aligerada", dict(M.ejemplo("CO"), losa_aligerada={"placa_mm": 50, "vigueta_mm": 100, "separacion_mm": 400})),
+        ("muro inclinado", incl),
+        ("cubierta en L", dict(M.ejemplo("CO"), cubierta_contorno=[[0, 0], [6, 0], [6, 6], [3, 6], [3, 8], [0, 8]])),
+    ]
+    for nombre, q in variados:
+        err, _ = PRO.validar(q)
+        assert not err, (nombre, err[:3])
+        r = presupuesto(q)
+        assert r["area_construida_m2"] > 0 and r["materiales_total"] > 0 and r["mano_obra_total"] > 0, nombre
+        falta = " · ".join(r["no_incluye"])
+        hay_losa = q["pisos"] > 1 or q.get("tipo_cubierta") == "losa_concreto"
+        aligera = hay_losa and M._tipo_losa(q)[0] != "maciza"
+        # no se le nombra al dueño lo que su casa no lleva
+        assert ("cuchillas" in falta) == (q.get("tipo_cubierta", "liviana") == "liviana"), nombre
+        assert ("mano de obra de: aligeramiento" in falta) == aligera, nombre
+        # la línea del relleno del entrepiso se queda SOLO si ese insumo no tiene precio
+        sinp = r["materiales"]["sin_precio"]
+        assert ("aligeramiento del entrepiso (PlacaF" in falta) == any(
+            k in s for s in sinp for k in ("ladrillo de techo", "bloquelon", "perfil entrepiso")), (nombre, sinp)
+        print(f"  {nombre:16} {q['pais']} · {r['area_construida_m2']:6.2f} m² · "
+              f"{r['total'] and format(r['total'], ',.0f') or 'sin total'} {r['moneda']}"
+              f"{' · por m² ' + format(r['por_m2'], ',.0f') if r['por_m2'] else ''}")
     print("autoprueba de presupuesto: OK")
 
 
