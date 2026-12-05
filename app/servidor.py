@@ -883,10 +883,18 @@ def _solo_json(texto):
         texto = texto.strip("`").removeprefix("json").strip()
     try:
         return json.loads(texto, parse_constant=_no_finito)
-    except json.JSONDecodeError:                                   # el modelo puede escribir una frase antes o después del JSON
-        a, b = texto.find("{"), texto.rfind("}")
-        if 0 <= a < b:
-            return json.loads(texto[a:b + 1], parse_constant=_no_finito)
+    except json.JSONDecodeError:                                   # el modelo puede escribir prosa antes o después del JSON,
+        dec, mejor = json.JSONDecoder(parse_constant=_no_finito), None   # a veces con llaves sueltas: el objeto más largo
+        for i, c in enumerate(texto):
+            if c == "{":
+                try:
+                    o, fin = dec.raw_decode(texto, i)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(o, dict) and (mejor is None or fin - i > mejor[0]):
+                    mejor = (fin - i, o)
+        if mejor:
+            return mejor[1]
         raise
 
 
@@ -2883,10 +2891,14 @@ async def leer(request: Request):
         if r is not None:
             return _json_respuesta(200, r)
     bloques, anthropic = await _imagen(request, archivos)
+    pide = [*bloques, {"type": "text", "text": "Transcribe este plano al JSON pedido." + (f"\n\n{contexto}" if contexto else "")}]
     try:
-        lectura = await run_in_threadpool(_llamar, anthropic, LECTOR, [                # no toca el motor: sin candado
-            *bloques,
-            {"type": "text", "text": "Transcribe este plano al JSON pedido." + (f"\n\n{contexto}" if contexto else "")}], ESPERA_LECTOR, "lector")
+        try:
+            lectura = await run_in_threadpool(_llamar, anthropic, LECTOR, pide, ESPERA_LECTOR, "lector")   # no toca el motor: sin candado
+        except json.JSONDecodeError:                                 # respuesta sin JSON legible: un reintento, pidiendo solo el JSON
+            log.warning("lector: JSONDecodeError, se reintenta una vez")
+            pide[-1] = {"type": "text", "text": pide[-1]["text"] + "\n\nResponde SOLO con el objeto JSON, sin texto antes ni después."}
+            lectura = await run_in_threadpool(_llamar, anthropic, LECTOR, pide, ESPERA_LECTOR, "lector")
     except Exception as ex:                                          # el modelo es externo: no se propaga su mensaje
         log.warning("lector: %s", type(ex).__name__)
         raise Falla(502, "el lector no devolvió una lectura utilizable; intente de nuevo o dibuje el plano a mano")

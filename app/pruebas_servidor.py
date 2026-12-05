@@ -1235,6 +1235,18 @@ def prueba_pedido():
         assert post("/api/pedido", {"pais": "CO", "pedido": "x", "plano": malo}, 422)
 
 
+def prueba_solo_json():
+    """Respuesta del lector con prosa y llaves sueltas antes o después del JSON (5-dic: el piso 2 se perdía por esto)."""
+    t = 'Transcribo {x0 a x1} así: {son 4}.\n{"nudos": [{"id": "N1"}], "muros": []}\nListo {fin}'
+    assert S._solo_json(t) == {"nudos": [{"id": "N1"}], "muros": []}
+    assert S._solo_json('{"a": 1}') == {"a": 1}
+    try:
+        S._solo_json("sin json")
+        raise AssertionError("debía fallar")
+    except json.JSONDecodeError:
+        pass
+
+
 def prueba_revisar_ejes():
     """Cadena de ejes del lector (prueba 26R10): forma válida, suma contra la cota total, corrimiento y ejes vacíos."""
     eje = lambda cotas, total=None, ids=None: {"ids": ids or [chr(65 + i) for i in range(len(cotas) + 1)], "cotas": cotas, "total": total}
@@ -1272,7 +1284,7 @@ def prueba_revisar_ejes():
     assert any(e.startswith("ejes:") for e in err), err
 
 
-PRUEBAS = [prueba_salud_y_raiz, prueba_pedido, prueba_presupuesto, prueba_analisis_sismico, prueba_mejorar_torsion, prueba_indagar_y_contexto, prueba_dxf_y_contexto, prueba_revisar_ejes, prueba_recorrido_co, prueba_mejorar_columnas, prueba_mejorar_muros_ia, prueba_redistribuir, prueba_escalera, prueba_mejorar_ia, prueba_cubierta_y_losas, prueba_anillos, prueba_editado_tras_fijar, prueba_peru, prueba_neiva,
+PRUEBAS = [prueba_salud_y_raiz, prueba_solo_json, prueba_pedido, prueba_presupuesto, prueba_analisis_sismico, prueba_mejorar_torsion, prueba_indagar_y_contexto, prueba_dxf_y_contexto, prueba_revisar_ejes, prueba_recorrido_co, prueba_mejorar_columnas, prueba_mejorar_muros_ia, prueba_redistribuir, prueba_escalera, prueba_mejorar_ia, prueba_cubierta_y_losas, prueba_anillos, prueba_editado_tras_fijar, prueba_peru, prueba_neiva,
            prueba_entradas_mal_formadas, prueba_lector, prueba_comparacion, prueba_confirmacion_del_servidor,
            prueba_salvedades_y_escenario, prueba_regla_con_familia_propia, prueba_asistente_con_modelo, prueba_paises_separados,
            prueba_sobre_origen_y_recorte, prueba_revision_codex, prueba_revision_codex_mvp, prueba_revision_codex_mvp5, prueba_catalogo]                       # el catálogo va al final
