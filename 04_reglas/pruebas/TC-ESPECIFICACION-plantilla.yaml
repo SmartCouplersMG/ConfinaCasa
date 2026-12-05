@@ -1,0 +1,185 @@
+# Pruebas de la especificación mínima de columnas, soleras/vigas de amarre y cimiento.
+# Esperados calculados a mano leyendo solo los pasajes aprobados (04_reglas/pasajes/*.yaml),
+# sin abrir motor/ ni ningún .py. Supuestos comunes: φ 8 mm → A = π·8²/4 = 50,27 mm²;
+# estribo 6 mm → A = 28,27 mm² por rama; fy de estribos PE = 420 MPa (no lo da el caso);
+# No. 2 = 6,4 mm, No. 3 = 9,525 mm, No. 4 = 12,7 mm.
+version: 0
+autor: "Esperados: Claude (subagente ciego al código), BORRADOR para revisión de Sergio"
+pruebas:
+
+  - id: TC-ESP-PE-2p
+    funcion: especificacion_pe
+    entradas: {N: 2, t_m: "0.13", losa_h_m: "0.20", acabado: tarrajeado, fy_MPa: 420}
+    esperado:
+      "columna.ancho": 130
+      "columna.peralte_min": 150
+      "columna.area_min": 19500
+      "columna.acero_vertical": "4 φ 8 mm"
+      "columna.acero_vertical_area": 201.06
+      "columna.acero_minimo_0.1fcAc_fy": 79.63
+      "columna.minimo_cuantia_supera_4phi8": false
+      "columna.estribos_piso1": "[] 6 mm: 1 @ 5, 4 @ 10, r @ 25 cm; +2 estribos en la unión solera-columna; @ 10 cm en el sobrecimiento"
+      "columna.estribos_piso2": "[] 1/4\": 1 @ 5, 4 @ 10, r @ 25 cm (piso no agrietado)"
+      "columna.estribo_gancho": "cerrado a 135°, o 1 3/4 de vuelta, o zuncho con gancho 180°"
+      "columna.zona_confinada_min": 450
+      "columna.fc": 17.15
+      "columna.recubrimiento": 20
+      "columna.traslape": "45 db; prohibido en el 1.er entrepiso y en las zonas confinadas de los extremos"
+      "columna.traslape_mm": 360
+      "solera.ancho": 130
+      "solera.peralte_min": 200
+      "solera.acero": "4 φ 8 mm"
+      "solera.acero_minimo_0.1fcAcs_fy": 106.17
+      "solera.estribos_piso1": "[] 6 mm: 1 @ 5, 4 @ 10, r @ 25 cm"
+      "solera.estribos_piso2": "[] 1/4\": 1 @ 5, 4 @ 10, r @ 25 cm (piso no agrietado)"
+      "solera.recubrimiento": 20
+      "cimiento.dimensiones": "no las fija la E.070"
+      "cimiento.requisitos": "columna se vacía desde el borde superior del cimiento (11.7); anclaje recto del vertical penetra en la cimentación (11.9); estribos @ 10 cm en el sobrecimiento (27.3 a.3); juntas rugosas (11.8)"
+    pasajes: ["E070-2006#20.3-20.5", "E070-2006#27.3-a.1", "E070-2006#27.3-a.2", "E070-2006#27.3-a.3", "E070-2006#27.3-b", "E070-2006#27.4c-e", "E070-2006#11.4", "E070-2006#11.5", "E070-2006#11.6", "E070-2006#11.7-11.8", "E070-2006#11.9", "E070-2006#11.10"]
+    calculo: >-
+      Ancho = t = 130 mm (20.3). Ac ≥ 15 t = 15·13 = 195 cm² = 19 500 mm² (27.3 a.1); peralte por área =
+      19 500/130 = 150 mm = mínimo de 20.5 (15 cm) → 150 mm. As mín = 4 φ 8 mm = 201,06 mm² (27.3 a.2);
+      0,1·f'c·Ac/fy = 0,1·17,15·19 500/420 = 79,63 mm² < 201,06 → no supera. Zona confinada = max(45 cm; 1,5 d =
+      22,5 cm) = 450 mm (27.3 a.3). f'c = 17,15 MPa (11.6). Recubrimiento 20 mm al estribo, tarrajeado (11.10).
+      Traslape 45·8 = 360 mm (11.5). Solera: ancho 130 (20.3), peralte = losa = 200 mm (20.4); 0,1·17,15·130·200/420 =
+      106,17 mm² < 201,06 → 4 φ 8 mm (27.3 b y 27.4 d). Estribos 1.er piso 27.3 a.3 / 27.3 b; 2.º piso 27.4 e.
+    dudas:
+      - "s de la zona confinada (27.3 a.3): s3 = d/4 = 37,5 mm → se eleva a 50 mm; s1 con An = (130−40)(150−40) = 9 900 mm², Ac/An = 1,97, tn = 90 mm, Av = 56,55 mm², fy 420 → s1 = 52,9 mm; s2 = 128 mm. El menor (50 mm) es más estricto que el 'mínimo' 1 @ 5, 4 @ 10. ¿La app reporta el patrón mínimo o el s de las fórmulas? Los esperados usan el patrón mínimo."
+      - "27.3 rige columnas del 1.er piso y de pisos superiores agrietados; 27.4 e (¼\") solo pisos superiores no agrietados. Sin análisis, el 2.º piso podría estar agrietado: ¿usar 6 mm también en el 2.º piso por seguridad?"
+      - "fy de estribos no dado; se supuso 420 MPa para s1 y s2."
+      - "Notación '[] 6mm, 1 @ 5, 4@ 10, r @ 25 cm' interpretada según la nota_lectura (lectura habitual; la norma no la explica)."
+      - "Recubrimiento 11.10 se mide al estribo: núcleo 90 × 110 mm, suficiente para 4 φ 8 mm."
+      - "Traslape en 2 pisos: el vertical no puede traslaparse en el 1.er entrepiso, solo en el 2.º y fuera de las zonas confinadas (45 cm de cada extremo)."
+      - "Recubrimiento de la solera: 11.10 dice 'de la armadura', no solo de columnas; se aplicó 20 mm también a la solera (decisión D-1)."
+    revision: aprobada    # Sergio 2026-12-01
+
+  - id: TC-ESP-PE-1p-caravista
+    funcion: especificacion_pe
+    entradas: {N: 1, t_m: "0.13", losa_h_m: "0.17", acabado: caravista, fy_MPa: 420}
+    esperado:
+      "columna.ancho": 130
+      "columna.peralte_min": 150
+      "columna.area_min": 19500
+      "columna.acero_vertical": "4 φ 8 mm"
+      "columna.acero_vertical_area": 201.06
+      "columna.acero_minimo_0.1fcAc_fy": 79.63
+      "columna.minimo_cuantia_supera_4phi8": false
+      "columna.estribos_piso1": "[] 6 mm: 1 @ 5, 4 @ 10, r @ 25 cm; +2 estribos en la unión solera-columna; @ 10 cm en el sobrecimiento"
+      "columna.estribos_piso2": "no aplica"
+      "columna.estribo_gancho": "cerrado a 135°, o 1 3/4 de vuelta, o zuncho con gancho 180°"
+      "columna.zona_confinada_min": 450
+      "columna.fc": 17.15
+      "columna.recubrimiento": 30
+      "columna.traslape": "no se permite traslapar el vertical (1 solo entrepiso = 1.er entrepiso): barra continua"
+      "columna.traslape_mm": 360
+      "solera.ancho": 130
+      "solera.peralte_min": 170
+      "solera.acero": "4 φ 8 mm"
+      "solera.acero_minimo_0.1fcAcs_fy": 90.24
+      "solera.estribos_piso1": "[] 6 mm: 1 @ 5, 4 @ 10, r @ 25 cm"
+      "solera.recubrimiento": 30
+      "cimiento.dimensiones": "no las fija la E.070"
+      "cimiento.requisitos": "columna se vacía desde el borde superior del cimiento (11.7); anclaje recto del vertical penetra en la cimentación (11.9); estribos @ 10 cm en el sobrecimiento (27.3 a.3); juntas rugosas (11.8)"
+    pasajes: ["E070-2006#20.3-20.5", "E070-2006#27.3-a.1", "E070-2006#27.3-a.2", "E070-2006#27.3-a.3", "E070-2006#27.3-b", "E070-2006#11.4", "E070-2006#11.5", "E070-2006#11.6", "E070-2006#11.7-11.8", "E070-2006#11.9", "E070-2006#11.10"]
+    calculo: >-
+      Igual que TC-ESP-PE-2p en columna (130 × 150, Ac 19 500 mm², 4 φ 8 mm > 79,63 mm², zona 450 mm, f'c 17,15).
+      Recubrimiento 30 mm por caravista (11.10). Solera: 130 × 170 (losa 0,17 m, 20.4); 0,1·17,15·130·170/420 =
+      90,24 mm² < 201,06 → 4 φ 8 mm (27.3 b). 1 piso: el único entrepiso es el 1.º, donde 11.5 prohíbe el traslape del
+      vertical; 45 db = 360 mm queda solo para el refuerzo horizontal (solera).
+    dudas:
+      - "Columna angosta en caravista: núcleo al estribo (130−60) × (150−60) = 70 × 90 mm; Ac/An = 3,10; s1 = 56,55·420/(0,3·70·17,15·2,10) = 31,5 mm, s2 = 165 mm, s3 = 50 mm → la fórmula pide estribos a ~3 cm en la zona confinada, impracticable con piedra de ½\". Señal de que 15 cm de peralte es poco con 3 cm de recubrimiento; ¿la app debe sugerir mayor peralte en caravista?"
+      - "Con núcleo de 70 mm, entre estribos de 6 mm quedan 58 mm para 2 barras de 8 mm (42 mm libres): cabe, pero justo."
+      - "'columna.traslape_mm' = 360 se deja como valor de 45 db para el horizontal; para el vertical el esperado es 'no se permite'."
+    revision: aprobada    # Sergio 2026-12-01
+
+  - id: TC-ESP-CO-2p
+    funcion: especificacion_co
+    entradas: {N: 2, t_mm: 120, suelo_humedo: false, entrepiso_losa_maciza: false}
+    esperado:
+      "cimiento.ancho": 300
+      "cimiento.altura": 300
+      "cimiento.acero_longitudinal": "4 No. 4 (ó 12M), fy 420"
+      "cimiento.estribos": "No. 2 a 200 mm, fy 240"
+      "cimiento.anclaje_muros": "No. 3, fy 412 (impreso)"
+      "cimiento.fc": 17
+      "cimiento.recubrimiento_suelo": 50
+      "columna.espesor": 120
+      "columna.area_min": 20000
+      "columna.peralte_min": 166.67
+      "columna.peralte_redondeado": 170
+      "columna.acero_longitudinal": "4 No. 3 (3/8\") ó 10M, o 3 No. 4 (1/2\") ó 12M"
+      "columna.estribos": "cerrados No. 2 (1/4\") ó 6M a 200 mm; los 6 primeros a 100 mm junto a cada elemento horizontal de amarre"
+      "columna.gancho_estribo": "C.7.1.3: 90° + 6db o 135° + 6db = 38 mm (No. 2); 75 mm si se exige gancho sísmico (C.7.1.4)"
+      "columna.remate_vertical": "anclado hasta la parte superior de la viga con gancho de 90°, tope del gancho a ≤ 50 mm de la cara superior"
+      "columna.remate_gancho_12db_No3": 114.3
+      "columna.fc": 17.5
+      "columna.recubrimiento": 20
+      "viga_de_amarre.ancho": 120
+      "viga_de_amarre.area_min": 20000
+      "viga_de_amarre.altura_min": 166.67
+      "viga_de_amarre.altura_redondeada": 170
+      "viga_de_amarre.acero_longitudinal": "4 No. 3 (3/8\") ó 10M en rectángulo"
+      "viga_de_amarre.estribos": "No. 2 (1/4\") ó 6M a 100 mm en los primeros 500 mm de cada extremo, a 200 mm en el resto"
+      "viga_de_amarre.anclaje_extremos": "ganchos de 90° (12db = 114,3 mm con No. 3)"
+      "viga_de_amarre.recubrimiento": 20
+    pasajes: ["NSR10-TituloE#E.2.2.1", "NSR10-TituloE#E.4.2.1", "NSR10-TituloE#E.4.3.2-E.4.3.4", "NSR10-TituloE#E.4.4", "NSR10-TituloE#E.6.2", "NSR10-TituloE#E.6.3.1-E.6.3.2", "NSR10-TituloC#C.7.1", "NSR10-TituloC#C.7.7.1"]
+    calculo: >-
+      Cimiento (Tabla E.2.2-1, mampostería, 2 pisos): 300 × 300 mm, 4 No. 4 fy 420, estribos No. 2 @ 200 fy 240,
+      f'c 17 MPa; recubrimiento al suelo 50 mm (E.6.2.3, suelo seco; decisión de Sergio). Columna (E.4.3.2):
+      espesor = muro = 120; área ≥ 20 000 mm² → peralte = 20 000/120 = 166,67 → 170 mm. Refuerzo E.4.3.4. Gancho de 90°
+      del vertical (E.6.3.2): 12db = 12·9,525 = 114,3 mm (C.7.1.2). f'c 17,5 MPa (E.4.2.1). [Recubrimiento 20 mm: C.7.7.1 (c) 'Losas, muros, viguetas' por decisión de Sergio (30-nov-2026); el subagente había calculado 40 mm ('Vigas, columnas')] Recubrimiento (antes) 40 mm
+      (C.7.7.1 c vigas/columnas, y b expuesto No. 5 y menores; Acta 150). Viga: ancho 120 ≥ 110 y entrepiso no macizo →
+      4 No. 3 en rectángulo (E.4.4.4 a); 170 mm de altura por área (E.4.4.2); estribos E.4.4.4 b; ganchos de 90° (E.4.4.1).
+    dudas:
+      - "Recubrimiento de 40 mm en columna y viga de 120 mm: núcleo exterior de estribos 120 − 80 = 40 mm; dentro de estribos No. 2 quedan 27,2 mm para 2 barras No. 3 (19,05 mm) → 8 mm libres entre barras, menos que el tamaño del agregado. Constructivamente inviable; C.7.7.1 se pensó para elementos del Título C. ¿Mantener 40 mm (Acta 150) o pedir otra decisión?"
+      - "Gancho del estribo: el Título E no lo fija (Acta 183 sin respuesta); C.7.1.4 (gancho sísmico 75 mm) es para estribos de C.21. Se dan las dos opciones."
+      - "Tabla E.2.2-1: fy 412 del acero de anclaje de muros (probable errata de 420)."
+      - "E.4.4.4 b: la luz se cuenta entre columnas o muros transversales; zona de 500 mm en cada extremo de cada luz, no de toda la viga."
+      - "E.4.3.4 b 'primeros seis estribos a 100 mm': no dice si el primero va a 50 o a 100 mm de la viga; zona ≈ 500–600 mm."
+      - "Recubrimiento 50 mm al suelo (E.6.2.3) se aplica a las caras contra el suelo; la cara superior del cimiento no queda definida (¿C.7.7.1?)."
+    revision: aprobada    # Sergio 2026-12-01
+
+  - id: TC-ESP-CO-1p-humedo
+    funcion: especificacion_co
+    entradas: {N: 1, t_mm: 100, suelo_humedo: true, entrepiso_losa_maciza: null}
+    esperado:
+      "cimiento.ancho": 250
+      "cimiento.altura": 200
+      "cimiento.acero_longitudinal": "4 No. 3 (ó 10M), fy 420"
+      "cimiento.estribos": "No. 2 a 200 mm, fy 240"
+      "cimiento.anclaje_muros": "No. 3, fy 412 (impreso)"
+      "cimiento.fc": 17
+      "cimiento.recubrimiento_suelo": 75
+      "columna.espesor": 100
+      "columna.area_min": 20000
+      "columna.peralte_min": 200
+      "columna.peralte_redondeado": 200
+      "columna.acero_longitudinal": "4 No. 3 (3/8\") ó 10M, o 3 No. 4 (1/2\") ó 12M"
+      "columna.estribos": "cerrados No. 2 (1/4\") ó 6M a 200 mm; los 6 primeros a 100 mm junto a cada elemento horizontal de amarre"
+      "columna.gancho_estribo": "C.7.1.3: 90° + 6db o 135° + 6db = 38 mm (No. 2); 75 mm si se exige gancho sísmico (C.7.1.4)"
+      "columna.remate_vertical": "anclado hasta la parte superior de la viga con gancho de 90°, tope del gancho a ≤ 50 mm de la cara superior"
+      "columna.remate_gancho_12db_No3": 114.3
+      "columna.fc": 17.5
+      "columna.recubrimiento": 20
+      "viga_de_amarre.ancho": 100
+      "viga_de_amarre.area_min": 20000
+      "viga_de_amarre.altura_min": 200
+      "viga_de_amarre.altura_redondeada": 200
+      "viga_de_amarre.acero_longitudinal": "2 No. 4 (1/2\") ó 12M, fy ≥ 420 (ancho < 110 mm)"
+      "viga_de_amarre.estribos": "No. 2 (1/4\") ó 6M a 100 mm en los primeros 500 mm de cada extremo, a 200 mm en el resto"
+      "viga_de_amarre.anclaje_extremos": "ganchos de 90° (12db = 152,4 mm con No. 4)"
+      "viga_de_amarre.recubrimiento": 20
+    pasajes: ["NSR10-TituloE#E.2.2.1", "NSR10-TituloE#E.4.2.1", "NSR10-TituloE#E.4.3.2-E.4.3.4", "NSR10-TituloE#E.4.4", "NSR10-TituloE#E.6.2", "NSR10-TituloE#E.6.3.1-E.6.3.2", "NSR10-TituloC#C.7.1", "NSR10-TituloC#C.7.7.1"]
+    calculo: >-
+      Cimiento (Tabla E.2.2-1, mampostería, 1 piso): 250 × 200 mm, 4 No. 3 fy 420, estribos No. 2 @ 200 fy 240, f'c 17;
+      recubrimiento al suelo 75 mm (E.6.2.3, húmedo). Columna: 100 mm; 20 000/100 = 200 mm (ya múltiplo de 5).
+      Remate 12·9,525 = 114,3 mm. Viga: ancho 100 < 110 → 2 No. 4 fy ≥ 420 (E.4.4.4 a); altura 200 mm; anclaje
+      90° con 12·12,7 = 152,4 mm (C.7.1.2). f'c 17,5; [Recubrimiento 20 mm: C.7.7.1 (c) 'Losas, muros, viguetas' por decisión de Sergio (30-nov-2026); el subagente había calculado 40 mm ('Vigas, columnas')] recubrimiento (antes) 40 mm (C.7.7.1).
+    dudas:
+      - "Columna de 100 mm con 40 mm de recubrimiento: núcleo de 20 mm, menor que estribo + barras (2·6,4 + 2·9,525 = 31,9 mm). Físicamente imposible; hay que decidir qué recubrimiento usar en columnas angostas del Título E."
+      - "Viga de 100 mm: mismo problema (20 mm de núcleo) aun con 2 barras No. 4 (12,7 mm)."
+      - "E.4.4.4 a pide refuerzo 'mínimo en dos filas' y simétrico: con 2 barras No. 4 se lee 1 arriba y 1 abajo en el eje; no lo dice explícito."
+      - "Cimiento 250 × 200 con 75 mm a fondo y caras laterales: caja de 100 mm de ancho para el refuerzo; altura útil depende del recubrimiento superior, que E.6.2.3 no fija."
+      - "Viga con 12M en vez de No. 4: 12db = 144 mm."
+      - "E.4.3.2 pide espesor igual al muro: con 100 mm la columna queda de 100 × 200; no hay mínimo de espesor propio en E.4.3.2 (el del muro sale de E.3.5)."
+    revision: aprobada    # Sergio 2026-12-01

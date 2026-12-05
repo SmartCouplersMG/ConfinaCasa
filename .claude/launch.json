@@ -1,0 +1,118 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "app-mvp",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "app/arrancar.py",
+        "--puerto",
+        "8770"
+      ],
+      "port": 8770
+    },
+    {
+      "name": "app-simulada",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "app/arrancar.py",
+        "--puerto",
+        "8771",
+        "--simulado",
+        "05_demo/simulacion_api/pedidos"
+      ],
+      "port": 8771
+    },
+    {
+      "name": "grafo-corpus",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "03_diseno/grafo"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "visor-12x10",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "05_demo/plano_usuario_12x10"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "esquemas-3d",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--directory",
+        "03_diseno/esquemas_3d"
+      ],
+      "port": 8767
+    },
+    {
+      "name": "app-publicada",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "app/arrancar.py",
+        "--puerto",
+        "8780",
+        "--env",
+        ".env.publica"
+      ],
+      "port": 8780
+    },
+    {
+      "name": "app-con-codigo-prueba",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:CODIGO_ACCESO='jurado-prueba'; $env:TOPE_IA_DIA='3'; $env:LIMITE_MINUTO='60'; python -X utf8 app/arrancar.py --puerto 8773 --sin-chat"
+      ],
+      "port": 8773
+    },
+    {
+      "name": "visor3d-prueba",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "app/arrancar.py",
+        "--puerto",
+        "8772",
+        "--sin-chat"
+      ],
+      "port": 8772
+    },
+    {
+      "name": "estructural-3d",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8774",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "03_diseno/estructural_3d"
+      ],
+      "port": 8774
+    }
+  ]
+}

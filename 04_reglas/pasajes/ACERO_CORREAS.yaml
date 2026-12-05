@@ -1,0 +1,901 @@
+# Acero, Colombia: diseño simple de correas de cubierta en tubo estructural rectangular o cuadrado (PTE, ASTM A500)
+# como viga simplemente apoyada a flexión (uni o biaxial) y cortante, más el límite de deflexión. NSR-10 Título F,
+# Capítulo F.2 (Decreto 926 de 2010), y la Tabla C.9.5(b) del Título C por analogía.
+# Documentos: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf (edición oficial del Drive, sha256
+# fa9a994158e28cae…; página impresa F-n = página PDF n, verificado en las págs. 16, 26, 28, 33–36, 59, 68–69, 78–83 y
+# 154) y 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf (página impresa C-n = página PDF n).
+# LICENCIA: Título F = texto oficial del Reglamento, publicable (extractos). Título C: la diagramación es a dos
+# columnas; solo se transcribe la columna izquierda / tablas del REGLAMENTO; el COMENTARIO © AIS no se reproduce.
+# VERSIÓN: texto de 2010 + Decreto 092 de 2011 (págs. PDF 41 y 44 del decreto: Tabla F.2.2.4-1b caso 19 "b/t" -> "h/t";
+# ecuación F.2.6.7-2 "b/t" -> "b/tf"). El texto vigente aplica esos cambios y el de 2010 queda en texto_original_2010.
+# Decretos revisados (búsqueda de F.2.1.3, F.2.1.5, F.2.2.4.1/.2, Tabla F.2.2.4-1b, F.2.6.1, F.2.6.7, F.2.7.1,
+# F.2.7.5, F.2.8.1, F.2.12 y C.9.5 en la capa de texto y lectura de la imagen de las páginas con coincidencias):
+# D.092/2011 (pág. 41: F.2.2.4.1.1 primer párrafo y Tabla F.2.2.4-1b; pág. 44: F.2.6.7-2; pág. 45: solo F.2.8.1.3,
+# definiciones de F.2.8.1-2, que no se transcribe; pág. 48: renumera referencias F.2.1.3.x -> F.2.1.5.x en F.2.10, no
+# toca F.2.1.5.1.1; pág. 27: solo corrige la alineación de C.9.5.3.2, que nombra la Tabla C.9.5(c); la (b) no cambia); D.945/2017 (pág. 34: en F.2.1.5.1.2 solo cambia
+# "interventor" por "Supervisor Técnico Independiente"; F.2.10.3, F.2.14.x, F.3.4 y F.4.4 no se usan aquí); D.340/2012,
+# D.2525/2010, D.2113/2019, D.1711/2021 y D.1401 y D.1580 de 2023 con sus anexos: sin coincidencias en estos numerales
+# (el anexo del D.1580 cita C.9.5 solo para evaluar edificaciones existentes).
+# CANDIDATOS redactados por Claude el 2-dic-2026 desde las imágenes a 200–220 dpi (no desde la capa de texto, que
+# pierde √, φ, λ y subíndices). Pendientes de verificación independiente contra imagen y de aprobación de Sergio.
+# formula_lectura: notación de Python, MPa, mm, N y N·mm. [...] = corte indicado.
+# tema: M material, S propiedades de sección y esbeltez local, F flexión, V cortante, I interacción, D deflexiones.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloF#F.2.1.5.1.1-E"
+    doc_id: NSR10-TituloF
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "F.2.1.5.1.1 (b) Tubería estructural, referencia A500/A500M-07 de F.2.1.4 y definición de E (nomenclatura de F.2)"
+    tema: M
+    fuente_trabajo: {archivo: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf, pagina_pdf: "16, 26, 28", pagina_impresa: "F-16, F-26, F-28"}
+    texto: >-
+      [F-16, nomenclatura:] E = módulo de elasticidad del acero = 200.000 MPa
+      [...]
+      [F-26, normas ASTM referenciadas:] A500/A500M-07 Especificación estándar para tubos estructurales de acero al
+      carbono, en secciones circulares y poligonales, formados en frío y soldados o sin costura.
+      [...]
+      [F-28:] F.2.1.5.1.1 — Designaciones ASTM — Los aceros estructurales que cumplan con alguna de las siguientes
+      especificaciones ASTM son aptos para ser usados bajo este Capítulo:
+      [...]
+      (b) Tubería estructural
+      ASTM A500
+      ASTM A501
+      ASTM A618/A618M
+      ASTM A847/A847M
+      [...]
+    formula_lectura: "E = 200000  # MPa;  material_apto = norma in ('ASTM A500', 'ASTM A501', 'ASTM A618/A618M', 'ASTM A847/A847M')  # tubería estructural"
+    variables:
+      E: "módulo de elasticidad del acero (MPa)"
+    nota_lectura: >-
+      HALLAZGO: el Título F NO da Fy ni Fu para ASTM A500 (ni el grado C): solo lo declara apto (F.2.1.5.1.1 b) y
+      referencia la edición A500/A500M-07. Fy = 345 MPa para A500 Gr. C en tubo rectangular/cuadrado viene de la
+      edición ASTM A500-18 o posterior; en la edición -07 que cita la NSR-10 el Gr. C para perfiles conformados
+      (shaped) es Fy = 46 ksi ≈ 317 MPa, Fu = 62 ksi ≈ 427 MPa (dato de memoria de Claude, NO verificado: la norma ASTM
+      no está en el corpus). Hay que decidir si se usa el Fy del certificado del fabricante (F.2.1.5.1) o 317 MPa del
+      A500-07. Otras menciones del grado C en el Título F: F.2.11 ("es aceptable el material ASTM A500 Gr. C",
+      conexiones de PTE, págs. F-136 a F-150) y Tabla F.3 de Ry/Rt (A500 Grado B o C: Ry = 1.4, Rt = 1.3, pág. F-219,
+      sísmico, no aplica a correas). E = 200 000 MPa: la nomenclatura escribe "200.000 MPa" (punto de miles); en F.2.15
+      y F.2.20 aparece "200 000 MPa". El D.945/2017 solo cambia "interventor" en F.2.1.5.1.2 (acero sin identificar), no
+      la lista.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloF_p016.png, 04_reglas/pasajes/revision/NSR10-TituloF_p026.png, 04_reglas/pasajes/revision/NSR10-TituloF_p028.png, 04_reglas/pasajes/revision/Decreto-945-2017_p034_TituloF.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloF#F.2.2.4.1.2d-F.2.2.4.2"
+    doc_id: NSR10-TituloF
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "F.2.2.4.1 (clasificación a flexión), F.2.2.4.1.2 (d) y F.2.2.4.2"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf, pagina_pdf: "33-34, 36", pagina_impresa: "F-33 a F-34, F-36"}
+    texto: >-
+      F.2.2.4.1 — Clasificación de las secciones para pandeo local — [...]
+      Las secciones solicitadas a flexión se clasifican como secciones compactas, no compactas o con elementos esbeltos.
+      Una sección se clasifica como compacta si sus aletas se conectan continuamente al alma o las almas y la relación
+      ancho a espesor no excede el límite λp de la tabla F.2.2.4-1b en ninguno de sus elementos a compresión. Si la
+      relación ancho a espesor excede el límite λp de la tabla F.2.2.4-1b en alguno de los elementos a compresión, sin
+      que se exceda el límite λr de la misma tabla en ninguno de ellos, la sección se clasifica como sección no compacta.
+      Si la relación ancho a espesor de algún elemento a compresión excede el límite λr de la tabla F.2.2.4-1b, se
+      clasifica como una sección con elementos esbeltos.
+      [...]
+      F.2.2.4.1.2 — Elementos Atiesados — Para elementos atiesados, o sea aquellos con soporte a lo largo de ambos
+      bordes paralelos a la dirección de la fuerza de compresión, el ancho se toma como sigue:
+      [...]
+      (d) Para las aletas de perfiles tubulares estructurales (PTE) de sección rectangular, el ancho b es la distancia
+      libre entre las almas menos el radio interior de la esquina a cada lado. Para las almas de los mismos perfiles, h
+      es la distancia libre entre las aletas menos el radio de la esquina a cada lado. Si no se conoce el radio de la
+      esquina, b y h deben tomarse como la dimensión externa correspondiente menos tres veces el espesor. El espesor,
+      t, se toma como el espesor de diseño de la pared, según se indica en el numeral F.2.2.4.2.
+      [...]
+      F.2.2.4.2 — Espesor de Diseño de la Pared para Perfiles Tubulares Estructurales (PTE) — En los cálculos que
+      involucren el espesor de la pared de un PTE, debe usarse un espesor de diseño, t, igual a 0.93 veces el espesor
+      nominal de la pared si el PTE fue fabricado con soldadura por resistencia eléctrica (ERW), e igual al espesor
+      nominal de la pared si el PTE fue fabricado con soldadura por arco sumergido (SAW).
+      En la producción de los tubos ASTM A500 y ASTM A53 Grado B se utiliza el proceso ERW. [...]
+    formula_lectura: "t = 0.93 * t_nom if proceso == 'ERW' else t_nom  # A500 -> ERW;  b = B_ext - 3*t; h = H_ext - 3*t  # si no se conoce el radio de esquina"
+    variables:
+      t_nom: "espesor nominal de la pared (mm)"
+      t: "espesor de diseño de la pared (mm)"
+      B_ext: "dimensión exterior de la cara que actúa como aleta (mm)"
+      H_ext: "dimensión exterior de la cara que actúa como alma (mm)"
+      b: "ancho plano de la aleta (mm)"
+      h: "ancho plano del alma (mm)"
+    nota_lectura: >-
+      Equivalente de AISC 360-05 B3.12 y B4.2(d). Lectura: "tres veces el espesor" se refiere al espesor de diseño t
+      (la frase siguiente lo define así), no al nominal. El párrafo en cursiva sobre ERW en A500 es texto del
+      Reglamento (no comentario): A500 -> t = 0.93 t_nom. Para la flexión, la "aleta" es la cara perpendicular al eje de
+      flexión (B para flexión sobre el eje fuerte) y el "alma" la paralela. El D.092/2011 cambia solo el primer
+      párrafo de F.2.2.4.1.1 (elementos no atiesados), no F.2.2.4.1.2 ni F.2.2.4.2; F.2.8.3 (D.092 pág. 45) cita estas
+      definiciones sin cambiarlas.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloF_p033.png, 04_reglas/pasajes/revision/NSR10-TituloF_p034.png, 04_reglas/pasajes/revision/NSR10-TituloF_p036.png, 04_reglas/pasajes/revision/Decreto-092-2011_p041_TituloF.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloF#TablaF.2.2.4-1b-PTE"
+    doc_id: NSR10-TituloF
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "Tabla F.2.2.4-1b, casos 17 y 19 (texto del D.092/2011)"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf, pagina_pdf: "35-36", pagina_impresa: "F-35 a F-36"}
+    fuente_modificacion: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: 41, pagina_impresa: "38/97"}
+    texto: >-
+      Tabla F.2.2.4-1b Valores Límite de la Relación Ancho a Espesor para Elementos a Compresión en Miembros a Flexión
+      (para aplicar en los numerales F.2.6 y F.2.15) [extracto]
+      Caso | Descripción del Elemento | Relación Ancho a Espesor | λp (compacto/no compacto) | λr (no compacto/Esbelto)
+      [...]
+      Elementos Atiesados:
+      17 | Aletas de perfiles tubulares estructurales (PTE) y perfiles en cajón, de sección rectangular y espesor
+      uniforme | b/t | 1.12√(E/Fy) | 1.40√(E/Fy)
+      [...]
+      19 | Almas de perfiles tubulares estructurales (PTE) y perfiles en cajón, de sección rectangular | h/t |
+      2.42√(E/Fy) | 5.70√(E/Fy)
+      [...]
+      (c) [...] E : módulo de elasticidad del acero (MPa); Fy : resistencia mínima especificada a la fluencia (MPa)
+    texto_original_2010: >-
+      Caso 19, cuarta columna (relación ancho a espesor): "b/t". El D.092/2011: "En la celda de la cuarta columna del
+      Caso 19 donde dice b/t debe ser h/t." (También corrige los rótulos verticales de los casos 10 a 16 y la nota (a),
+      que no afectan a los casos 17 y 19.)
+    formula_lectura: "r = (E / Fy) ** 0.5;  lp_ala, lr_ala = 1.12*r, 1.40*r  # caso 17, b/t;  lp_alma, lr_alma = 2.42*r, 5.70*r  # caso 19, h/t;  clase = 'compacta' if (b/t <= lp_ala and h/t <= lp_alma) else ('esbelta' if (b/t > lr_ala or h/t > lr_alma) else 'no_compacta')"
+    variables:
+      E: "módulo de elasticidad (MPa)"
+      Fy: "resistencia mínima especificada a la fluencia (MPa)"
+      b: "ancho plano de la aleta, F.2.2.4.1.2 (d) (mm)"
+      h: "ancho plano del alma, F.2.2.4.1.2 (d) (mm)"
+      t: "espesor de diseño, F.2.2.4.2 (mm)"
+    nota_lectura: >-
+      Cifras con E = 200 000 MPa (ilustrativas, Claude): Fy = 345 -> λp ala 26.97, λr ala 33.71, λp alma 58.27, λr
+      alma 137.24; Fy = 317 -> 28.13, 35.17, 60.79, 143.17. Coinciden con AISC 360-05 Tabla B4.1 casos 12 y 13. El
+      rótulo vertical de la columna izquierda en la imagen dice "Elementos Atiesados" para los casos 17–20; el D.092
+      corrige los rótulos de 10–16. Caso 18 (cubreplacas) y 20 (PTE circular) no se transcriben.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloF_p035.png, 04_reglas/pasajes/revision/NSR10-TituloF_p036.png, 04_reglas/pasajes/revision/Decreto-092-2011_p041_TituloF.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloF#F.2.6.1-F.2.6.7"
+    doc_id: NSR10-TituloF
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "F.2.6.1 (1) y F.2.6.7 completo (ecuaciones F.2.6.7-1 a F.2.6.7-5; F.2.6.7-2 con el D.092/2011)"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf, pagina_pdf: "59, 68-69", pagina_impresa: "F-59, F-68 a F-69"}
+    fuente_modificacion: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: 44, pagina_impresa: "41/97"}
+    texto: >-
+      F.2.6.1 — PROVISIONES GENERALES — La resistencia de diseño a la flexión será igual a φbMn, donde para todas las
+      provisiones de este numeral:
+      (1) El factor se reducción de resistencia será:
+      φb = 0.90
+      y la resistencia nominal a la flexión, Mn, se determinará de acuerdo con los numerales F.2.6.2 a F.2.6.13.
+      [...]
+      F.2.6.7 — PERFILES TUBULARES ESTRUCTURALES (PTE) CUADRADOS O RECTANGULARES Y MIEMBROS DE SECCIÓN EN CAJÓN — Este
+      numeral se aplica a PTE cuadrados o rectangulares, y miembros de sección en cajón de simetría doble, solicitados
+      por flexión sobre cualquiera de sus ejes, con almas compactas o no compactas y aletas compactas, no compactas o
+      esbeltas según se define en el numeral F.2.2.4.
+      La resistencia nominal a la flexión, Mn, será el menor valor entre los obtenidos para los estados límites de
+      plastificación de la sección (momento plástico), pandeo local de la aleta y pandeo local del alma bajo flexión
+      pura.
+      Para PTE rectangulares de gran longitud, solicitados por flexión alrededor del eje mayor, puede alcanzarse el
+      estado límite de pandeo lateral torsional, sin embargo, no se suministra aquí una fórmula para la resistencia
+      correspondiente a este estado límite teniendo en cuenta que será generalmente la deflexión de la viga la que
+      controle para estos casos.
+      F.2.6.7.1 — Plastificación de la sección (momento plástico)
+      Mn = Mp = FyZ (F.2.6.7-1)
+      donde:
+      Z = Módulo de sección plástico sobre el eje de flexión, mm3
+      F.2.6.7.2 — Pandeo local de la aleta
+      (a) Para secciones compactas, no se aplica el estado límite de pandeo local de la aleta.
+      (b) Para secciones con aletas no compactas
+      Mn = Mp − (Mp − FyS)(3.57 (b/tf) √(Fy/E) − 4.0) ≤ Mp (F.2.6.7-2)
+      (c) Para secciones con aletas esbeltas
+      Mn = FySe (F.2.6.7-3)
+      donde:
+      Se es el módulo de sección efectivo, calculado con el ancho efectivo de la aleta a compresión igual a:
+      be = 1.92 tf √(E/Fy) [1 − (0.38/(b/tf)) √(E/Fy)] ≤ b (F.2.6.7-4)
+      F.2.6.7.3 — Pandeo local en el alma
+      (a) Para secciones compactas, no se aplica el estado límite de pandeo local del alma.
+      (b) Para secciones con almas no compactas
+      Mn = Mp − (Mp − FySx)(0.305 (h/tw) √(Fy/E) − 0.738) ≤ Mp (F.2.6.7-5)
+    texto_original_2010: >-
+      F.2.6.7-2: "Mn = Mp − (Mp − FyS)(3.57 (b/t) √(Fy/E) − 4.0) ≤ Mp". El D.092/2011: "La ecuación (F.2.6.7-2)
+      contenida en el literal F.2.6.7.2 se debe corregir así:" con b/tf (tf en rojo).
+    formula_lectura: "phi_b = 0.90;  Mp = Fy*Z;  Mn_ala = Mp if b/tf <= lp_ala else (min(Mp, Mp - (Mp - Fy*S)*(3.57*(b/tf)*(Fy/E)**0.5 - 4.0)) if b/tf <= lr_ala else Fy*Se);  be = min(b, 1.92*tf*(E/Fy)**0.5*(1 - 0.38/(b/tf)*(E/Fy)**0.5));  Mn_alma = Mp if h/tw <= lp_alma else min(Mp, Mp - (Mp - Fy*S)*(0.305*(h/tw)*(Fy/E)**0.5 - 0.738));  Mn = min(Mp, Mn_ala, Mn_alma);  phiMn = phi_b*Mn  # N·mm; tf = tw = t de diseño"
+    variables:
+      Fy: "resistencia mínima especificada a la fluencia (MPa)"
+      E: "módulo de elasticidad (MPa)"
+      Z: "módulo de sección plástico sobre el eje de flexión (mm³)"
+      S: "módulo de sección elástico sobre el eje de flexión (mm³); Sx en F.2.6.7-5"
+      Se: "módulo de sección efectivo con el ancho be de la aleta a compresión (mm³)"
+      b: "ancho plano de la aleta (mm)"
+      h: "ancho plano del alma (mm)"
+      tf: "espesor de la aleta = t de diseño en PTE (mm)"
+      tw: "espesor del alma = t de diseño en PTE (mm)"
+      lp_ala: "λp caso 17;  lr_ala: λr caso 17;  lp_alma: λp caso 19 (Tabla F.2.2.4-1b)"
+      Mn: "resistencia nominal a la flexión (N·mm)"
+    nota_lectura: >-
+      Texto vigente con el D.092/2011 (b/tf en F.2.6.7-2). φb = 0.90 (errata de la norma: "El factor se reducción").
+      Coincide con AISC 360-05 F7-1 a F7-5. El alcance dice "almas compactas o no compactas": un PTE con alma esbelta
+      (h/t > 5.70√(E/Fy)) queda fuera de F.2.6.7 (no ocurre en tubos comerciales para correas). F.2.6.7-5 usa Sx aunque
+      el numeral vale "sobre cualquiera de sus ejes": lectura = S del eje de flexión. Sin pandeo lateral-torsional para
+      PTE (lo dice el texto en cursiva, que es Reglamento). El cálculo de Se (ancho efectivo be) no tiene fórmula
+      cerrada en el Reglamento; el método no-liberado debería rechazar aletas esbeltas o calcular Se aparte.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloF_p059.png, 04_reglas/pasajes/revision/NSR10-TituloF_p068.png, 04_reglas/pasajes/revision/NSR10-TituloF_p069.png, 04_reglas/pasajes/revision/Decreto-092-2011_p044_TituloF.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloF#F.2.7.1-F.2.7.5"
+    doc_id: NSR10-TituloF
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "F.2.7.1, F.2.7.2.1 (b) con kv, y F.2.7.5"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf, pagina_pdf: "78-79, 81", pagina_impresa: "F-78 a F-79, F-81"}
+    texto: >-
+      F.2.7.1 — PROVISIONES GENERALES — Se presentan a continuación dos métodos para el cálculo de la resistencia a
+      cortante. [...]
+      La resistencia de diseño a cortante será φvVn, donde para todas las provisiones del numeral F.2.7, excepto el
+      numeral F.2.7.2.1a, se tomará:
+      φv = 0.90
+      F.2.7.2 — MIEMBROS CON ALMAS RIGIDIZADAS O NO RIGIDIZADAS
+      F.2.7.2.1 — Resistencia nominal a cortante — [...]
+      Vn = 0.60FyAwCv (F.2.7.2-1)
+      [...]
+      (b) Para almas de todos los otros perfiles de simetría doble o simple y de canales, sin incluir los perfiles
+      tubulares estructurales (PTE) de sección circular, el coeficiente de cortante del alma, Cv, se determina como
+      sigue:
+      i) Para h/tw ≤ 1.10 √(kvE/Fy)
+      Cv = 1.00 (F.2.7.2-3)
+      ii) Para 1.10 √(kvE/Fy) < h/tw ≤ 1.37 √(kvE/Fy)
+      Cv = 1.10 √(kvE/Fy) / (h/tw) (F.2.7.2-4)
+      iii) Para h/tw > 1.37 √(kvE/Fy)
+      Cv = 1.51kvE / ((h/tw)² Fy) (F.2.7.2-5)
+      [...]
+      El coeficiente de pandeo del alma, kv, se determina como sigue:
+      (i) Para almas sin rigidizadores transversales y con h/tw < 260:
+      kv = 5
+      [...]
+      F.2.7.5 — PERFILES TUBULARES ESTRUCTURALES (PTE) DE SECCIÓN RECTANGULAR Y MIEMBROS EN CAJÓN — La resistencia
+      nominal a cortante, Vn, de PTE de sección rectangular y miembros en cajón, se debe determinar usando las
+      provisiones del numeral F.2.7.2.1 con Aw = 2ht, donde:
+      h = ancho de la cara que resiste la fuerza cortante, tomado como la distancia libre entre las aletas menos el
+      radio interior de la esquina en cada extremo, mm
+      t = espesor de diseño de la pared, igual a 0.93 veces el espesor nominal de la pared si el PTE fue fabricado con
+      soldadura por resistencia eléctrica (ERW), e igual al espesor nominal de la pared si el PTE fue fabricado con
+      soldadura por arco sumergido (SAW), mm
+      tw = t
+      kv = 5
+      Si no se conoce el radio de la esquina, h se tomará como la dimensión exterior correspondiente menos 3 veces el
+      espesor.
+    formula_lectura: "phi_v = 0.90;  kv = 5;  Aw = 2*h*t;  lim1 = 1.10*(kv*E/Fy)**0.5;  lim2 = 1.37*(kv*E/Fy)**0.5;  Cv = 1.0 if h/t <= lim1 else (lim1/(h/t) if h/t <= lim2 else 1.51*kv*E/((h/t)**2*Fy));  phiVn = phi_v*0.60*Fy*Aw*Cv  # N"
+    variables:
+      h: "ancho plano de la cara que resiste el cortante (mm)"
+      t: "espesor de diseño de la pared (mm)"
+      Aw: "área de cortante = 2ht (mm²)"
+      kv: "coeficiente de pandeo del alma (= 5 en PTE)"
+      Cv: "coeficiente de cortante del alma"
+      Vn: "resistencia nominal a cortante (N)"
+    nota_lectura: >-
+      φv = 0.90 para PTE (el φv = 1.00 de F.2.7.2.1 (a) es solo para perfiles laminados en I). Con Fy = 345 MPa y
+      E = 200 000: Cv = 1 si h/t ≤ 59.22; límite de la rama ii 73.76 (cálculo ilustrativo de Claude). Equivale a AISC
+      360-05 G5. Ningún decreto revisado modifica F.2.7.1, F.2.7.2.1 ni F.2.7.5 (el D.092 corrige F.2.7.3-4, campo
+      tensionado, que no aplica a PTE).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloF_p078.png, 04_reglas/pasajes/revision/NSR10-TituloF_p079.png, 04_reglas/pasajes/revision/NSR10-TituloF_p081.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloF#F.2.8.1.1"
+    doc_id: NSR10-TituloF
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "F.2.8.1.1, ecuaciones F.2.8.1-1a y F.2.8.1-1b"
+    tema: I
+    fuente_trabajo: {archivo: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf, pagina_pdf: "82-83", pagina_impresa: "F-82 a F-83"}
+    texto: >-
+      F.2.8.1 — MIEMBROS CON SIMETRÍA DOBLE O SIMPLE SOLICITADOS POR FLEXION Y FUERZA AXIAL
+      F.2.8.1.1 — Miembros con simetría doble o simple solicitados por flexión y compresión — La interacción de la
+      flexión y la compresión en miembros con simetría doble, y en miembros con simetría simple que satisfagan la
+      relación 0.1 ≤ (Iyc/Iy) ≤ 0.9, restringidos de manera que la flexión se produzca alrededor de los ejes
+      geométricos ("x" o "y"), estará limitada por las ecuaciones F.2.8.1-1a y F.2.8.1-1b, donde Iyc es el momento de
+      inercia de la aleta a compresión con respecto al eje "y", mm4.
+      Se permite usar el numeral F.2.8.2 en lugar de las provisiones de este numeral
+      (a) Para Pu/φPn ≥ 0.2
+      Pu/φPn + (8/9)(Mux/(φbMnx) + Muy/(φbMny)) ≤ 1.0 (F.2.8.1-1a)
+      (b) Para Pu/φPn < 0.2
+      Pu/(2φPn) + (Mux/(φbMnx) + Muy/(φbMny)) ≤ 1.0 (F.2.8.1-1b)
+      donde:
+      Pu = resistencia requerida a compresión, N
+      φPn = φcPn resistencia de diseño a compresión, determinada de acuerdo con el numeral F.2.5, N
+      Mu = resistencia requerida a flexión, N·mm
+      φbMn = resistencia de diseño a la flexión determinada de acuerdo con el numeral F.2.6, N·mm
+      x = subíndice relativo a flexión alrededor del eje mayor
+      y = subíndice relativo a flexión alrededor del eje menor
+      φc = coeficiente de reducción de resistencia para compresión = 0.90
+      φb = coeficiente de reducción de resistencia para flexión = 0.90
+      [...]
+    formula_lectura: "ratio = Pu/phiPn + 8/9*(Mux/phiMnx + Muy/phiMny) if Pu/phiPn >= 0.2 else Pu/(2*phiPn) + (Mux/phiMnx + Muy/phiMny);  cumple = ratio <= 1.0  # con Pu = 0: Mux/phiMnx + Muy/phiMny <= 1.0"
+    variables:
+      Pu: "resistencia requerida a compresión (N); 0 en una correa sin carga axial"
+      phiPn: "resistencia de diseño a compresión, F.2.5 (N)"
+      Mux: "momento requerido alrededor del eje mayor (N·mm)"
+      Muy: "momento requerido alrededor del eje menor (N·mm)"
+      phiMnx: "φb·Mn alrededor del eje mayor, F.2.6 (N·mm)"
+      phiMny: "φb·Mn alrededor del eje menor, F.2.6 (N·mm)"
+    nota_lectura: >-
+      Agregado a pedido del coordinador. Equivale a AISC 360-05 H1-1a y H1-1b (allí Pr/Pc, Mr/Mc). Con Pu = 0 rige la
+      rama (b) y queda Mux/φbMnx + Muy/φbMny ≤ 1.0 (flexión biaxial de la correa en cubierta inclinada: componentes
+      normal y tangencial de la carga). Lectura: con Pu = 0 el término axial es cero y no hace falta calcular φPn. El
+      condicional 0.1 ≤ Iyc/Iy ≤ 0.9 se aplica a los de simetría simple; un PTE rectangular es de simetría doble.
+      F.2.8.1.2 (flexión y tensión) remite a las mismas ecuaciones. El D.092/2011 (pág. 45) solo corrige F.2.8.1.3
+      (definiciones de la ecuación F.2.8.1-2, "Mcx" -> "φbMnx" y la condición de 0.05), no F.2.8.1.1; ningún otro
+      decreto revisado lo toca.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloF_p082.png, 04_reglas/pasajes/revision/NSR10-TituloF_p083.png, 04_reglas/pasajes/revision/Decreto-092-2011_p045_TituloF.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloF#F.2.12.3"
+    doc_id: NSR10-TituloF
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "F.2.12.3"
+    tema: D
+    fuente_trabajo: {archivo: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf, pagina_pdf: 154, pagina_impresa: "F-154"}
+    texto: >-
+      F.2.12.3 — DEFLEXIONES — Las deflexiones que ocurran en miembros y sistemas estructurales bajo las combinaciones
+      de carga de servicio aplicables no deben menoscabar la funcionalidad de la estructura.
+      Las condiciones a considerarse incluyen la nivelación de los pisos, la alineación de los miembros estructurales, la
+      integridad de los acabados de la edificación y otros factores que afectan el uso y funcionamiento normales de la
+      estructura. Para los miembros de construcción compuesta, se deben considerar las deflexiones adicionales debidas a
+      la contracción y la expansión del concreto.
+    formula_lectura: "# sin cifra normativa: el límite de deflexión lo fija el diseñador (ver NSR10-TituloC#TablaC.9.5b, propuesto por analogía)"
+    variables: {}
+    nota_lectura: >-
+      F.2.12.3 NO fija ningún límite numérico (L/180, L/240…), igual que AISC 360-05 L3. No numera las "combinaciones
+      de carga de servicio aplicables"; la lectura propuesta es B.2.3.1 (NSR10-TituloB#B.2.3.1), con la salvedad de
+      ese numeral. Para una cifra se propone la Tabla C.9.5(b) por analogía (pasaje siguiente, decisión pendiente de
+      Sergio). Ningún decreto revisado modifica F.2.12.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloF_p154.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloC#TablaC.9.5b"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "Tabla C.9.5(b) con sus notas"
+    tema: D
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: 132, pagina_impresa: "C-132"}
+    texto: >-
+      TABLA C.9.5(b) — Deflexión máxima admisible calculada
+      Tipo de elemento | Deflexión considerada | Límite de deflexión
+      Cubiertas planas que no soporten ni estén ligadas a elementos no estructurales susceptibles de sufrir daños
+      debido a deflexiones grandes. | Deflexión inmediata debida a la carga viva, L | ℓ/180 *
+      Entrepisos que no soporten ni estén ligados a elementos no estructurales susceptibles de sufrir daños debido a
+      deflexiones grandes. | Deflexión inmediata debida a la carga viva, L | ℓ/360
+      Sistema de entrepiso o cubierta que soporte o esté ligado a elementos no estructurales susceptibles de sufrir
+      daños debido a deflexiones grandes. | La parte de la deflexión total que ocurre después de la unión de los
+      elementos no estructurales (la suma de la deflexión a largo plazo debida a todas las cargas permanentes, y la
+      deflexión inmediata debida a cualquier carga viva adicional)† | ℓ/480 ‡
+      Sistema de entrepiso o cubierta que soporte o esté ligado a elementos no estructurales no susceptibles de sufrir
+      daños debido a deflexiones grandes. | [misma deflexión considerada]† | ℓ/240 §
+      * Este límite no tiene por objeto constituirse en un resguardo contra el empozamiento de aguas. Este último se
+      debe verificar mediante cálculos de deflexiones adecuados, incluyendo las deflexiones debidas al agua estancada, y
+      considerando los efectos a largo plazo de todas las cargas permanentes, la contraflecha, las tolerancias de
+      construcción y la confiabilidad en las medidas tomadas para el drenaje.
+      † Las deflexiones a largo plazo deben determinarse de acuerdo con C.9.5.2.5 ó C.9.5.4.3, pero se pueden reducir
+      en la cantidad de deflexión calculada que ocurra antes de unir los elementos no estructurales. Esta cantidad se
+      determina basándose en datos de ingeniería aceptables correspondiente a las características tiempo-deflexión de
+      elementos similares a los que se están considerando.
+      ‡ Este límite se puede exceder si se toman medidas adecuadas para prevenir daños en elementos apoyados o unidos.
+      § Pero no mayor que la tolerancia establecida para los elementos no estructurales. Este límite se puede exceder
+      si se proporciona una contraflecha de modo que la deflexión total menos la contraflecha no exceda dicho límite.
+    formula_lectura: "lim_L = l/180  # cubierta (plana) sin elementos no estructurales susceptibles, deflexión inmediata por carga viva;  lim_total = l/240 if no_susceptibles else l/480  # cubierta ligada a elementos no estructurales; l y deflexiones en mm"
+    variables:
+      l: "luz del elemento (mm)"
+      lim_L: "deflexión inmediata admisible por carga viva (mm)"
+      lim_total: "deflexión admisible posterior a la unión de elementos no estructurales (mm)"
+    nota_lectura: >-
+      Es una tabla del REGLAMENTO de concreto (C.9.5, ocupa el ancho de la página, no es del Comentario). Se propone
+      usarla POR ANALOGÍA para correas de acero de cubierta, porque F.2.12.3 no da cifra: decisión pendiente de Sergio.
+      Problemas de la analogía: (1) la primera fila es para "cubiertas planas" (la cubierta del caso es inclinada); (2)
+      las filas de ℓ/480 y ℓ/240 hablan de deflexión "a largo plazo" (flujo plástico del concreto), que en acero no
+      existe: en acero sería la deflexión total por D + L o por L sola; (3) con cielo raso colgado de las correas
+      aplicaría ℓ/240 o ℓ/480. El D.092/2011 (pág. 27) solo corrige la alineación de C.9.5.3.2 (125 / 100 mm), que nombra la Tabla C.9.5(c); la (b) no cambia; el
+      D.945/2017 y los demás decretos revisados no tocan C.9.5. Lectura ilustrativa: correa de 3.0 m -> ℓ/180 = 16.7 mm,
+      ℓ/240 = 12.5 mm.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p132.png, 04_reglas/pasajes/revision/Decreto-092-2011_p027_TituloC.png]
+    estado: pendiente
+    revisado_por: null
+
+  # ================= PERÚ: NTE E.090 (DS 011-2006-VIVIENDA) =================
+  # Acero estructural, Perú: lo que la NTE E.090 Estructuras Metálicas (DS 011-2006-VIVIENDA) dice para diseñar correas de
+  # cubierta de tubo rectangular o cuadrado (ASTM A500) como viga simplemente apoyada a flexión, flexión biaxial y
+  # cortante, con su verificación de servicio (deflexiones).
+  # Texto de trabajo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf (53 págs., extraídas de la compilación
+  # oficial del RNE de mayo-2006, 02_corpus/_cotejo_E070/MVCS_RNE.pdf). Página n del extracto = página PDF n+321 de la
+  # compilación; página impresa = n+319 (comprobada al pie en las págs. 1, 4-8, 13, 14, 16, 18, 34, 37, 48-50).
+  # VIGENCIA POR CONFIRMAR: esta compilación de mayo-2006 trae la E.060 de 1989, ya derogada, así que no prueba que la
+  # E.090 de 2006 siga vigente sin cambios. No se conoce una versión oficial posterior de la E.090; no se buscó en internet
+  # ni se descargó nada. Hasta cotejarla, el documento queda pendiente_cotejo_oficial.
+  # CANDIDATOS redactados por Claude el 2-dic-2026 desde las imágenes renderizadas a 220 dpi (ampliaciones a 300-400 dpi
+  # donde hay fórmulas o tablas). NO desde la capa de texto: allí φ sale como "+", las combinaciones salen desordenadas
+  # ("D 4,1") y se pierden √ y subíndices. Pendientes de verificación independiente contra imagen y de aprobación de Sergio.
+  # La compilación está a dos columnas: el texto sigue el orden columna izquierda → columna derecha.
+  # Método de diseño elegido para las fórmulas: LRFD (6.1.1, 6.2.2.1, 8.1.1). Las secciones ASD (6.1.2, 6.2.2.2, 8.1.2)
+  # no se transcriben.
+  # formula_lectura: notación de Python, MPa, mm, N y N·mm. [...] = corte indicado de texto que no hace falta.
+  # tema: M material y constantes, K cargas y combinaciones, B bases de diseño y servicio, P pandeo local (clasificación),
+  # F flexión, V cortante, I interacción, S deflexiones y servicio.
+
+  - pasaje_id: "E090-2006#1.3.1a-E"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "1.3.1a (Designaciones ASTM, renglón ASTM A500) y Símbolos (E); E y G en 6.1.1.2"
+    tema: M
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: "4; 1; 14", pagina_impresa: "323; 320; 333"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "325; 322; 335"}
+    texto: >-
+      1.3. MATERIAL. 1.3.1. Acero Estructural. 1.3.1a. Designaciones ASTM. Bajo esta Norma se aprobará el uso del
+      material que cumpla algunas de las siguientes especificaciones: [...] - Tubos estructurales de acero al carbono,
+      doblados en frío, soldados y sin costura, ASTM A500. [...]
+      Reportes de ensayos certificados de planta o reportes de ensayos certificados realizados por el fabricante o por
+      un laboratorio de ensayos de acuerdo con la Norma ASTM A6 o A568, la que sea aplicable, constituirán suficiente
+      evidencia de conformidad con uno de los estándares indicados anteriormente. Si es requerido, el fabricante
+      proveerá una declaración jurada declarando que el acero estructural suministrado cumple los requerimientos de los
+      grados especificados.
+      SÍMBOLOS: E Módulo de elasticidad del acero ( E = 200 000 MPa) (5.2.1) [...] Fy Esfuerzo de fluencia mínimo
+      especificado del tipo de acero que está usándose Mpa. [...]
+      6.1.1.2 (lista de variables): E = módulo de elasticidad del acero (200 000 MPa) G = módulo de elasticidad al corte
+      del acero (77 200 MPa)
+    formula_lectura: "E = 200_000  # MPa;  G = 77_200  # MPa;  Fy = None  # la E.090 no lo fija: sale del grado ASTM A500 especificado"
+    variables:
+      E: "módulo de elasticidad del acero (MPa)"
+      G: "módulo de elasticidad al corte del acero (MPa)"
+      Fy: "esfuerzo de fluencia mínimo especificado del acero usado (MPa)"
+    nota_lectura: >-
+      La E.090 admite el ASTM A500 sin grado ni Fy: no da el valor de fluencia de ningún grado. El Fy de 345 MPa del
+      A500 Grado C NO sale de esta norma (es del ASTM A500, que no está en el corpus); la app no puede citarlo a la
+      E.090. La norma referencia "ASTM A500-90a" (1.6, pág. impresa 325) y en toda la E.090 solo aparecen los grados A y
+      B del A500 (Tabla 13.2.4.2 de precalentamiento, pág. impresa 356, evidencia aparte); el Grado C no se nombra. E se
+      define en la lista de símbolos con remisión a 5.2.1; G (77 200 MPa) solo aparece en las variables de 6.1.1.2
+      (6.1-8 y 6.1-9). En los símbolos "Mpa" se imprime así (errata tipográfica de MPa).
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p04.png, 04_reglas/pasajes/revision/E090-2006_p01.png, 04_reglas/pasajes/revision/E090-2006_p14.png, 04_reglas/pasajes/revision/E090-2006_p37_Tabla13.2.4.2_A500.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#1.4-1.4.1"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "1.4 y 1.4.1 (ecuaciones 1.4-1 a 1.4-6)"
+    tema: K
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: 5, pagina_impresa: 324}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 326}
+    texto: >-
+      1.4. CARGAS Y COMBINACIONES DE CARGA. Las cargas nominales serán las cargas mínimas de diseño establecidas en la
+      Norma E.020 Cargas.
+      1.4.1. Cargas, Factores de Carga y Combinación de Cargas. Las siguientes cargas nominales deben ser consideradas:
+      D : Carga muerta debida al peso propio de los elementos y los efectos permanentes sobre la estructura.
+      L : Carga viva debida al mobiliario y ocupantes. Lr : Carga viva en las azoteas. W : Carga de viento.
+      S: Carga de nieve. E : Carga de sismo de acuerdo a la Norma E.030 Diseño Sismorresistente.
+      R : Carga por lluvia o granizo.
+      La resistencia requerida de la estructura y sus elementos debe ser determinada para la adecuada combinación
+      crítica de cargas factorizadas. El efecto crítico puede ocurrir cuando una o más cargas no estén actuando. Para
+      la aplicación del método LRFD, las siguientes combinaciones deben ser investigadas:
+      1,4D (1.4-1)
+      1,2D + 1,6L + 0,5(Lr ó S ó R) (1.4-2)
+      1,2D + 1,6(Lr ó S ó R) + (0,5L ó 0,8W) (1.4-3)
+      1,2D + 1,3W + 0,5L + 0,5(Lr ó S ó R) (1.4-4)
+      1,2D ± 1,0E + 0,5L + 0,2S (1.4-5)
+      0,9D ± (1,3W ó 1,0E) (1.4-6)
+      En las combinaciones 1.4-3, 1.4-4 y 1.4-5 el factor de cargas para L debe ser considerado como 1,0 en el caso de
+      estacionamientos, auditorios y todo lugar donde la carga viva sea mayor a 4800 Pa.
+      Para la aplicación del método ASD las cargas se combinarán con factores iguales a 1,0, la solicitación sísmica se
+      debe considerar dividida entre 1,4 y no se considerará que el viento y sismo actúan simultáneamente.
+    formula_lectura: >-
+      X = max(Lr, S, R);
+      U = [1.4*D, 1.2*D + 1.6*L + 0.5*X, 1.2*D + 1.6*X + 0.5*L, 1.2*D + 1.6*X + 0.8*W,
+      1.2*D + 1.3*W + 0.5*L + 0.5*X, 0.9*D + 1.3*W, 0.9*D - 1.3*W]  # sin E; W con su signo (presión o succión)
+    variables:
+      D: "carga muerta (peso propio de la correa, cobertura y efectos permanentes)"
+      L: "carga viva de mobiliario y ocupantes (en una cubierta normalmente 0)"
+      Lr: "carga viva de techo (azoteas), según E.020"
+      S: "carga de nieve"
+      R: "carga por lluvia o granizo"
+      W: "carga de viento, según E.020"
+      E: "carga de sismo según E.030 (no se usa en correas de cubierta en este pasaje)"
+    nota_lectura: >-
+      Lectura limpia en la imagen (la capa de texto las desordena). Combinaciones solo de resistencia (LRFD); la E.090
+      no da combinaciones de servicio para deflexiones (ver E090-2006#12.3.1). La formula_lectura toma "ó" como el
+      mayor de Lr, S y R, lo que es del lado seguro solo si las tres tienen el mismo signo; en una correa la succión de
+      viento (W negativo) gobierna con 0,9D − 1,3W, por eso se listan ambos signos de 1.4-6. Las cargas nominales
+      vienen de la E.020 (1.4). La ecuación 1.4-5 trae ±1,0E: queda fuera de la formula_lectura por no aplicar a la
+      correa (decisión de quien use el pasaje).
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p05.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#1.5.3-1.5.4"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "1.5.3 (método LRFD) y 1.5.4"
+    tema: B
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: 6, pagina_impresa: 325}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 327}
+    texto: >-
+      1.5.3. Diseño por Condiciones de Resistencia. Para el método LRFD la resistencia de diseño de cada sistema o
+      componente estructural deberá ser igual o mayor a la resistencia requerida por las cargas factorizadas. La
+      resistencia de diseño φRn para cada estado límite se calculará multiplicando la resistencia nominal Rn por el
+      factor de resistencia φ. La resistencia requerida se determinará para cada combinación de carga aplicable como
+      se indica en la Sección 1.4. Las resistencias nominales Rn y factores de resistencia φ se presentan en los
+      Capítulos 4 a 11. [...]
+      1.5.4. Diseño por Condiciones de Servicio. La estructura como un todo y sus elementos individuales, conexiones y
+      conectores deben ser verificados por condiciones de servicio de acuerdo con las recomendaciones del Capitulo 12.
+    formula_lectura: "cumple_resistencia = (Ru <= phi * Rn)  # para cada estado límite y cada combinación de 1.4"
+    variables:
+      Ru: "resistencia requerida por la combinación de cargas factorizadas"
+      Rn: "resistencia nominal del estado límite"
+      phi: "factor de resistencia del estado límite (Capítulos 4 a 11)"
+    nota_lectura: >-
+      Se transcribe solo el párrafo LRFD de 1.5.3 (el párrafo ASD siguiente se corta). En la capa de texto φ sale como
+      "+"; en la imagen es φ. 1.5.4 remite al Capítulo 12, que solo da "recomendaciones" sin cifras (E090-2006#12.3.1).
+      "Capitulo" va sin tilde en el original.
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p06.png, 04_reglas/pasajes/revision/E090-2006_p06_1.5.4.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#2.5.1-Tabla2.5.1-cajon"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "2.5.1 (clasificación; anchos b y h de elementos rigidizados) y Tabla 2.5.1 (filas de secciones cajón y tubos rectangulares)"
+    tema: P
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: "7-8", pagina_impresa: "326-327"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "328-329"}
+    texto: >-
+      2.5.1. Clasificación de las Secciones de Acero. Las secciones de acero se clasifican en compactas, no-compactas y
+      esbeltas. Para que una sección clasifique como compacta, sus alas deben estar conectadas en forma continua al
+      alma o almas y las relaciones ancho / espesor de sus elementos en compresión no deben exceder los límites de las
+      relaciones ancho /espesor λp que se presentan en la Tabla 2.5.1. Las secciones que no clasifiquen como compactas
+      serán calificadas como no-compactas siempre que las relaciones ancho /espesor de sus elementos en compresión no
+      excedan los límites para secciones no-compactas λc de la Tabla 2.5.1. Si las relaciones ancho /espesor de algún
+      elemento, sobrepasan los valores λr De la Tabla 2.5.1, la sección será clasificada como esbelta en compresión.
+      [...]
+      Los elementos rigidizados de una sección son aquellos que son soportados a lo largo de dos bordes paralelos a la
+      dirección de la fuerza de compresión, y su ancho se tomará como sigue:
+      (a) Para el alma de secciones laminadas o formadas, h es la distancia libre entre alas menos el filete o radio en
+      la esquina de cada ala, y hc es el doble de la distancia del centroide a la cara interior del ala en compresión
+      menos el filete o radio de la esquina. [...]
+      (d) Para las alas de las secciones estructurales rectangulares huecas, el ancho b es la distancia libre entre
+      almas menos el radio de la esquina interior en cada lado. Si no se conoce el radio interior se puede tomar el
+      ancho como el ancho total de la sección menos tres veces el espesor.
+      TABLA 2.5.1 RELACIONES LÍMITE ANCHO/ESPESOR PARA ELEMENTOS EN COMPRESIÓN (Fy en MPa).
+      Elementos Rigidizados | Descripción del elemento | Relación ancho/espesor | λp (compacto) | λr (no compacto):
+      Alas de secciones estructurales, huecas, cuadradas y rectangulares, y de sección cajón y de espesor uniforme,
+      sometidas a flexión o compresión; platabandas y planchas de diafragmas entre líneas de conectores o soldaduras.
+      | b/t | 500/√Fy | 625/√Fy
+      Almas en compresión por flexión. [a] | h/tw | 1680/√Fy [c] | 2550/√Fy [f]
+      [a]Para vigas híbridas usar el esfuerzo de fluencia del ala Fyf en lugar de Fy. [...]
+      [c]Asume una capacidad de rotación inelástica de 3. Para estructuras en zonas de alta sismicidad, puede ser
+      necesaria una mayor capacidad de rotación. [...]
+      [f]Para elementos con alas desiguales, ver el Apéndice 2.5.1. Fy es el esfuerzo de fluencia mínimo especificado
+      del tipo de acero que está siendo usado.
+    formula_lectura: >-
+      b = B - 3*t if r_int is None else (B - 2*t) - 2*r_int  # ala; B ancho exterior
+      ; h = (H - 2*t) - 2*r_int  # alma, 2.5.1 (a); sin regla de 3t para h
+      ; lam_p_ala = 500 / Fy**0.5; lam_r_ala = 625 / Fy**0.5
+      ; lam_p_alma = 1680 / Fy**0.5; lam_r_alma = 2550 / Fy**0.5
+      ; clase = 'compacta' if (b/t <= lam_p_ala and h/t <= lam_p_alma) else ('no_compacta' if (b/t <= lam_r_ala and h/t <= lam_r_alma) else 'esbelta')
+    variables:
+      B: "ancho exterior del tubo en la cara que actúa como ala (mm)"
+      H: "peralte exterior del tubo en la cara que actúa como alma (mm)"
+      t: "espesor de pared (mm); tw = t en tubos"
+      r_int: "radio de la esquina interior (mm); None si no se conoce"
+      Fy: "esfuerzo de fluencia mínimo especificado (MPa)"
+    nota_lectura: >-
+      Con Fy = 345 MPa: λp ala = 26,9; λr ala = 33,6; λp alma = 90,4; λr alma = 137,3. Cifras leídas en la ampliación
+      (equivalen en SI a 190, 238, 640 y 970 /√Fy[ksi] del AISC-LRFD 1993). Dudas: (1) el texto llama "λc" al límite no
+      compacto y la tabla "λr": errata, son el mismo límite. (2) La regla "ancho total menos tres veces el espesor" está
+      en (d) solo para b (alas); para h (alma) la norma pide "distancia libre entre alas menos el filete o radio" y no da
+      sustituto si no se conoce el radio (la formula_lectura exige r_int para h; usar 3t también para h es una lectura
+      que debe aprobar Sergio). (3) La norma no dice si t es el nominal o un espesor de diseño reducido (el 0,93t de
+      ediciones AISC posteriores no está en la E.090): se usa el nominal. (4) La nota [c] advierte que en zonas de alta
+      sismicidad puede requerirse más capacidad de rotación; para una correa de cubierta simplemente apoyada no aplica a
+      juicio de Claude. Las filas de otros perfiles (I, ángulos, tubos circulares) no se transcriben.
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p07.png, 04_reglas/pasajes/revision/E090-2006_p08.png, 04_reglas/pasajes/revision/E090-2006_p08_Tabla2.5.1_cajon.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#6.1-6.1.1.1"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "6.1, 6.1.1 y 6.1.1.1 (ecuación 6.1-1)"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: 13, pagina_impresa: 332}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 334}
+    texto: >-
+      CAPÍTULO 6 VIGAS Y OTROS ELEMENTOS EN FLEXIÓN. Este Capítulo se aplica a los elementos prismáticos compactos y no
+      compactos sujetos a flexión y cortante. [...] Para miembros con elementos esbeltos en compresión véase el Apéndice
+      2.5. [...]
+      6.1 DISEÑO POR FLEXIÒN. 6.1.1. Método LRFD. La resistencia nominal en flexión Mn es el menor valor obtenido de
+      acuerdo a los estados límites de: (a) fluencia; (b) pandeo lateral torsional; (c) pandeo local del ala y, (d)
+      pandeo local del alma. Para vigas compactas arriostradas lateralmente con Lb ≤ Lp, solamente es aplicable el
+      estado límite de fluencia. Para vigas compactas no arriostradas, tees no compactas y ángulos dobles, solamente son
+      aplicables los estados límites de fluencia y pandeo lateral torsional. El estado límite de pandeo lateral
+      torsional no es aplicable a elementos sujetos a flexión con respecto a su eje menor o perfiles cuadrados o
+      circulares.
+      Esta sección se aplica a perfiles híbridos y homogéneos con al menos un eje de simetría y que están sujetos a
+      flexión simple con respecto a un eje principal. Para flexión simple la viga es cargada en un plano paralelo a un
+      eje principal que pasa a través del centro de corte ó la viga está restringida contra la torsión en los puntos de
+      aplicación de las cargas y en sus apoyos. Solamente los estados límites de fluencia y pandeo lateral torsional se
+      consideran en esta sección. Las prescripciones sobre pandeo lateral torsional se limitan a perfiles de doble
+      simetría, canales, ángulos dobles y tees. Para el pandeo lateral torsional de otros perfiles de simetría simple y
+      para los estados límites de pandeo local de las alas y pandeo local del alma de secciones no compactas o con
+      elementos esbeltos véase el Apéndice 6.1. Para perfiles sin simetría y vigas sujetas a torsión combinada con
+      flexión, véase la Sección 8.2. Para flexión biaxial, la Sección 8.1.
+      6.1.1.1. Fluencia. La resistencia de diseño a flexión de vigas, determinada por el estado límite de fluencia, es
+      φbMn: φb = 0,90 Mn = Mp (6.1-1) donde Mp = momento plástico (= FyZ ≤ 1,5My para secciones homogéneas).
+      My = momento correspondiente al inicio de la fluencia en la fibra extrema debido a una distribución elástica de
+      esfuerzos (= FyS para secciones homogéneas y FyfS para secciones híbridas).
+    formula_lectura: "phi_b = 0.90;  Mp = min(Fy * Z, 1.5 * Fy * S)  # N·mm;  Mn_fluencia = Mp;  phi_Mn = phi_b * Mn_fluencia"
+    variables:
+      Fy: "esfuerzo de fluencia mínimo especificado (MPa)"
+      Z: "módulo plástico de la sección respecto al eje de flexión (mm³)"
+      S: "módulo elástico de sección respecto al eje de flexión (mm³)"
+      phi_b: "factor de resistencia a flexión"
+    nota_lectura: >-
+      φb = 0,90 leído en la imagen (la capa de texto lo pierde). "FLEXIÒN" con acento grave en el original. En tubos
+      cuadrados el PLT no aplica (texto expreso); en tubos rectangulares flexionados en su eje mayor la norma no lo
+      excluye: Lp y Lr de cajón están en E090-2006#6.1.1.2-cajon. Para cajones no compactos la flexión va al Apéndice 6.1
+      (E090-2006#A-6.1-TablaA-6.1.1-cajon). Este pasaje solo da el estado límite de fluencia (secciones compactas con
+      Lb ≤ Lp).
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p13.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#6.1.1.2-cajon"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "6.1.1.2 (φb), 6.1.1.2a (ecuación 6.1-2, Cb 6.1-3, Lp de cajón 6.1-5, Lr y Mr de cajón 6.1-10 y 6.1-11) y 6.1.1.2b (Mcr de cajón 6.1-12 y 6.1-14)"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: "13-14", pagina_impresa: "332-333"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "334-335"}
+    texto: >-
+      6.1.1.2. Pandeo Lateral Torsional. Este estado límite solamente es aplicable a elementos sujetos a flexión con
+      respecto a su eje mayor. La resistencia de diseño a la flexión, determinada por el estado límite de pandeo lateral
+      torsional, es φbMn: φb = 0,90 Mn = resistencia nominal determinada como sigue:
+      6.1.1.2a. Perfiles con Simetría Doble y Canales con Lb ≤ Lr. La resistencia nominal en flexión es:
+      Mn = Cb [Mp − (Mp − Mr)((Lb − Lp)/(Lr − Lp))] ≤ Mp (6.1-2) donde Lb = distancia entre puntos de arriostre contra el
+      desplazamiento lateral del ala en compresión, ó entre puntos arriostrados para prevenir la torsión de la sección
+      recta. En la ecuación anterior, Cb es un factor de modificación para diagramas de momentos no uniformes donde,
+      cuando ambos extremos del segmento de viga están arriostrados:
+      Cb = 12,5 Mmáx / (2,5 Mmáx + 3 MA + 4 MB + 3 MC) (6.1-3) [...] Se permite que Cb tome conservadoramente el valor
+      1,0 para todos los casos. [...]
+      La longitud límite sin arriostrar para desarrollar la capacidad total plástica a la flexión, Lp, se determinará
+      como sigue: [...] (b) Para barras rectangulares sólidas y secciones cajón: Lp = 26000 ry √(JA) / Mp (6.1-5) donde
+      A = área de la sección. J = constante de torsión.
+      La longitud lateral no arriostrada límite Lr y el correspondiente momento de pandeo Mr se determinarán como sigue:
+      [...] (b) Para barras rectangulares sólidas y secciones cajón: Lr = 400000 ry √(J A) / Mr (6.1-10)
+      Mr = Fyf Sx (6.1-11)
+      6.1.1.2b. Perfiles con Simetría Doble y Canales con Lb > Lr. La resistencia nominal en flexión es:
+      Mn = Mcr ≤ Mp (6.1-12) donde Mcr es el momento elástico crítico, determinado como sigue: [...]
+      (b) Para barras rectangulares sólidas y secciones cajón simétricas: Mcr = 400000Cb √(J A) / (Lb/ry) (6.1-14)
+    formula_lectura: >-
+      phi_b = 0.90;
+      Cb = 12.5*Mmax / (2.5*Mmax + 3*MA + 4*MB + 3*MC)  # o 1.0 conservador
+      ; Lp = 26000 * ry * (J*A)**0.5 / Mp
+      ; Mr = Fy * Sx
+      ; Lr = 400000 * ry * (J*A)**0.5 / Mr
+      ; Mn_PLT = Mp if Lb <= Lp else (min(Cb*(Mp - (Mp - Mr)*(Lb - Lp)/(Lr - Lp)), Mp) if Lb <= Lr else min(400000*Cb*(J*A)**0.5 / (Lb/ry), Mp))
+    variables:
+      Lb: "longitud no arriostrada del ala en compresión (mm); en una correa, la separación entre tirantes o apoyos"
+      ry: "radio de giro respecto al eje menor (mm)"
+      J: "constante de torsión (mm⁴)"
+      A: "área de la sección (mm²)"
+      Mp: "momento plástico (N·mm), de E090-2006#6.1-6.1.1.1"
+      Sx: "módulo elástico respecto al eje mayor (mm³)"
+      Mmax: "valor absoluto del momento máximo en el segmento sin arriostrar"
+      MA: "valor absoluto del momento a un cuarto del segmento"
+      MB: "valor absoluto del momento en el punto medio del segmento"
+      MC: "valor absoluto del momento a tres cuartos del segmento"
+    nota_lectura: >-
+      Constantes leídas en las ampliaciones: 26000 (6.1-5), 400000 (6.1-10 y 6.1-14); equivalen en SI a 3750 y 57000 del
+      AISC-LRFD 1993 (unidades coherentes: MPa, mm, N·mm). Dudas de lectura: (1) Lp y Lr de cajón están dentro de
+      6.1.1.2a, cuyo título dice "Perfiles con Simetría Doble y Canales"; se leen como aplicables a cajones porque el
+      literal (b) los nombra expresamente. (2) Mr = Fyf Sx en 6.1-11, pero la Tabla A-6.1.1 da Mr = Fyf Seff para PLT de
+      cajón: coinciden si la sección es compacta (Seff = Sx); para cajón no compacto hay contradicción y no se resuelve
+      aquí. (3) Las ecuaciones de Cb y del límite de 6.1-2 se leen igual a las del AISC. En tubos cuadrados y en flexión
+      respecto al eje menor el PLT no aplica (6.1.1 y 6.1.1.2). En tubos rectangulares de correa los valores de Lp
+      suelen ser muy grandes (Lp ≫ Lb), por lo que en la práctica rige la fluencia; eso es una observación, no texto de
+      la norma.
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p13.png, 04_reglas/pasajes/revision/E090-2006_p14.png, 04_reglas/pasajes/revision/E090-2006_p14_6.1-5.png, 04_reglas/pasajes/revision/E090-2006_p14_6.1-10_11.png, 04_reglas/pasajes/revision/E090-2006_p14_6.1-14.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#A-6.1-TablaA-6.1.1-cajon"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "Apéndice 6.1 (ecuaciones A-6.1-1 a A-6.1-4) y Tabla A-6.1.1 (filas de secciones cajón simétricas)"
+    tema: [F, P]
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: "48-50", pagina_impresa: "367-369"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "369-371"}
+    texto: >-
+      6.1. DISEÑO POR FLEXIÓN. La resistencia de diseño de elementos en flexión es φbMn donde φb =0,90 y Mn es la
+      resistencia nominal. La Tabla A-6.1.1 proporciona un sumario tabulado de las Ecuaciones 6.1-1 a 6.1-15 para
+      determinar la resistencia nominal a la flexión de vigas. Para los parámetros de esbeltez de la sección transversal
+      no incluidos en la Tabla A-6.1.1, véase el Apéndice 2.5.3. [...]
+      La resistencia nominal a la flexión Mn es el valor menor obtenido de acuerdo a los estados límites de fluencia:
+      pandeo lateral-torsional (PLT); pandeo local del ala (PLP); y pandeo local del alma (PLA).
+      La resistencia nominal a la flexión Mn se determinará como sigue para cada estado límite:
+      (a) Para λ ≤ λp : Mn = Mp (A-6.1-1)
+      (b) Para λp < λ ≤ λr : Para el estado límite de pandeo lateral-torsional:
+      Mn = Cb [Mp − (Mp − Mr)(λ − λp)/(λr − λp)] ≤ Mp (A-6.1-2)
+      Para el estado límite de pandeo local del alma y ala: Mn = Mp − (Mp − Mr)(λ − λp)/(λr − λp) (A-6.1-3)
+      (c) para λ > λr : Para el estado límite de pandeo lateral-torsional y pandeo local del ala: Mn = Mcr = SFcr ≤ Mp
+      (A-6.1-4)
+      Para el diseño de vigas con almas esbeltas, no se aplica el estado límite de pandeo local del alma. (Véase la
+      Sección G2). Para λ del ala mayor que λr en perfiles no incluidos en la Tabla A-6.1.1, ver el Apéndice 2.5.3.
+      Para λ del alma mayor que λr, véase el Capítulo 7.
+      Los términos usados en las ecuaciones anteriores son: [...] Mp = FyZ , momento plástico ≤ 1,5 FyS . [...]
+      Mr = momento de pandeo límite ( igual a Mcr cuando λ = λr). λ = parámetro de esbeltez. = relación de esbeltez con
+      respecto al eje menor Lb / ry para el pandeo lateral- torsional. = relación ancho/espesor del ala b/t para el
+      pandeo local del ala tal como se define en la Sección 2.5.1. = relación peralte/espesor del alma h / tw para el
+      pandeo local del alma tal como se define en la Sección 2.5.1. [...]
+      FL = el menor de (Fyf − Fr) o Fyw . Fr = esfuerzo residual de compresión en el ala. = 70 MPa para perfiles
+      laminados. = 115 MPa para perfiles soldados. [...] h = altura libre entre alas para perfiles soldados y la
+      distancia libre entre alas menos el radio en la esquina para perfiles laminados. [...]
+      TABLA A-6.1.1 PARÁMETROS DE RESISTENCIA NOMINAL (Continuación).
+      Perfil: Secciones cajón simétricas cargadasen un plano de simetría | Momento Plástico Mp: FyZ |
+      PLT: Mr = FyfSeff; Fcr = 400 000Cb√(JA)/(λSx); λ = Lb/ry; λp = 26 000√(JA)/Mp; λr = 400 000√(JA)/Mr;
+      Limitaciones: Aplicable si h/tw ≤ 2550/√Fyt |
+      PLP: Mr = FLSeff; Fcr = (Seff/Sx) Fy [i]; λ = b/t; λp = 500/√Fy; λr = 625/√Fy |
+      PLA: Igual como para perfiles I [perfiles I, PLA: Mr = ReFyfSx; Fcr No aplicable; λ = h/tw; λp = 1680/√Fyf;
+      λr como ha sido definido en la Sección B5.1].
+      [i] Seff es el módulo de sección efectiva para la sección con un ala en compresión be definida en el Apéndice 2.5.3b
+    formula_lectura: >-
+      phi_b = 0.90; Mp = min(Fy*Z, 1.5*Fy*S)
+      ; lam_f = b/t; lp_f = 500/Fy**0.5; lr_f = 625/Fy**0.5
+      ; Mn_PLP = Mp if lam_f <= lp_f else (Mp - (Mp - FL*Seff)*(lam_f - lp_f)/(lr_f - lp_f) if lam_f <= lr_f else min(Seff*Fy, Mp))  # Fcr*Sx = Seff*Fy
+      ; lam_w = h/t; lp_w = 1680/Fy**0.5; lr_w = 2550/Fy**0.5
+      ; Mn_PLA = Mp if lam_w <= lp_w else (Mp - (Mp - Re*Fy*Sx)*(lam_w - lp_w)/(lr_w - lp_w) if lam_w <= lr_w else None)  # None: Capítulo 7
+      ; Mn = min(Mn_PLT, Mn_PLP, Mn_PLA)  # Mn_PLT de E090-2006#6.1.1.2-cajon
+    variables:
+      b: "ancho del ala según 2.5.1 (d) (mm)"
+      h: "altura del alma según 2.5.1 (a) (mm)"
+      t: "espesor de pared (mm)"
+      Seff: "módulo de sección efectivo con el ancho efectivo be del ala en compresión (Apéndice 2.5.3b, no transcrito) (mm³)"
+      FL: "el menor de (Fyf − Fr) o Fyw (MPa)"
+      Re: "factor de vigas híbridas (Sección 7.2); 1,0 para sección homogénea"
+      Sx: "módulo elástico respecto al eje de flexión (mm³)"
+    nota_lectura: >-
+      Cifras de cajón leídas en las ampliaciones: λp ala 500/√Fy, λr ala 625/√Fy (iguales a la Tabla 2.5.1), PLT 26 000 y
+      400 000 (iguales a 6.1-5 y 6.1-10). Erratas y dudas: (0) en la condición de A-6.1-1 la imprenta superpone p y b ("λ ≤ λb"): se lee λ ≤ λp. (1) "Sección B5.1" y "Sección G2" son numeraciones del AISC
+      que quedaron sin traducir: se leen como Tabla 2.5.1 (λr alma = 2550/√Fy) y Capítulo 7. (2) "Fyt" en la limitación
+      del PLT no está definido; probablemente Fyf o Fy (AISC: Fy). (3) PLP da Mr = FL·Seff mientras PLT da Fyf·Seff y
+      6.1-11 da Fyf·Sx: la norma no es coherente; además FL depende de Fr = 70 (laminado) o 115 MPa (soldado) y un tubo
+      A500 es conformado en frío y soldado: no se sabe qué Fr usar. Para correas compactas (λ ≤ λp) nada de esto
+      interviene (Mn = Mp). (4) Seff necesita be del Apéndice 2.5.3b, no transcrito: si una correa sale no compacta, falta
+      ese pasaje. (5) En A-6.1-4 "Mcr = SFcr" con Fcr = (Seff/Sx)Fy da Mn = Seff·Fy si se toma S = Sx (lectura de
+      Claude). (6) Errores de imprenta sin efecto: "cargadasen", "InelÆstico", "dedordel".
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p48.png, 04_reglas/pasajes/revision/E090-2006_p49.png, 04_reglas/pasajes/revision/E090-2006_p50.png, 04_reglas/pasajes/revision/E090-2006_p50_TablaA-6.1.1_cajon_Mr.png, 04_reglas/pasajes/revision/E090-2006_p50_TablaA-6.1.1_cajon_lambda.png, 04_reglas/pasajes/revision/E090-2006_p50_TablaA-6.1.1_PLA_I.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#6.2"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "6.2, 6.2.1 y 6.2.2.1 (ecuaciones 6.2-1 a 6.2-3)"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: 16, pagina_impresa: 335}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 337}
+    texto: >-
+      6.2. DISEÑO POR CORTE. Esta sección se aplica a vigas de simetría doble y simple con almas no rigidizadas,
+      incluyendo vigas híbridas y canales sometidos a corte en el plano del alma. Para la resistencia de diseño a corte
+      de almas con rigidizadores, véase el Apéndice 6.2 ó la Sección 7.3. Para corte en la dirección menor de perfiles
+      indicados anteriormente, tubos y secciones asimétricas, véase la Sección 8.2. Para paneles de alma sometidos a
+      cortantes elevados, véase la Sección 11.1.7. Para la resistencia al corte en conexiones, véase las Secciones 10.4 y
+      10.5.
+      6.2.1. Determinación del Área del Alma. El área del alma Aw se tomará como el peralte total d multiplicado por el
+      espesor de alma tw.
+      6.2.2. Diseño por Corte. 6.2.2.1. Método LRFD. La resistencia de diseño por corte para almas no rigidizadas, con
+      h/tw ≤ 260, es φvVn, donde φv = 0,90 Vn = Resistencia nominal por corte definida como sigue
+      Para h/tw ≤ 1098/√Fyw : Vn = 0,6 Fyw Aw (6.2-1)
+      Para 1098/√Fyw < h/tw ≤ 1373/√Fyw : Vn = 0,6 Fyw Aw ((1098/√Fyw)/(h/tw)) (6.2-2)
+      Para 1373/√Fyw < h/tw ≤ 260 : Vn = Aw (910000/(h/tw)²) (6.2-3)
+    formula_lectura: >-
+      phi_v = 0.90; Aw = n_almas * d * tw  # n_almas = 2 en tubo: lectura por confirmar
+      ; r = h/tw
+      ; Vn = 0.6*Fy*Aw if r <= 1098/Fy**0.5 else (0.6*Fy*Aw*(1098/Fy**0.5)/r if r <= 1373/Fy**0.5 else (Aw*910000/r**2 if r <= 260 else None))
+      ; phi_Vn = phi_v * Vn
+    variables:
+      d: "peralte total de la sección en la dirección del corte (mm)"
+      tw: "espesor del alma (mm); en tubo, t"
+      h: "altura libre del alma según 2.5.1 (a) (mm)"
+      Fyw: "esfuerzo de fluencia del alma (MPa); Fy en sección homogénea"
+      n_almas: "número de almas paralelas al corte (lectura de Claude, no de la norma)"
+    nota_lectura: >-
+      Constantes leídas en la ampliación: 1098, 1373, 260 y 910000 (equivalen a 418, 523 y 132000 del AISC-LRFD 1993 en
+      ksi). Con Fy = 345 MPa: 1098/√Fy = 59,1 y 1373/√Fy = 73,9. Dudas para Sergio: (1) el alcance nombra vigas de simetría
+      doble y simple "en el plano del alma" y manda los "tubos" a la Sección 8.2 al hablar de corte en la dirección
+      menor; la frase es ambigua: se puede leer que los tubos van siempre a 8.2 (no transcrita) o solo en la dirección
+      menor. (2) 6.2.1 define Aw = d·tw para un alma; en un tubo hay dos almas y la norma no lo dice: la formula_lectura
+      usa 2·d·t como lectura por aprobar (AISC 2005+ usa 2ht para tubos, que es menor). (3) El texto dice φv = 0,90 (en la
+      capa de texto se pierde φ).
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p16.png, 04_reglas/pasajes/revision/E090-2006_p16_6.2.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#8.1.1.1-8.1.1.2"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "Capítulo 8 (alcance), 8.1, 8.1.1.1 (ecuaciones 8.1-1a y 8.1-1b) y 8.1.1.2"
+    tema: I
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: 18, pagina_impresa: 337}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 339}
+    texto: >-
+      CAPÍTULO 8 ELEMENTOS SOMETIDOS A FUERZAS COMBINADAS Y TORSIÓN. Este Capítulo se aplica a elementos prismáticos
+      sometidos a fuerza axial y flexión alrededor de uno ó ambos ejes de simetría, con ó sin torsión, y torsión
+      solamente. Para elementos con almas de peralte variable, véase el Apéndice 6.3.
+      8.1. ELEMENTOS SIMÉTRICOS SOMETIDOS A FLEXIÓN Y FUERZA AXIAL. 8.1.1. Método LRFD.
+      8.1.1.1. Elementos con Simetría Simple y Doble en Flexión y Tracción. La interacción de la flexión y tracción en
+      secciones simétricas estará limitada por las Ecuaciones 8.1-1a y 8.1-1b.
+      (a) Para Pu/φPn ≥ 0,2 : Pu/φPn + (8/9)(Mux/φbMnx + Muy/φbMny) ≤ 1,0 (8.1-1a)
+      (b) Para Pu/φPn < 0,2 : Pu/(2φPn) + (Mux/φbMnx + Muy/φbMny) ≤ 1,0 (8.1-1b)
+      donde Pu = resistencia requerida a la tracción. Pn = resistencia nominal a la tracción determinada de acuerdo a la
+      Sección 4.1.1. Mu = resistencia requerida a la flexión determinada de acuerdo a la Sección 3.1. Mn = resistencia
+      nominal a la flexión determinada de acuerdo a la Sección 6.1.1. x = subíndice relativo al eje mayor de flexión.
+      y = subíndice relativo al eje menor de flexión. φ = φt = factor de resistencia a la tracción (ver Sección 4.1.1).
+      φb = factor de resistencia a la flexión = 0,90
+      Se permite un análisis más detallado de la interacción de flexión y tracción en lugar de las Ecuaciones 8.1-1a y
+      8.1-1b .
+      8.1.1.2. Elementos con Simetría Simple y Doble en Flexión y compresión. La interacción de la flexión y compresión
+      en secciones simétricas estará limitada por las Ecuaciones 8.1-1a y 8.1-1b donde: Pu = resistencia requerida a la
+      compresión. pn = resistencia nominal a la compresión determinada de acuerdo a la Sección 5.2.1. Mu = resistencia
+      requerida a la flexión determinada de acuerdo a la Sección 3.1. Mn = resistencia nominal a la flexión determinada
+      de acuerdo a la Sección 6.1.1. x = subíndice relativo al eje mayor de flexión. y = subíndice relativo al eje menor
+      de flexión. φ = φc = factor de resistencia a la compresión = 0,85 (ver Sección 5.2.1.). φb = factor de resistencia
+      a la flexión = 0,90
+    formula_lectura: >-
+      phi_b = 0.90; q = Pu/(phi*Pn) if Pu else 0.0
+      ; interaccion = q + 8/9*(Mux/(phi_b*Mnx) + Muy/(phi_b*Mny)) if q >= 0.2 else q/2 + (Mux/(phi_b*Mnx) + Muy/(phi_b*Mny))
+      ; cumple = interaccion <= 1.0  # con Pu = 0: Mux/(phi_b*Mnx) + Muy/(phi_b*Mny) <= 1.0
+    variables:
+      Pu: "fuerza axial requerida, tracción (8.1.1.1) o compresión (8.1.1.2) (N); 0 en una correa sin axial"
+      Pn: "resistencia nominal axial, Sección 4.1.1 (tracción) o 5.2.1 (compresión) (N)"
+      phi: "φt (tracción, Sección 4.1.1) o φc = 0,85 (compresión)"
+      Mux: "momento requerido alrededor del eje mayor (N·mm)"
+      Muy: "momento requerido alrededor del eje menor (N·mm)"
+      Mnx: "resistencia nominal a flexión alrededor del eje mayor, Sección 6.1.1 (N·mm)"
+      Mny: "resistencia nominal a flexión alrededor del eje menor, Sección 6.1.1 (N·mm)"
+    nota_lectura: >-
+      Ecuaciones leídas en la ampliación. Con Pu = 0 se cumple Pu/φPn = 0 < 0,2 y rige 8.1-1b, que se reduce a
+      Mux/φbMnx + Muy/φbMny ≤ 1,0 (flexión biaxial de la correa en cubierta inclinada). Dudas: (1) Mn se remite a 6.1.1;
+      para cajón no compacto la flexión está en el Apéndice 6.1, que 6.1 cita: se lee que Mnx y Mny son el Mn de
+      E090-2006#6.1-6.1.1.1 / #6.1.1.2-cajon / #A-6.1-TablaA-6.1.1-cajon. (2) Mu "de acuerdo a la Sección 3.1" (efectos
+      de segundo orden, no transcrita): con Pu = 0 en una viga simplemente apoyada no hay amplificación, a juicio de
+      Claude. (3) φt de 4.1.1 no está transcrito (no hace falta con Pu = 0). "pn" en minúscula en 8.1.1.2 es errata de Pn.
+      Las ecuaciones ASD 8.1-2a a 8.1-2d de la columna derecha no se transcriben.
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p18.png, 04_reglas/pasajes/revision/E090-2006_p18_8.1-1.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E090-2006#12.3.1"
+    doc_id: E090-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "Capítulo 12 (introducción) y 12.3.1"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf, pagina_pdf: 34, pagina_impresa: 353}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 355}
+    texto: >-
+      CAPÍTULO 12 CONDICIONES DE DISEÑO EN SERVICIO. Este Capítulo tiene como propósito proveer guías de diseño para
+      consideraciones en servicio. Servicio es un estado en el que la función de la edificación, su apariencia,
+      mantenimiento, durabilidad y comodidad de sus ocupantes se conservan bajo condiciones de uso normal. Los requisitos
+      generales de diseño en servicio se dan en la Sección 1.5.4. Los valores límites de comportamiento estructural para
+      asegurar las condiciones de servicio (deflexiones máximas, aceleraciones, etc.) deben escogerse en función del uso
+      de la estructura. Cuando sea necesario, las condiciones de servicio deberán verificarse usando cargas reales para
+      el estado límite de servicio apropiado. [...]
+      12.3. DEFLEXIONES, VIBRACIÓN Y DESPLAZAMIENTOS LATERALES. 12.3.1. Deflexiones. Las deflexiones en elementos y
+      sistemas estructurales debido a cargas de servicio no deben afectar las condiciones de servicio de la estructura.
+    formula_lectura: "delta_lim = None  # la E.090 no fija límite de deflexión: lo escoge el proyectista según el uso"
+    variables:
+      delta_lim: "deflexión admisible de la correa (mm): no la da la E.090"
+    nota_lectura: >-
+      La E.090 NO fija ninguna cifra de deflexión (ni L/180, L/240 ni otra): solo exige que las deflexiones por cargas de
+      servicio no afecten las condiciones de servicio y que los límites "deben escogerse en función del uso de la
+      estructura", con cargas reales. Cualquier límite que use la app (p. ej. L/180 o L/240 para correas) es una
+      decisión de Sergio o de otra fuente, no de esta norma. La introducción del Capítulo 12 empieza al pie de la columna
+      izquierda y sigue arriba de la columna derecha de la misma página. Relacionado (no transcrito): 11.2 Empozamiento de
+      aguas (misma página, columna izquierda), aplicable a techos planos sin pendiente suficiente.
+    evidencia: [04_reglas/pasajes/revision/E090-2006_p34.png, 04_reglas/pasajes/revision/E090-2006_p34_cap12_intro.png]
+    estado: pendiente
+    revisado_por: null

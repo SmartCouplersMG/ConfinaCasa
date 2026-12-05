@@ -1,0 +1,823 @@
+# Métodos no empíricos, Perú: configuración y regularidad en planta (simetría), esfuerzo axial, resistencias de la
+# albañilería, resistencia al corte de muros confinados y cortante sísmica por el método estático.
+# E.070-2006 (DS 011-2006-VIVIENDA) y E.030-2026 (RM 183-2026-VIVIENDA).
+# CANDIDATOS redactados por Claude el 29-nov-2026; falta revisión de Sergio contra la imagen de evidencia.
+# E.070: texto de la copia UPN (versión verificada, COTEJO_E070.md opción A), cotejado con la compilación MVCS
+# (página impresa = PDF − 2). E.030: página impresa = PDF − 4. Todas las cifras, fórmulas, exponentes y tablas se
+# leyeron de la imagen renderizada a 200 dpi. formula_lectura: la misma fórmula en notación de Python.
+# No repite pasajes existentes (15.6-15.7, 16.1, 16.3, 17, 19.1a, 19.2a, 19.2b, 24.3-24.4, 24.6, 26.1a, 27.1,
+# E030 Tabla1/Tabla2/Tabla4/Tabla7, E030 52).
+# tema: C configuración y regularidad (planta/altura), T torsión y simetría, M resistencias de la albañilería,
+# A esfuerzo axial, V resistencia al corte de muros, S cortante sísmica (E.030), D distribución de la cortante.
+
+pasajes:
+
+  - pasaje_id: "E070-2006#15-15.5"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "15 (encabezado) y 15.1 a 15.5"
+    tema: [C, T]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "28-29"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      Artículo 15 CONFIGURACIÓN DEL EDIFICIO. El sistema estructural de las edificaciones de albañilería estará
+      compuesto por muros dúctiles dispuestos en las direcciones principales del edificio, integrados por los
+      diafragmas especificados en el Artículo 14 y arriostrados según se indica en el Artículo 18.
+      La configuración de los edificios con diafragma rígido debe tender a lograr:
+      15.1 Plantas simples y regulares. Las plantas con formas de L, T, etc., deberán ser evitadas o, en todo caso,
+      se dividirán en formas simples.
+      15.2 Simetría en la distribución de masas y en la disposición de los muros en planta, de manera que se logre
+      una razonable simetría en la rigidez lateral de cada piso y se cumpla las restricciones por torsión
+      especificadas en la Norma Técnica de Edificación E.030 Diseño Sismorresistente.
+      15.3 Proporciones entre las dimensiones mayor y menor, que en planta estén comprendidas entre 1 a 4, y en
+      elevación sea menor que 4.
+      15.4 Regularidad en planta y elevación, evitando cambios bruscos de rigideces, masas y discontinuidades en la
+      transmisión de las fuerzas de gravedad y horizontales a través de los muros hacia la cimentación.
+      15.5 Densidad de muros similares en las dos direcciones principales de la edificación. Cuando en cualquiera de
+      las direcciones no exista el área suficiente de muros para satisfacer los requisitos del Artículo 19 (19.2b),
+      se deberá suplir la deficiencia mediante pórticos, muros de concreto armado o la combinación de ambos.
+    formula_lectura: "1 <= L_mayor_planta / L_menor_planta <= 4  # 15.3 planta;  H_total / L_menor < 4  # 15.3 elevación (la norma no dice qué dimensión de planta usar)"
+    variables:
+      L_mayor_planta: "dimensión mayor en planta (la norma no fija unidad; adimensional en el cociente)"
+      L_menor_planta: "dimensión menor en planta"
+    nota_lectura: >-
+      "Debe tender a lograr": metas de configuración, no requisitos con verificación. La única cifra es 15.3 (1 a 4 en
+      planta, < 4 en elevación). 15.2 remite la "razonable simetría" a las restricciones por torsión de la E.030
+      (Tabla N° 12 y Tabla N° 13: ver E030-2026#Tabla12 y #25-Tabla13). 15.3 en elevación no dice contra qué
+      dimensión de planta se compara la altura. MVCS = UPN palabra por palabra.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_15-16.2_p28.png, 04_reglas/pasajes/revision/E070-2006_15-16.2_p29.png, 04_reglas/pasajes/revision/E070-2006_15-19.1b_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#16.2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "16 (encabezado) y 16.2"
+    tema: C
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "29-30"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      Artículo 16 OTRAS CONFIGURACIONES. Si el edificio no cumple con lo estipulado en el Artículo 15, se deberá
+      contemplar lo siguiente: [...]
+      16.2 De existir reducciones importantes en planta, u otras irregularidades en el edificio, deberá efectuarse el
+      análisis dinámico especificado en la NTE E.030 Diseño Sismorresistente.
+    nota_lectura: >-
+      "Reducciones importantes" no está cuantificado en la E.070. La E.030-2026 (33.2) permite el método estático para
+      albañilería confinada de no más de 15 m "aun cuando sean irregulares"; 16.2 de la E.070 pide análisis dinámico
+      ante irregularidades. Contradicción entre normas para que decida Sergio (ver informe).
+    evidencia: [04_reglas/pasajes/revision/E070-2006_15-16.2_p29.png, 04_reglas/pasajes/revision/E070-2006_15-16.2_p30.png, 04_reglas/pasajes/revision/E070-2006_15-19.1b_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#19.1b"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "19.1 b)"
+    tema: A
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 32}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      b) Esfuerzo Axial Máximo. El esfuerzo axial máximo (σm) producido por la carga de gravedad máxima de servicio
+      (Pm), incluyendo el 100% de sobrecarga, será inferior a:
+      σm = Pm/(L·t) ≤ 0,2 f'm [1 − (h/(35 t))²] ≤ 0,15 f'm   (19.1b)
+      Donde "L" es la longitud total del muro (incluyendo el peralte de las columnas para el caso de los muros
+      confinados). De no cumplirse esta expresión habrá que mejorar la calidad de la albañilería (f'm), aumentar el
+      espesor del muro, transformarlo en concreto armado, o ver la manera de reducir la magnitud de la carga axial
+      "Pm" (*).
+      (*) La carga axial actuante en un muro puede reducirse, por ejemplo, utilizando losas de techo macizas o
+      aligeradas armadas en dos direcciones.
+    formula_lectura: "sigma_m = Pm / (L * t);  cumple = sigma_m <= min(0.2 * fm * (1 - (h / (35 * t))**2), 0.15 * fm)"
+    variables:
+      Pm: "carga de gravedad máxima de servicio con 100 % de sobrecarga (unidad de fuerza; la norma no la fija aquí)"
+      L: "longitud total del muro, incluyendo el peralte de las columnas en muros confinados"
+      t: "espesor efectivo (Artículo 3 (3.13))"
+      h: "altura libre entre arriostres horizontales o altura efectiva de pandeo (19.1a; Artículo 3 (3.6))"
+      fm: "f'm, resistencia característica a compresión axial de la albañilería (Tabla 9, MPa o kg/cm²)"
+    nota_lectura: >-
+      Lectura de la imagen: el exponente 2 afecta solo al cociente h/(35 t); "0,2" y "0,15" multiplican a f'm. La
+      expresión se lee como doble desigualdad: σm ≤ 0,2 f'm[1 − (h/35t)²] y además σm ≤ 0,15 f'm (min de ambas).
+      Unidades consistentes: Pm/(L·t) debe quedar en las mismas unidades que f'm. MVCS = UPN.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_19.1_p32.png, 04_reglas/pasajes/revision/E070-2006_15-19.1b_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#13.1-Tabla7"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "13.1 y Tabla 7"
+    tema: M
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 25}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 307, pagina_impresa: 305}
+    texto: >-
+      13.1 La resistencia de la albañilería a compresión axial (f'm) y a corte (v'm) se determinará de manera empírica
+      (recurriendo a tablas o registros históricos de resistencia de las unidades) o mediante ensayos de prismas, de
+      acuerdo a la importancia de la edificación y a la zona sísmica donde se encuentre, según se indica en la Tabla 7.
+      TABLA 7 MÉTODOS PARA DETERMINAR f'm Y v'm (columnas: edificios de 1 a 2 pisos, zona 3 | 2 | 1; de 3 a 5 pisos,
+      zona 3 | 2 | 1; de más de 5 pisos, zona 3 | 2 | 1):
+      (f'm): A | A | A; B | B | A; B | B | B.
+      (v'm): A | A | A; B | A | A; B | B | A.
+      A: Obtenida de manera empírica conociendo la calidad del ladrillo y del mortero.
+      B: Determinadas de los ensayos de compresión axial de pilas y de compresión diagonal de muretes mediante ensayos
+      de laboratorio de acuerdo a lo indicado en las NTP 399.605 y 399.621
+    nota_lectura: >-
+      Para 1 a 2 pisos f'm y v'm son "A" (empíricos) en las zonas 3, 2 y 1: la app puede tomarlos de la Tabla 9 si
+      conoce la unidad y el mortero. La tabla no tiene columna de zona 4 (zonificación E.030 de 2006 tenía 3 zonas):
+      misma decisión abierta de zona 4. 13.2 (conjuntos de edificios) exige ensayos: no aplica a una vivienda aislada.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_13.1-13.9_p25.png, 04_reglas/pasajes/revision/E070-2006_13.1-13.9_MVCS_p307.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#13.8-13.9-Tabla9"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "13.8, 13.9 y Tabla 9"
+    tema: M
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "26-27"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 307, pagina_impresa: 305}
+    texto: >-
+      13.8 El valor de v'm para diseño no será mayor de 0,319 √f'm MPa (√f'm kg/cm²)
+      13.9 En el caso de no realizarse ensayos de prismas, podrá emplearse los valores mostrados en la Tabla 9,
+      correspondientes a pilas y muretes construidos con mortero 1:4 (cuando la unidad es de arcilla) y 1: ½ : 4
+      (cuando la materia prima es sílice-cal o concreto), para otras unidades u otro tipo de mortero se tendrá que
+      realizar los ensayos respectivos.
+      TABLA 9 (**) RESISTENCIAS CARACTERÍSTICAS DE LA ALBAÑILERÍA Mpa (kg/cm²)
+      (materia prima | denominación | unidad f'b | pilas f'm | muretes v'm):
+      Arcilla | King Kong Artesanal | 5,4 (55) | 3,4 (35) | 0,5 (5,1).
+      Arcilla | King Kong Industrial | 14,2 (145) | 6,4 (65) | 0,8 (8,1).
+      Arcilla | Rejilla Industrial | 21,1 (215) | 8,3 (85) | 0,9 (9,2).
+      Sílice-cal | King Kong Normal | 15,7 (160) | 10,8 (110) | 1,0 (9,7).
+      Sílice-cal | Dédalo | 14,2 (145) | 9,3 (95) | 1,0 (9,7).
+      Sílice-cal | Estándar y mecano (*) | 14,2 (145) | 10,8 (110) | 0,9 (9,2).
+      Concreto | Bloque Tipo P (*) | 4,9 (50) | 7,3 (74) | 0,8 (8,6).
+      Concreto | Bloque Tipo P (*) | 6,4 (65) | 8,3 (85) | 0,9 (9,2).
+      Concreto | Bloque Tipo P (*) | 7,4 (75) | 9,3 (95) | 1,0 (9,7).
+      Concreto | Bloque Tipo P (*) | 8,3 (85) | 11,8 (120) | 1,1 (10,9).
+      (*) Utilizados para la construcción de Muros Armados.
+      (**) El valor f'b se proporciona sobre área bruta en unidades vacías (sin grout), mientras que las celdas de las
+      pilas y muretes están totalmente rellenas con grout de f'c = 13,72 MPa (140 kg/cm²). El valor f'm ha sido
+      obtenido contemplando los coeficientes de corrección por esbeltez del prisma que aparece en la Tabla 10.
+    formula_lectura: "vm_diseno = min(vm_tabla, 0.319 * fm_MPa**0.5)  # MPa;  en kg/cm2: min(vm_tabla, fm_kgcm2**0.5)"
+    variables:
+      fm: "f'm de la Tabla 9 (MPa o kg/cm²)"
+      vm: "v'm de la Tabla 9 (MPa o kg/cm²)"
+    nota_lectura: >-
+      La tabla trae ambos sistemas: MPa y, entre paréntesis, kg/cm². Las conversiones no son exactas (p. ej. 0,5 MPa ↔
+      5,1 kg/cm²; 1,0 MPa ↔ 9,7 kg/cm²); el motor debe usar un solo sistema y no convertir. Con los valores de la
+      tabla, el tope de 13.8 no controla ninguna fila (p. ej. King Kong Artesanal: √35 = 5,9 > 5,1 kg/cm²). La fila
+      "Bloque Tipo P" tiene 4 subfilas por f'b. 13.9 exige mortero 1:4 (arcilla) o 1:½:4 (sílice-cal o concreto);
+      la Tabla 4 de morteros (P1, P2) admite otras proporciones, para las que 13.9 pide ensayos: dato que la app debe
+      preguntar. No hay fila de ladrillo pandereta (no portante). Tabla 8 (incremento por edad) y Tabla 10 (esbeltez)
+      son para ensayos; no se transcriben. MVCS = UPN, incluidas cifras.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_13.1-13.9_p26.png, 04_reglas/pasajes/revision/E070-2006_13.1-13.9_p27.png, 04_reglas/pasajes/revision/E070-2006_13.1-13.9_MVCS_p307.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#22-23.2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "22 a) y b); 23.2 a), c) y d)"
+    tema: [S, V]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 36}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 309, pagina_impresa: 307}
+    texto: >-
+      Artículo 22 DEFINICIONES. a) SISMO SEVERO. Es aquél proporcionado por la NTE E.030 Diseño Sismorresistente,
+      empleando un coeficiente de reducción de la solicitación sísmica R = 3.
+      b) SISMO MODERADO. Es aquél que proporciona fuerzas de inercia equivalentes a la mitad de los valores producidos
+      por el "sismo severo".
+      23.2 Para los propósitos de esta Norma, se establece los siguientes considerandos:
+      a) El "sismo moderado" no debe producir la fisuración de ningún muro portante. [...]
+      c) El límite máximo de la distorsión angular ante la acción del "sismo severo" se fija en 1/200, para permitir
+      que el muro sea reparable pasado el evento sísmico.
+      d) Los muros deben ser diseñados por capacidad de tal modo que puedan soportar la carga asociada a su incursión
+      inelástica, y que proporcionen al edificio una resistencia a corte mayor o igual que la carga producida por el
+      "sismo severo".
+    formula_lectura: "V_severo = V_E030(R=3);  V_moderado = 0.5 * V_severo;  deriva_severo <= 1/200"
+    nota_lectura: >-
+      Puente E.070–E.030: el "sismo severo" es la cortante E.030 con R = 3 (coincide con R0 = 3 de la Tabla N° 10 de
+      la E.030-2026 para estructura regular; si hay irregularidades la E.030-2026 da R = R0·Ia·Ip < 3, y la E.070 dice
+      R = 3: decidir cuál usar). 1/200 = 0,005 coincide con la Tabla N° 14 de la E.030-2026 para albañilería.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_22-23_p36.png, 04_reglas/pasajes/revision/E070-2006_22-23_MVCS_p309.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#24.1-24.2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "24.1 y 24.2"
+    tema: [S, A]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 37}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 310, pagina_impresa: 308}
+    texto: >-
+      24.1 El análisis estructural de los edificios de albañilería se realizará por métodos elásticos teniendo en
+      cuenta los efectos causados por las cargas muertas, las cargas vivas y el sismo. La carga gravitacional para cada
+      muro podrá ser obtenida por cualquier método racional.
+      24.2 La determinación del cortante basal y su distribución en elevación, se hará de acuerdo a lo indicado en la
+      NTE E.030 Diseño Sismorresistente.
+    nota_lectura: >-
+      "Cualquier método racional" (24.1) habilita el método de áreas tributarias para Pm y Pg; los valores de carga
+      muerta y viva (pesos unitarios, sobrecarga de vivienda) son de la E.020, que no está en el corpus.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_24.3-26.1_p37.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#24.5"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "24.5"
+    tema: [D, T]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 37}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 310, pagina_impresa: 308}
+    texto: >-
+      24.5 La distribución de la fuerza cortante en planta se hará teniendo en cuenta las torsiones existentes y
+      reglamentarias. La rigidez de cada muro podrá determinarse suponiéndolo en voladizo cuando no existan vigas de
+      acoplamiento, y se considerará acoplado cuando existan vigas de acoplamiento diseñadas para comportarse
+      dúctilmente.
+    nota_lectura: >-
+      La E.070 no da la fórmula de rigidez del voladizo (flexión + corte); solo dice "en voladizo". Con 24.6 (sección
+      transformada, alas) y 24.7 (Em, Gm). "Torsiones reglamentarias" = excentricidad accidental de la E.030-2026
+      (artículo 37). La fórmula de rigidez a usar es una decisión de método, no un valor normativo.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_24.3-26.1_p37.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#24.7"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "24.7"
+    tema: [D, M]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "37-38"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 310, pagina_impresa: 308}
+    texto: >-
+      24.7 El módulo de elasticidad (Em) y el módulo de corte (Gm) para la albañilería se considerará como sigue:
+      Unidades de arcilla: Em = 500 f'm
+      Unidades Sílico-calcáreas: Em = 600 f'm
+      Unidades de concreto vibrado: Em = 700 f'm
+      Para todo tipo de unidad de albañilería: Gm = 0,4 Em
+      Opcionalmente, los valores de "Em" y "Gm" podrán calcularse experimentalmente según se especifica en el
+      Artículo 13.
+    formula_lectura: "Em = {'arcilla': 500, 'silico_calcarea': 600, 'concreto_vibrado': 700}[unidad] * fm;  Gm = 0.4 * Em"
+    variables:
+      fm: "f'm (Tabla 9); Em y Gm quedan en la misma unidad que f'm"
+    nota_lectura: >-
+      24.8 remite Ec a la E.060 (no está en el corpus vigente): la relación Ec/Em de 24.6 no se puede calcular solo con
+      el corpus. MVCS = UPN.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_24.3-26.1_p37.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_p38.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#26.2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "26.2 a) y b)"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 39}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 310, pagina_impresa: 308}
+    texto: >-
+      26.2 Control de Fisuración
+      a) Esta disposición tiene por propósito evitar que los muros se fisuren ante los sismos moderados, que son los
+      más frecuentes. Para el efecto se considerarán las fuerzas cortantes producidas por el sismo moderado.
+      b) Para todos los muros de albañilería deberá verificarse que en cada entrepiso se satisfaga la siguiente
+      expresión que controla la ocurrencia de fisuras por corte:
+      Ve ≤ 0,55 Vm = Fuerza Cortante Admisible   (26.2)
+      donde: "Ve" es la fuerza cortante producida por el "sismo moderado" en el muro en análisis y "Vm" es la fuerza
+      cortante asociada al agrietamiento diagonal de la albañilería (ver Artículo 26 (26.3)).
+    formula_lectura: "cumple = Ve <= 0.55 * Vm"
+    variables:
+      Ve: "cortante del sismo moderado en el muro (mitad del sismo severo, 22 b); misma unidad que Vm"
+      Vm: "resistencia al agrietamiento diagonal del muro (26.3)"
+    evidencia: [04_reglas/pasajes/revision/E070-2006_26.2-26.4_p39.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#26.3"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "26.3 a)"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "39-40"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 310, pagina_impresa: 308}
+    texto: >-
+      26.3 Resistencia al Agrietamiento Diagonal
+      a) La resistencia al corte (Vm) de los muros de albañilería se calculará en cada entrepiso mediante las
+      siguientes expresiones:
+      Unidades de Arcilla y de Concreto: Vm = 0,5 v'm · α · t · L + 0,23 Pg
+      Unidades Sílico-calcáreas: Vm = 0,35 v'm · α · t · L + 0,23 Pg
+      donde:
+      v'm = resistencia característica a corte de la albañilería (ver Artículos 13 (13.8 y 13.9)).
+      Pg = carga gravitacional de servicio, con sobrecarga reducida (NTE E.030 Diseño Sismorresistente)
+      t = espesor efectivo del muro (ver Artículo 3 (3.13))
+      L = longitud total del muro (incluyendo a las columnas en el caso de muros confinados)
+      α = factor de reducción de resistencia al corte por efectos de esbeltez, calculado como:
+      1/3 ≤ α = Ve·L/Me ≤ 1   (26.3)
+      donde: "Ve" es la fuerza cortante del muro obtenida del análisis elástico; y, "Me" es el momento flector del muro
+      obtenido del análisis elástico.
+    formula_lectura: "alpha = min(max(Ve * L / Me, 1/3), 1);  Vm = (0.5 if unidad in ('arcilla', 'concreto') else 0.35) * vm * alpha * t * L + 0.23 * Pg"
+    variables:
+      vm: "v'm (Tabla 9, con el tope de 13.8), en MPa o kg/cm²"
+      t: "espesor efectivo (3.13), misma unidad de longitud que L"
+      L: "longitud total del muro incluyendo columnas"
+      Pg: "carga gravitacional de servicio con sobrecarga reducida (porcentaje de la E.030-2026, art. 31)"
+      Ve: "cortante del muro del análisis elástico"
+      Me: "momento flector del muro del análisis elástico (en la base del entrepiso)"
+    nota_lectura: >-
+      Unidades: v'm·t·L da fuerza si v'm está en kg/cm² y t, L en cm (kg), o en MPa con mm (N); Pg en la misma unidad
+      de fuerza. "Con sobrecarga reducida": la E.070 remite a la E.030 → art. 31 b) de la E.030-2026 (25 % de la carga
+      viva en categoría C). α se acota: si Ve·L/Me < 1/3 se usa 1/3, si > 1 se usa 1 (lectura de la doble desigualdad;
+      la norma no dice "se toma", confirmar). Me de un análisis elástico: para un muro en voladizo de dos pisos se
+      puede obtener de la distribución en altura de la E.030 (Me = Σ Fi·(hi − h_base)) sin programa de elementos
+      finitos; es un método, no una cifra normativa. MVCS = UPN.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_26.2-26.4_p39.png, 04_reglas/pasajes/revision/E070-2006_26.2-26.4_p40.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#26.4"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "26.4 a) a e)"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 40}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "310-311", pagina_impresa: "308-309"}
+    texto: >-
+      26.4 Verificación de la resistencia al corte del edificio
+      a) Con el objeto de proporcionar una adecuada resistencia y rigidez al edificio, en cada entrepiso "i" y en cada
+      dirección principal del edificio, se deberá cumplir que la resistencia al corte sea mayor que la fuerza cortante
+      producida por el sismo severo, es decir que:
+      ΣVmi ≥ VEi   (26.4)
+      b) La sumatoria de resistencias al corte (ΣVmi) incluirá sólo el aporte de los muros reforzados (confinados o
+      armados) y el aporte de los muros de concreto armado, sin considerar en este caso la contribución del refuerzo
+      horizontal.
+      c) El valor "VEi" corresponde a la fuerza cortante actuante en el entrepiso "i" del edificio, producida por el
+      "sismo severo".
+      d) Cumplida la expresión ΣVmi ≥ VEi por los muros portantes de carga sísmica, el resto de muros que componen al
+      edificio podrán ser no reforzados para la acción sísmica coplanar.
+      e) Cuando ΣVmi en cada entrepiso sea mayor o igual a 3 VEi, se considerará que el edificio se comporta
+      elásticamente. Bajo esa condición, se empleará refuerzo mínimo, capaz de funcionar como arriostres y de soportar
+      las acciones perpendiculares al plano de la albañilería (ver el Capítulo 9). En este paso culminará el diseño de
+      estos edificios ante cargas sísmicas coplanares.
+    formula_lectura: "cumple_i_dir = sum(Vm[muro] for muro in muros_reforzados[i][dir]) >= VE[i][dir];  elastico = all(sum_Vm[i] >= 3 * VE[i] for i in entrepisos)"
+    variables:
+      Vmi: "Vm (26.3) de cada muro reforzado del entrepiso i en la dirección analizada"
+      VEi: "cortante del entrepiso i por sismo severo (E.030 con R = 3, 22 a)"
+    nota_lectura: >-
+      Es el control global más determinista: no necesita Ve/Me por muro si se acepta α (ver 26.3). La suma excluye
+      muros no reforzados (no confinados) y el refuerzo horizontal. Ningún muro de longitud < 1,20 m debería sumar
+      (17 c). En MVCS el literal e) dice "(ver el Capítulo 9)" igual que UPN.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_26.2-26.4_p40.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png, 04_reglas/pasajes/revision/E070-2006_27.1-27.3_MVCS_p311.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#27a-27c"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "27 a), b) y c)"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 41}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 311, pagina_impresa: 309}
+    texto: >-
+      Artículo 27 ALBAÑILERÍA CONFINADA
+      a) Las previsiones contenidas en este acápite aplican para edificaciones hasta de cinco pisos o 15 m de altura.
+      b) Para este tipo de edificaciones se ha supuesto que la falla final se produce por fuerza cortante en los
+      entrepisos bajos del edificio. [...]
+      c) Las fuerzas internas para el diseño de los muros en cada entrepiso "i" serán las del "sismo severo" (Vui, Mui),
+      y se obtendrán amplificando los valores obtenidos del análisis elástico ante el "sismo moderado" (Vei, Mei) por la
+      relación cortante de agrietamiento diagonal (Vm1) entre cortante producido por el "sismo moderado" (Ve1), ambos
+      en el primer piso. El factor de amplificación no deberá ser menor que dos ni mayor que tres: 2 ≤ Vm1/Ve1 ≤ 3.
+      Vui = Vei · Vm1/Ve1        Mui = Mei · Vm1/Ve1   (27c)
+    formula_lectura: "factor = min(max(Vm1 / Ve1, 2), 3);  Vui = Vei * factor;  Mui = Mei * factor  # 27.1 a): refuerzo_horizontal = Vui >= Vmi or Pm/(L*t) >= 0.05*fm"
+    variables:
+      Vm1: "Vm (26.3) del muro en el primer piso"
+      Ve1: "cortante del sismo moderado en el muro, primer piso"
+      Vei: "cortante del sismo moderado en el muro, entrepiso i"
+      Mei: "momento del sismo moderado en el muro, entrepiso i"
+    nota_lectura: >-
+      Es la "cortante por muro" que pide 27.1 a) (Vu ≥ Vm). Como en 26.3, la doble desigualdad se lee como acotación
+      del factor a [2, 3]; confirmar. El factor es por muro (Vm1 y Ve1 del mismo muro), no por entrepiso. El
+      literal b) se recorta; el resto ya está en 27.1 (pasaje E070-2006#27.1). MVCS = UPN.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_27.1_p41.png, 04_reglas/pasajes/revision/E070-2006_27.1-27.3_MVCS_p311.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#17-Tabla5"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "17, Tabla N° 5 y nota (*)"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 13, pagina_impresa: 9}
+    texto: >-
+      Tabla N° 5 Períodos "TP" y "TL" (columnas S0 | S1 | S2(*) | S3(*) | S4):
+      TP (s): 0,3 | 0,4 | 0,4 – 0,6 | 0,6 – 0,9 | 1,2.
+      TL (s): 3,0 | 2,5 | 2,5 – 2,0 | 2,0 – 1,6 | 1,6.
+      (*) Los valores de S, TP y TL deben definirse interpolando linealmente entre los extremos del intervalo en función
+      de las velocidades de ondas de corte, señaladas en la Tabla N° 3 de la presente Norma Técnica. En caso no se
+      disponga información relativa a la velocidad de ondas de corte (Vs30), se debe considerar el mayor valor del
+      intervalo para el factor "S", TP = 0,6 s y TL = 2,0 s para suelos S2 y TP = 0,9 s y TL = 1,60 s para suelos S3.
+    nota_lectura: >-
+      Sin Vs30 (caso del propietario): S2 → TP = 0,6 s, TL = 2,0 s; S3 → TP = 0,9 s, TL = 1,60 s. TL decrece de S1 a S4.
+      El pasaje E030-2026#Tabla4 (S) ya existe y recorta la nota (*): aquí está completa.
+    evidencia: 04_reglas/pasajes/revision/E030-2026_17-18_p13.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#18-Tabla6"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "18.1, Tabla N° 6, 18.2 y 18.3"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 13, pagina_impresa: 9}
+    texto: >-
+      18.1. De acuerdo a las características de sitio, se determina el factor de amplificación sísmica (C) conforme la
+      siguiente tabla:
+      Tabla N° 6 Determinación del factor de amplificación sísmica (C):
+      T < 0,2 TP: C = 1 + 7,5 · (T/TP).
+      0,2 TP ≤ T ≤ TP: C = 2,5.
+      TP < T < TL: C = 2,5 · (TP/T).
+      T > TL: C = 2,5 · (TP · TL / T²).
+      18.2. Este coeficiente "C" se interpreta como el factor de amplificación de la aceleración estructural respecto de
+      la aceleración en el suelo.
+      18.3. Para determinar la fuerza cortante basal del análisis estático, establecido por el artículo 34 de la presente
+      Norma Técnica, se debe usar un valor de C igual a 2,5 en todo el rango de 0 ≤ T ≤ TP.
+    formula_lectura: "C = 2.5 if T <= TP else (2.5 * TP / T if T < TL else 2.5 * TP * TL / T**2)  # estático (18.3); el tramo 1 + 7.5*T/TP solo aplica al espectro"
+    variables:
+      T: "período fundamental (s), artículo 36"
+      TP: "período de la plataforma (s), Tabla N° 5"
+      TL: "período de inicio de desplazamiento constante (s), Tabla N° 5"
+    nota_lectura: >-
+      La tabla deja T = TL sin tramo (TP < T < TL y T > TL son estrictos); con C continuo en T = TL ambos dan
+      2,5·TP/TL. Para una vivienda de 2 pisos de albañilería T = hn/60 ≈ 0,1 s < TP en todo suelo → C = 2,5 (18.3 y 34.1).
+    evidencia: 04_reglas/pasajes/revision/E030-2026_17-18_p13.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#22-Tabla10"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "22.1, Tabla N° 10 (fila albañilería) y 22.2"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 17, pagina_impresa: 13}
+    texto: >-
+      22.1. Los sistemas estructurales se clasifican según los materiales usados y el sistema de estructuración
+      sismorresistente en cada dirección de análisis, tal como se indica en la siguiente tabla:
+      Tabla N° 10 Sistemas estructurales y R0 [...] Concreto Armado: [...] De muros estructurales: 6. Muros de
+      ductilidad limitada: 3.5. Albañilería Armada o Confinada: 3. [...]
+      (*) Estos coeficientes se aplican únicamente a estructuras en las que los elementos verticales y horizontales
+      permitan la disipación de la energía manteniendo la estabilidad de la estructura.
+      22.2. Cuando en la dirección de análisis, la edificación presente más de un sistema estructural, se toma el menor
+      coeficiente R0 que corresponda.
+    nota_lectura: "R0 = 3 para albañilería armada o confinada. Si en una dirección hay placas de concreto y albañilería, 22.2 da R0 = 3 (el menor)."
+    evidencia: 04_reglas/pasajes/revision/E030-2026_22-24_p17.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#23-24"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "23.1 a 23.3 y 24.1 a 24.3"
+    tema: C
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: "17-18", pagina_impresa: "13-14"}
+    texto: >-
+      23.1. Las estructuras se clasifican como regulares o irregulares para los fines siguientes: a) Cumplir las
+      restricciones de la Tabla N° 13 de la presente Norma Técnica. b) Establecer los procedimientos de análisis.
+      c) Determinar el coeficiente R de reducción de fuerzas sísmicas.
+      23.2. Las estructuras que en su configuración resistente a cargas laterales no presentan ninguna de las
+      irregularidades indicadas en las Tablas N° 11 y N°12 de la presente Norma Técnica, se deben considerar regulares y
+      con valores de Ia e Ip iguales a 1,0.
+      23.3. Las estructuras que en su configuración estructural presenta una o más irregularidades de las indicadas en
+      las Tablas N° 11 y N° 12 de la presente Norma Técnica, se deben considerar irregulares.
+      24.1. El factor Ia se determina como el menor de los valores de la Tabla N° 11 de la presente Norma Técnica
+      correspondiente a las irregularidades estructurales existentes en altura en las dos direcciones de análisis.
+      24.2. El factor Ip se determina como el menor de los valores de la Tabla N° 12 de la presente Norma Técnica
+      correspondiente a las irregularidades estructurales existentes en planta en las dos direcciones de análisis.
+      24.3. Si al aplicar las Tablas N° 11 y N° 12 de la presente Norma Técnica se obtuvieran valores distintos de los
+      factores Ia o Ip para las dos direcciones de análisis, se toma para cada factor el menor valor entre los obtenidos
+      para las dos direcciones.
+    formula_lectura: "Ia = min([1.0] + [Ia_tabla11[irr] for irr in irregularidades_altura]);  Ip = min([1.0] + [Ip_tabla12[irr] for irr in irregularidades_planta])  # menor de las dos direcciones"
+    evidencia: [04_reglas/pasajes/revision/E030-2026_22-24_p17.png, 04_reglas/pasajes/revision/E030-2026_Tabla11_p18.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#Tabla11"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "Tabla N° 11"
+    tema: C
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 18, pagina_impresa: 14}
+    texto: >-
+      Tabla N° 11 Irregularidades estructurales en altura (factor de irregularidad Ia):
+      Irregularidad de rigidez – Piso blando. Existe irregularidad de rigidez cuando, en cualquiera de las direcciones de
+      análisis, en un entrepiso la rigidez lateral es menor que 70% de la rigidez lateral del entrepiso inmediato
+      superior, o es menor que 80% de la rigidez lateral promedio de los tres niveles superiores adyacentes. Las
+      rigideces laterales pueden calcularse como la razón entre la fuerza cortante del entrepiso y el correspondiente
+      desplazamiento relativo en el centro de masas, ambos evaluados para la misma condición de carga.
+      Irregularidades de resistencia – Piso débil. Existe irregularidad de resistencia cuando, en cualquiera de las
+      direcciones de análisis, la resistencia de un entrepiso frente a fuerzas cortantes es inferior a 80% de la
+      resistencia del entrepiso inmediato superior. → Ia = 0,75.
+      Irregularidad extrema de rigidez (Tabla N° 13). [...] menor que 60% de la rigidez lateral del entrepiso inmediato
+      superior, o es menor que 70% de la rigidez lateral promedio de los tres niveles superiores adyacentes. [...]
+      Irregularidad extrema de resistencia (Tabla N° 13). [...] la resistencia de un entrepiso frente a fuerzas
+      cortantes es inferior a 65% de la resistencia del entrepiso inmediato superior. → Ia = 0,50.
+      Irregularidad de masa o peso. Se tiene irregularidad de masa (o peso) cuando el peso de un piso, determinado según
+      el artículo 31 de la presente Norma Técnica, es mayor que 1,5 veces el peso de un piso adyacente. Este criterio no
+      se aplica en azoteas ni en sótanos. → Ia = 0,90.
+      Irregularidad geométrica vertical. La configuración es irregular cuando, en cualquiera de las direcciones de
+      análisis, la dimensión en planta de la estructura resistente a cargas laterales es mayor que 1,3 veces la
+      correspondiente dimensión en un piso adyacente. Este criterio no se aplica en azoteas ni en sótanos. → Ia = 0,90.
+      Discontinuidad en los sistemas resistentes. Se califica a la estructura como irregular cuando en cualquier
+      elemento que resista más de 10% de la fuerza cortante se tiene un desalineamiento vertical, tanto por un cambio de
+      orientación, como por un desplazamiento del eje de magnitud mayor que 25% de la correspondiente dimensión del
+      elemento. → Ia = 0,80.
+      Discontinuidad extrema de los sistemas resistentes (Tabla N° 13). Existe discontinuidad extrema cuando la fuerza
+      cortante que resisten los elementos discontinuos según se describen en el ítem anterior, supere el 25% de la
+      fuerza cortante total. → Ia = 0,60.
+    formula_lectura: "piso_debil = sum_Vm[1] < 0.80 * sum_Vm[2];  piso_debil_extremo = sum_Vm[1] < 0.65 * sum_Vm[2];  masa = P[i] > 1.5 * P[j]  # j adyacente, sin azotea"
+    nota_lectura: >-
+      En 2 pisos, "promedio de los tres niveles superiores" no aplica (solo hay uno superior). Piso débil con ΣVm de
+      26.3 por entrepiso es determinista; piso blando exige rigideces (análisis). Caso cochera: primer piso con menos
+      muros en fachada → candidato a piso débil o blando. "Irregularidad de masa" en 2 pisos compara piso 1 con piso 2;
+      el piso 2 es azotea si es el último (lectura a confirmar: "no se aplica en azoteas").
+    evidencia: 04_reglas/pasajes/revision/E030-2026_Tabla11_p18.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#Tabla12"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "Tabla N° 12"
+    tema: [C, T]
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 19, pagina_impresa: 15}
+    texto: >-
+      Tabla N° 12 Irregularidades estructurales en planta (factor de irregularidad Ip):
+      Irregularidad torsional. Existe irregularidad torsional cuando, en cualquiera de las direcciones de análisis, el
+      máximo desplazamiento relativo de entrepiso en un extremo del edificio (Δmax) en esa dirección, calculado
+      incluyendo excentricidad accidental, es mayor que 1,3 veces el desplazamiento relativo promedio de los extremos del
+      mismo entrepiso para la misma condición de carga (Δprom). Este criterio sólo se aplica en edificios con diafragmas
+      rígidos y sólo si el máximo desplazamiento relativo de entrepiso es mayor que 50% del desplazamiento permisible
+      indicado en la Tabla N° 14 de la presente Norma Técnica. → Ip = 0,75.
+      Irregularidad torsional extrema (Tabla N° 13). [...] es mayor que 1,5 veces el desplazamiento relativo promedio de
+      los extremos del mismo entrepiso para la misma condición de carga (Δprom). Este criterio sólo se aplica en
+      edificios con diafragmas rígidos y sólo si el máximo desplazamiento relativo de entrepiso es mayor que 50% del
+      desplazamiento permisible indicado en la Tabla N° 14 de la presente Norma Técnica. → Ip = 0,60.
+      Esquinas entrantes. La estructura se califica como irregular cuando tiene esquinas entrantes cuyas dimensiones en
+      ambas direcciones son mayores que 20% de la correspondiente dimensión total en planta. → Ip = 0,90.
+      Discontinuidad del diafragma. La estructura se califica como irregular cuando los diafragmas tienen
+      discontinuidades abruptas o variaciones importantes en rigidez, incluyendo aberturas mayores que 50% del área bruta
+      del diafragma. También existe irregularidad cuando, en cualquiera de los pisos y para cualquiera de las direcciones
+      de análisis, se tiene alguna sección transversal del diafragma con un área neta resistente menor que 50 % del área
+      de la sección transversal en la misma dirección calculada con la dimensión total en planta. → Ip = 0,85.
+      Sistemas no paralelos. Existe esta irregularidad cuando en cualquiera de las direcciones de análisis los elementos
+      resistentes a fuerzas laterales no son paralelos. No se aplica si los ejes de los pórticos o muros forman ángulos
+      menores que 30° ni cuando los elementos no paralelos resisten menos que 10% de la fuerza cortante del piso.
+      → Ip = 0,90.
+    formula_lectura: "torsional = (dmax > 0.5 * 0.005 * hei) and dmax > 1.3 * dprom;  torsional_extrema = (dmax > 0.5 * 0.005 * hei) and dmax > 1.5 * dprom;  esquina_entrante = (a > 0.20 * Bx) and (b > 0.20 * By);  abertura_diafragma = A_aberturas > 0.50 * A_bruta"
+    variables:
+      dmax: "máximo desplazamiento relativo de entrepiso en un extremo (con excentricidad accidental, art. 37; desplazamientos del art. 50)"
+      dprom: "desplazamiento relativo promedio de los extremos del entrepiso"
+      hei: "altura del entrepiso (misma unidad que los desplazamientos); 0,005 = límite de albañilería, Tabla N° 14"
+      a, b: "dimensiones de la esquina entrante en X y en Y"
+      Bx, By: "dimensiones totales en planta en X y en Y"
+    nota_lectura: >-
+      Esquinas entrantes y aberturas del diafragma son geométricas: deterministas desde el plano. La torsional exige
+      desplazamientos: con diafragma rígido y muros en voladizo (24.5) se obtienen con un modelo de 3 grados de libertad
+      por piso (centro de rigidez, excentricidad + 0,05·B); es un método de cálculo, la norma no lo da. "Δmax" se
+      compara con 50 % del permisible: con Tabla N° 14 (albañilería 0,005) queda 0,0025·hei.
+    evidencia: 04_reglas/pasajes/revision/E030-2026_Tabla12-13_p19.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#25-Tabla13-26"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "25.1, Tabla N° 13 (categoría C), 25.2 y 26"
+    tema: [C, S]
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: "19-20", pagina_impresa: "15-16"}
+    texto: >-
+      25.1. De acuerdo a su categoría y la zona donde se ubique, la edificación se proyecta respetando las restricciones a
+      la irregularidad de la siguiente tabla:
+      Tabla N° 13 Categoría y regularidad de las edificaciones [...]
+      C | 4 y 3 | No se permiten irregularidades extremas.
+      C | 2 | No se permiten irregularidades extremas excepto en edificios de hasta 2 pisos u 8 m de altura total.
+      C | 1 | Sin restricciones.
+      25.2. En las zonas sísmicas 4, 3 y 2 no se permiten estructuras con sistema de transferencia en los que más del 25%
+      de las cargas de gravedad o de las cargas sísmicas en cualquier nivel sean soportadas por elementos verticales que
+      no son continuos hasta la cimentación. Esta disposición no se aplica para el último entrepiso de las edificaciones.
+      Artículo 26.- Coeficiente de reducción de las fuerzas sísmicas, R. El coeficiente de reducción de las fuerzas
+      sísmicas se determina como el producto del coeficiente R0 determinado a partir de la Tabla N° 10 de la presente
+      Norma Técnica y de los factores Ia, Ip obtenidos de las Tablas N° 11 y N° 12 de la presente Norma Técnica.
+      R = R0 · Ia · Ip
+    formula_lectura: "R = R0 * Ia * Ip;  prohibido = (zona in (3, 4) and irregularidad_extrema) or (zona == 2 and irregularidad_extrema and not (pisos <= 2 or h_total_m <= 8))"
+    nota_lectura: >-
+      Lectura de "hasta 2 pisos u 8 m": disyunción (basta una); confirmar. Una vivienda de 2 pisos en zona 2 queda
+      exceptuada; en zonas 3 y 4 una irregularidad extrema (torsional extrema, piso débil extremo, etc.) no se permite.
+      25.2 aplica a muros del 2.º piso que no bajan a la cimentación (salvo el último entrepiso).
+    evidencia: [04_reglas/pasajes/revision/E030-2026_Tabla12-13_p19.png, 04_reglas/pasajes/revision/E030-2026_Tabla13-26_p20.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#31"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "31"
+    tema: [S, A]
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 22, pagina_impresa: 18}
+    texto: >-
+      Artículo 31.- Estimación del peso (P). El peso (P) se calcula adicionando a la carga permanente y total de la
+      edificación un porcentaje de la carga viva o sobrecarga que se determina de la siguiente manera:
+      a) En edificaciones de las categorías A y B, se toma el 50% de la carga viva.
+      b) En edificaciones de la categoría C, se toma el 25% de la carga viva.
+      c) En depósitos, se toma el 80% del peso total que es posible almacenar.
+      d) En azoteas y techos en general se toma el 25% de la carga viva.
+      e) En estructuras de tanques, silos y estructuras similares se considera el 100% de la carga que puede contener.
+    formula_lectura: "P = CM + 0.25 * CV  # categoría C y azotea"
+    variables:
+      CM: "carga permanente total (peso propio de muros, losas, acabados): valores unitarios de la E.020, fuera del corpus"
+      CV: "carga viva o sobrecarga: valores de la E.020, fuera del corpus"
+    nota_lectura: "Es también la 'sobrecarga reducida' de Pg en E.070 26.3. Vivienda (C) y azotea: 25 %."
+    evidencia: 04_reglas/pasajes/revision/E030-2026_31-34_p22.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#33"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "33.1 a 33.3"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 22, pagina_impresa: 18}
+    texto: >-
+      33.1. Este método representa las solicitaciones sísmicas mediante un conjunto de fuerzas actuando en el centro de
+      masas de cada nivel de la edificación.
+      33.2. Pueden analizarse mediante este procedimiento todas las estructuras regulares o irregulares ubicadas en la
+      zona sísmica 1. En las otras zonas sísmicas puede emplearse este procedimiento para las estructuras clasificadas
+      como regulares, según el artículo 23 de la presente Norma Técnica, de no más de 30 m de altura, y para las
+      estructuras de muros portantes de concreto armado y albañilería armada o confinada de no más de 15 m de altura,
+      aun cuando sean irregulares.
+      33.3. Para las estructuras que puedan analizarse con este método de acuerdo al numeral 33.2 del presente artículo,
+      el análisis de la estructura en cada dirección predominante se realiza con el 100% de las solicitaciones en una
+      dirección y 30% de las solicitaciones en dirección perpendicular, sumando los valores absolutos de los
+      correspondientes resultados.
+    formula_lectura: "metodo_estatico_permitido = zona == 1 or regular and h_m <= 30 or (sistema == 'albanileria_confinada' and h_m <= 15);  efecto = abs(E_dir) + 0.30 * abs(E_perp)"
+    nota_lectura: >-
+      Vivienda de albañilería confinada de ≤ 15 m: estático permitido aunque sea irregular. Choca con E.070 16.2
+      ("deberá efectuarse el análisis dinámico") ante irregularidades: decisión de Sergio.
+    evidencia: 04_reglas/pasajes/revision/E030-2026_31-34_p22.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#34"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "34.1 y 34.2"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: "22-23", pagina_impresa: "18-19"}
+    texto: >-
+      34.1. La fuerza cortante total en la base de la estructura, correspondiente a la dirección considerada, se
+      determina por la siguiente expresión:
+      V = (Z · U · C · S / R) · P
+      Cuando el periodo fundamental de la estructura sea menor que TP, se debe usar un valor de C igual a 2,5.
+      34.2. El valor de C/R debe cumplir con:
+      C/R ≥ 0,11
+    formula_lectura: "C_R = max(C / R, 0.11);  V = Z * U * C_R * S * P"
+    variables:
+      Z: "factor de zona (Tabla N° 1, pasaje E030-2026#Tabla1)"
+      U: "factor de uso (Tabla N° 7; vivienda = 1,0)"
+      C: "factor de amplificación sísmica (Tabla N° 6)"
+      S: "factor de suelo (Tabla N° 4)"
+      R: "R0 · Ia · Ip (artículo 26)"
+      P: "peso sísmico (artículo 31), unidad de fuerza; V queda en la misma unidad"
+    nota_lectura: >-
+      Con C = 2,5 y R ≤ 3, C/R ≥ 0,83: el mínimo 0,11 nunca controla en una vivienda de albañilería. 50.3: para
+      desplazamientos no se aplica el mínimo de C/R. "Sismo severo" de la E.070 = esta V con R = 3 (o R0·Ia·Ip, ver
+      E070-2006#22-23.2).
+    evidencia: [04_reglas/pasajes/revision/E030-2026_31-34_p22.png, 04_reglas/pasajes/revision/E030-2026_34-36_p23.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#35"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "35.1 y 35.2"
+    tema: [S, D]
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 23, pagina_impresa: 19}
+    texto: >-
+      35.1. Las fuerzas sísmicas horizontales en cualquier nivel i, correspondientes a la dirección considerada, se
+      calculan mediante:
+      Fi = αi · V
+      αi = Pi (hi)^k / Σ(j=1..n) Pj (hj)^k
+      35.2. Donde n es el número de pisos del edificio, k es un exponente relacionado con el período fundamental de
+      vibración de la estructura (T), en la dirección considerada, que se calcula de acuerdo a:
+      a) Para T menor o igual a 0,5 segundos: k = 1,0.
+      b) Para T mayor que 0,5 segundos: k = (0,75 + 0,5 T) ≤ 2,0.
+    formula_lectura: "k = 1.0 if T <= 0.5 else min(0.75 + 0.5 * T, 2.0);  F = [P[i] * h[i]**k / sum(P[j] * h[j]**k for j in range(n)) * V for i in range(n)];  V_entrepiso[i] = sum(F[i:])"
+    variables:
+      Pi: "peso del nivel i (artículo 31)"
+      hi: "altura del nivel i (la norma no lo define aquí; se entiende sobre la base)"
+      T: "período fundamental (s)"
+    nota_lectura: >-
+      La cortante de entrepiso VEi (E.070 26.4) es la suma de las Fi por encima del entrepiso i (lectura estándar; la
+      E.030 no lo escribe aquí). Vivienda de 2 pisos: T < 0,5 s → k = 1.
+    evidencia: 04_reglas/pasajes/revision/E030-2026_34-36_p23.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#36.1-36.3"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "36.1 y 36.3"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: "23-24", pagina_impresa: "19-20"}
+    texto: >-
+      36.1. El período fundamental de vibración para cada dirección se estima con la siguiente expresión:
+      T = hn / CT
+      Donde: CT = 35 Para edificios cuyos elementos resistentes en la dirección considerada sean únicamente: a) Pórticos
+      de concreto armado sin muros de corte. b) Pórticos dúctiles de acero con uniones resistentes a momentos, sin
+      arriostramiento.
+      CT = 45 Para edificios cuyos elementos resistentes en la dirección considerada sean: a) Pórticos de concreto armado
+      con muros en las cajas de ascensores y escaleras. b) Pórticos de acero arriostrados.
+      CT = 60 Para edificios de albañilería y para todos los edificios de concreto armado duales, de muros estructurales,
+      y muros de ductilidad limitada.
+      [36.2: expresión alternativa con desplazamientos, no transcrita.]
+      36.3. Cuando el análisis no considere la rigidez de los elementos no estructurales que no se aíslen debidamente de
+      la estructura, el período fundamental T se toma como 0,85 del valor obtenido con la fórmula precedente.
+    formula_lectura: "T = hn / 60  # albañilería, hn en m, T en s"
+    variables:
+      hn: "altura total de la edificación (m); la definición de hn no está en estos numerales"
+    nota_lectura: >-
+      Ejemplo: hn = 5,4 m → T = 0,09 s < TP (≥ 0,3 s) → C = 2,5. 36.3 se refiere a la "fórmula precedente" (36.2), no a
+      36.1 (lectura). hn no se define aquí: buscar en las definiciones de la E.030 si se necesita precisión.
+    evidencia: [04_reglas/pasajes/revision/E030-2026_34-36_p23.png, 04_reglas/pasajes/revision/E030-2026_36-37_p24.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#37"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "37 a) y b)"
+    tema: [T, D]
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 24, pagina_impresa: 20}
+    texto: >-
+      Artículo 37.- Excentricidad accidental. Para estructuras con diafragmas rígidos, se debe considerar que la fuerza
+      en cada nivel (Fi) actúa en el centro de masas del nivel respectivo. Además de la excentricidad propia de la
+      estructura se debe calcular el efecto de excentricidades accidentales (en cada dirección de análisis) como se indica
+      a continuación:
+      a) En el centro de masas de cada nivel, además de la fuerza lateral estática actuante, se aplica un momento torsor
+      accidental (Mti) que se calcula como:
+      Mti = ± Fi · ei
+      Para cada dirección de análisis, la excentricidad accidental en cada nivel (ei), se considera como 0,05 veces la
+      dimensión del edificio en la dirección perpendicular a la dirección de análisis.
+      b) Se puede suponer que las condiciones más desfavorables se obtienen calculando las excentricidades accidentales
+      con el mismo signo en todos los niveles, en donde se toman en cuenta únicamente los incrementos de las fuerzas
+      horizontales.
+    formula_lectura: "e_i = 0.05 * B_perp;  Mt_i = [+F[i] * e_i, -F[i] * e_i]"
+    variables:
+      B_perp: "dimensión del edificio perpendicular a la dirección de análisis (m)"
+      Fi: "fuerza del nivel i (artículo 35)"
+    nota_lectura: >-
+      "Excentricidad propia": distancia entre centro de masas y centro de rigidez; la E.030 no da cómo calcularlos. Con
+      muros en voladizo (E.070 24.5) el centro de rigidez es el centroide de las rigideces de los muros: es el método
+      determinista para "simetría" (E.070 15.2) que propone el informe, no una cifra normativa.
+    evidencia: 04_reglas/pasajes/revision/E030-2026_36-37_p24.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#50-51-Tabla14"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "50.1 a 50.3, 51 y Tabla N° 14"
+    tema: [T, S]
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 28, pagina_impresa: 24}
+    texto: >-
+      50.1. Para estructuras regulares, los desplazamientos laterales se calculan multiplicando por 0,75 R los resultados
+      obtenidos del análisis lineal y elástico con las solicitaciones sísmicas reducidas.
+      50.2. Para estructuras irregulares, los desplazamientos laterales se calculan multiplicando por 0,85 R los
+      resultados obtenidos del análisis lineal elástico.
+      50.3. Para el cálculo de los desplazamientos laterales no se consideran los valores mínimos de C/R indicados en el
+      artículo 34 de la presente Norma Técnica ni el cortante mínimo en la base, especificado en el artículo 44 de la
+      presente Norma Técnica.
+      Artículo 51.- Desplazamientos laterales relativos admisibles. El máximo desplazamiento relativo de entrepiso,
+      calculado según el artículo 50 de la presente Norma Técnica, no excede la fracción de la altura de entrepiso
+      (distorsión) que se indica en la siguiente tabla:
+      Tabla N° 14 Límites para la distorsión del entrepiso (Δi / hei): Concreto armado 0,007. Acero 0,010.
+      Albañilería 0,005. Madera 0,010. Edificios de muros de ductilidad limitada 0,004.
+      Nota: Los límites de la distorsión (deriva) para estructuras de uso industrial son establecidos por el proyectista,
+      pero en ningún caso exceden el doble de los valores de esta Tabla.
+    formula_lectura: "delta_inel = (0.75 if regular else 0.85) * R * delta_elastico;  cumple = delta_inel / hei <= 0.005  # albañilería"
+    variables:
+      delta_elastico: "desplazamiento relativo de entrepiso del análisis con fuerzas reducidas (misma unidad que hei)"
+      hei: "altura del entrepiso i"
+    evidencia: 04_reglas/pasajes/revision/E030-2026_50-53_p28.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#53"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "53"
+    tema: [D, V]
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 28, pagina_impresa: 24}
+    texto: >-
+      Artículo 53.- Redundancia estructural. Cuando sobre un solo elemento de la estructura, muro o pórtico, actúa una
+      fuerza de 30% o más del total de la fuerza cortante horizontal en cualquier entrepiso, dicho elemento se diseña
+      para el 125% de dicha fuerza.
+    formula_lectura: "V_diseno_muro = 1.25 * V_muro if V_muro >= 0.30 * V_entrepiso else V_muro"
+    nota_lectura: "Relevante en fachadas con cochera: si un solo muro toma ≥ 30 % de la cortante de su dirección."
+    evidencia: 04_reglas/pasajes/revision/E030-2026_50-53_p28.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

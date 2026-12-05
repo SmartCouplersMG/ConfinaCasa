@@ -1,0 +1,477 @@
+# Detalles constructivos de albañilería confinada, E.070-2006 (DS 011-2006-VIVIENDA).
+# CANDIDATOS redactados por Claude el 29-nov-2026; falta revisión de Sergio contra la imagen de evidencia.
+# Texto de la copia UPN (versión verificada, COTEJO_E070.md opción A). Las cifras se leyeron de la imagen
+# de la página (la capa de texto pierde números en las fórmulas) y se cotejaron con la compilación MVCS.
+# Las fórmulas se transcriben en forma lineal. No repite pasajes existentes (2.3, 2.6-2.7, 3.13, 3.25-3.27,
+# 5.3-Tabla2, 6.4-Tabla4, 17 a-d, 19.1a, 19.2a, 19.2b, 20.1, 31.1).
+# tema: 1 conexión muro-columna, 2 refuerzo horizontal, 3 columnas, 4 soleras, 5 anclajes/traslapes,
+# 6 concreto/acero/recubrimiento/secuencia, 7 juntas, 8 cimentación, 9 otros requisitos de obra.
+
+pasajes:
+
+  - pasaje_id: "E070-2006#11.2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "11.2"
+    tema: 1
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "21-22"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 306, pagina_impresa: 304}
+    texto: >-
+      11.2 La conexión columna-albañilería podrá ser dentada o a ras:
+      a) En el caso de emplearse una conexión dentada, la longitud de la unidad saliente no excederá de 5 cm y
+      deberá limpiarse de los desperdicios de mortero y partículas sueltas antes de vaciar el concreto de la
+      columna de confinamiento.
+      b) En el caso de emplearse una conexión a ras, deberá adicionarse "chicotes" o "mechas" de anclaje (salvo
+      que exista refuerzo horizontal continuo) compuestos por varillas de 6 mm de diámetro, que penetren por lo
+      menos 40 cm al interior de la albañilería y 12,5 cm al interior de la columna más un doblez vertical a 90°
+      de 10 cm; la cuantía a utilizar será 0,001 (ver el Artículo 2 (2.8).
+    evidencia: [04_reglas/pasajes/revision/E070-2006_11.2-11.10_p21.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_p22.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#11.3"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "11.3"
+    tema: 2
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 22}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 306, pagina_impresa: 304}
+    texto: >-
+      11.3 El refuerzo horizontal, cuando sea requerido, será continuo y anclará en las columnas de
+      confinamiento 12,5 cm con gancho vertical a 90° de 10 cm.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_11.2-11.10_p22.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#20.6"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "20.6"
+    tema: 2
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 34}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 309, pagina_impresa: 307}
+    texto: >-
+      20.6 Cuando se utilice refuerzo horizontal en los muros confinados, las varillas de refuerzo penetrarán en
+      las columnas de confinamiento por lo menos 12,50 cm y terminarán en gancho a 90°, vertical de 10 cm de
+      longitud.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_20.3-20.6_p34.png, 04_reglas/pasajes/revision/E070-2006_20.3-20.6_MVCS_p309.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#27.1"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "27.1"
+    tema: 2
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "41-42"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 311, pagina_impresa: 309}
+    texto: >-
+      27.1 Verificación de la necesidad de colocar refuerzo horizontal en los muros
+      a) Todo muro confinado cuyo cortante bajo sismo severo sea mayor o igual a su resistencia al corte
+      (Vu ≥ Vm), o que tenga un esfuerzo a compresión axial producido por la carga gravitacional considerando
+      toda la sobrecarga, σm = Pm / (L.t), mayor o igual que 0,05 f'm, deberá llevar refuerzo horizontal
+      continuo anclado a las columnas de confinamiento.
+      b) En los edificios de más de tres pisos, todos los muros portantes del primer nivel serán reforzados
+      horizontalmente.
+      c) La cuantía del acero de refuerzo horizontal será: ρ = As / (s.t) ≥ 0,001. Las varillas de refuerzo
+      penetrarán en las columnas de confinamiento por lo menos 12,5 cm y terminarán con gancho a 90° vertical
+      de 10 cm de longitud.
+    nota_lectura: >-
+      Ámbito del Artículo 27 (literal a, p. 41): edificaciones hasta de cinco pisos o 15 m de altura. Vu y Vm
+      salen del análisis y diseño sísmico (Capítulo 8); el propietario no los tiene, así que la app solo puede usar 27.1 b)
+      y el criterio σm ≥ 0,05 f'm si hay datos.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_27.1_p41.png, 04_reglas/pasajes/revision/E070-2006_27.1_p42.png, 04_reglas/pasajes/revision/E070-2006_27.1-27.3_MVCS_p311.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#11.4"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "11.4"
+    tema: 3
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 22}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 306, pagina_impresa: 304}
+    texto: >-
+      11.4 Los estribos a emplear en las columnas de confinamiento deberán ser cerrados a 135°, pudiéndose
+      emplear estribos con ¾ de vuelta adicional, atando sus extremos con el refuerzo vertical, o también,
+      zunchos que empiecen y terminen con gancho estándar a 180° doblado en el refuerzo vertical.
+    nota_lectura: "27.3 a.3 dice 'estribos de 1 ¾ de vuelta'; aquí '¾ de vuelta adicional'. Ambas copias igual."
+    evidencia: [04_reglas/pasajes/revision/E070-2006_11.2-11.10_p22.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#20.3-20.5"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "20.3, 20.4 y 20.5"
+    tema: [3, 4]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 34}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 309, pagina_impresa: 307}
+    texto: >-
+      20.3 El espesor mínimo de las columnas y solera será igual al espesor efectivo del muro.
+      20.4 El peralte mínimo de la viga solera será igual al espesor de la losa de techo.
+      20.5 El peralte mínimo de la columna de confinamiento será de 15 cm. En el caso que se discontinúen las
+      vigas soleras, por la presencia de ductos en la losa del techo o porque el muro llega a un límite de
+      propiedad, el peralte mínimo de la columna de confinamiento respectiva deberá ser suficiente como para
+      permitir el anclaje de la parte recta del refuerzo longitudinal existente en la viga solera más el
+      recubrimiento respectivo (ver Articulo 11.10).
+    evidencia: [04_reglas/pasajes/revision/E070-2006_20.3-20.6_p34.png, 04_reglas/pasajes/revision/E070-2006_20.3-20.6_MVCS_p309.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#27.3-a.1"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "27.3 a) a.1"
+    tema: 3
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "43-44"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "311-312", pagina_impresa: "309-310"}
+    texto: >-
+      a.1 Determinación de la sección de concreto de la columna de confinamiento.
+      • El área de la sección de las columnas será la mayor de las que proporcione el diseño por compresión o el
+      diseño por corte fricción, pero no menor que 15 veces el espesor de la columna (15 t) en cm².
+      Diseño por compresión. • El área de la sección de concreto se calculará asumiendo que la columna está
+      arriostrada en su longitud por el panel de albañilería al que confina y por los muros transversales de ser
+      el caso. El área del núcleo (An) bordeado por los estribos se obtendrá mediante la expresión:
+      An = As + (C/φ − As fy) / (0,85 δ f'c)   (27.3-a.1)
+      donde: φ = 0,7 o 0,75, según se utilice estribos cerrados o zunchos, respectivamente;
+      δ = 0,8, para columnas sin muros transversales; δ = 1, para columnas confinadas por muros transversales.
+      • Para calcular la sección transversal de la columna (Ac), deberá agregarse los recubrimientos (ver
+      Artículo 11 (11.10)) al área del núcleo "An"; el resultado no deberá ser menor que el área requerida por
+      corte-fricción "Acf". Adicionalmente, en los casos que la viga solera se discontinúe, el peralte de la
+      columna deberá ser suficiente como para anclar al refuerzo longitudinal existente en la solera.
+      Diseño por corte-fricción (Vc). • La sección transversal (Acf) de las columnas de confinamiento se
+      diseñará para soportar la acción de corte fricción, con la expresión siguiente:
+      Acf = Vc / (0,2 f'c φ) ≥ Ac ≥ 15 t (cm²)   (27.3.3-a.1')
+      donde: φ = 0,85
+    nota_lectura: >-
+      Aplica a columnas de muros del primer piso y de muros agrietados de pisos superiores. Para la app solo
+      sirve el mínimo Ac ≥ 15 t (cm², t en cm); C y Vc salen de la Tabla 11 (diseño). En la MVCS el "φ = 0,85"
+      sale impreso como "f = 0,85" (error de fuente tipográfica).
+    evidencia: [04_reglas/pasajes/revision/E070-2006_27.3_p43.png, 04_reglas/pasajes/revision/E070-2006_27.3_p44.png, 04_reglas/pasajes/revision/E070-2006_27.1-27.3_MVCS_p311.png, 04_reglas/pasajes/revision/E070-2006_27.3-27.4_MVCS_p312.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#27.3-a.2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "27.3 a) a.2"
+    tema: 3
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 44}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 312, pagina_impresa: 310}
+    texto: >-
+      a.2 Determinación del refuerzo vertical.
+      • El refuerzo vertical a colocar en las columnas de confinamiento será capaz de soportar la acción
+      combinada de corte-fricción y tracción; adicionalmente, desarrollará por lo menos una tracción igual a la
+      capacidad resistente a tracción del concreto y como mínimo se colocarán 4 varillas para formar un núcleo
+      confinado. El refuerzo vertical (As) será la suma del refuerzo requerido por corte-fricción (Asf) y el
+      refuerzo requerido por tracción (Ast):
+      Asf = Vc / (fy . μ . φ)    Ast = T / (fy . φ)   (27.3.a.2)
+      As = Asf + Ast ≥ 0,1 f'c Ac / fy ...(mínimo: 4 φ 8mm)
+      donde: El factor de reducción de resistencia es φ = 0,85.
+      El coeficiente de fricción es: μ = 0,8 para juntas sin tratamiento y μ = 1,0 para juntas en la que se haya
+      eliminado la lechada de cemento y sea intencionalmente rugosa.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_27.3_p44.png, 04_reglas/pasajes/revision/E070-2006_27.3-27.4_MVCS_p312.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#27.3-a.3"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "27.3 a) a.3"
+    tema: [3, 8]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "44-45"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 312, pagina_impresa: 310}
+    texto: >-
+      a.3 Determinación de los estribos de confinamiento.
+      • Los estribos de las columnas de confinamiento podrán ser ya sea estribos cerrados con gancho a 135°,
+      estribos de 1 ¾ de vuelta o zunchos con ganchos a 180°. En los extremos de las columnas, en una altura no
+      menor de 45 cm o 1,5 d (por debajo o encima de la solera, dintel o sobrecimiento), deberá colocarse el
+      menor de los siguientes espaciamientos (s) entre estribos:
+      s1 = Av fy / (0,3 tn . f'c (Ac/An − 1))    s2 = Av . fy / (0,12 tn . f'c)   (27.3.a.3)
+      s3 = d/4 ≥ 5 cm    s4 = 10 cm
+      Donde "d" es el peralte de la columna, "tn" es el espesor del núcleo confinado y "Av" es la suma de las
+      ramas paralelas del estribo.
+      • El confinamiento mínimo con estribos será [] 6mm, 1 @ 5, 4@ 10, r @ 25 cm. Adicionalmente se agregará 2
+      estribos en la unión solera-columna y estribos @ 10 cm en el sobrecimiento.
+    nota_lectura: >-
+      "[] 6mm, 1 @ 5, 4@ 10, r @ 25 cm" = estribo cerrado de 6 mm: 1 a 5 cm, 4 a 10 cm, resto a 25 cm (lectura
+      habitual; la norma no lo explica). Contraste: 27.4 e) da el mínimo con [] ¼" para pisos no agrietados.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_27.3_p44.png, 04_reglas/pasajes/revision/E070-2006_27.3-27.4_p45.png, 04_reglas/pasajes/revision/E070-2006_27.3-27.4_MVCS_p312.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#27.3-b"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "27.3 b)"
+    tema: 4
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 45}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 312, pagina_impresa: 310}
+    texto: >-
+      b) Diseño de las vigas soleras correspondientes al primer nivel.
+      • La solera se diseñará a tracción pura para soportar una fuerza igual a Ts:
+      Ts = Vm1 Lm / (2L);   As = Ts / (φ fy) ≥ 0,1 f'c Acs / fy ...(mínimo: 4 φ 8mm)   (27.3.b)
+      donde: φ = 0,9; Acs = área de la sección transversal de la solera.
+      • El área de la sección transversal de la solera (Acs) será suficiente para alojar el refuerzo longitudinal
+      (As), pudiéndose emplear vigas chatas con un peralte igual al espesor de la losa del techo. En la solera se
+      colocará estribos mínimos: [] 6mm, 1 @ 5, 4@ 10, r @ 25 cm.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_27.3-27.4_p45.png, 04_reglas/pasajes/revision/E070-2006_27.3-27.4_MVCS_p312.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#27.4c-e"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "27.4 c, d y e"
+    tema: [3, 4]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 46}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 312, pagina_impresa: 310}
+    texto: >-
+      27.4 Diseño de los pisos superiores no agrietados [...]
+      c. Las columnas internas podrán tener refuerzo mínimo.
+      d. Las soleras se diseñarán a tracción con una fuerza igual a "Ts":
+      Ts = Vu Lm / (2L);   As = Ts / (φ fy) ≥ 0,1 f'c Acs / fy ...(mínimo: 4 φ 8mm)   (27. 4.d)
+      donde φ = 0,9
+      e. Tanto en las soleras como en las columnas de confinamiento, podrá colocarse estribos mínimos: [] ¼",
+      1 @ 5, 4@ 10, r @ 25 cm.
+    nota_lectura: "Se omiten 27.4 a y b (diseño de columnas extremas con fórmulas 27.4.a y 27.4.b; mínimo también 4 φ 8mm)."
+    evidencia: [04_reglas/pasajes/revision/E070-2006_27.4_p46.png, 04_reglas/pasajes/revision/E070-2006_27.3-27.4_MVCS_p312.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#11.5"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "11.5"
+    tema: 5
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 22}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 306, pagina_impresa: 304}
+    texto: >-
+      11.5 Los traslapes del refuerzo horizontal o vertical tendrán una longitud igual a 45 veces el mayor
+      diámetro de la barra traslapada. No se permitirá el traslape del refuerzo vertical en el primer
+      entrepiso, tampoco en las zonas confinadas ubicadas en los extremos de soleras y columnas.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_11.2-11.10_p22.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#11.9"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "11.9"
+    tema: [5, 8]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 22}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 306, pagina_impresa: 304}
+    texto: >-
+      11.9 La parte recta de la longitud de anclaje del refuerzo vertical deberá penetrar al interior de la viga
+      solera o cimentación; no se permitirá montar su doblez directamente sobre la última hilada del muro.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_11.2-11.10_p22.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#11.6"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "11.6"
+    tema: 6
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 22}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 306, pagina_impresa: 304}
+    texto: >-
+      11.6 El concreto deberá tener una resistencia a compresión (f'c) mayor o igual a 17,15 MPa (175 kg/cm²).
+      La mezcla deberá ser fluida, con un revenimiento del orden de 12,7 cm (5 pulgadas) medida en el cono de
+      Abrams. En las columnas de poca dimensión, utilizadas como confinamiento de los muros en aparejo de soga,
+      el tamaño máximo de la piedra chancada no excederá de 1,27 cm (½ pulgada).
+    nota: "Transcrito desde la imagen: la capa de texto descompone 17,15 MPa (175 kg/cm²)."
+    evidencia: [04_reglas/pasajes/revision/E070-2006_11.2-11.10_p22.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#11.7-11.8"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "11.7 y 11.8"
+    tema: [6, 8]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 22}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 306, pagina_impresa: 304}
+    texto: >-
+      11.7 El concreto de las columnas de confinamiento se vaciará posteriormente a la construcción del muro de
+      albañilería; este concreto empezará desde el borde superior del cimiento, no del sobrecimiento.
+      11.8 Las juntas de construcción entre elementos de concreto serán rugosas, humedecidas y libre de
+      partículas sueltas.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_11.2-11.10_p22.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#11.10"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "11.10"
+    tema: 6
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 22}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 306, pagina_impresa: 304}
+    texto: >-
+      11.10 El recubrimiento mínimo de la armadura (medido al estribo) será 2 cm cuando los muros son
+      tarrajeados y 3 cm cuando son caravista.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_11.2-11.10_p22.png, 04_reglas/pasajes/revision/E070-2006_11.2-11.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#9.1"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "9.1"
+    tema: 6
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 19}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 305, pagina_impresa: 303}
+    texto: >-
+      9.1 El concreto de los elementos de confinamiento tendrá una resistencia a la compresión mayor o igual a
+      17,15 MPa (175 kg/cm²) y deberá cumplir con los requisitos establecidos en la Norma Técnica de Edificación
+      E.060 Concreto Armado.
+    nota: "Transcrito desde la imagen. Misma cifra que 11.6 y 20.1 f)."
+    evidencia: [04_reglas/pasajes/revision/E070-2006_8.1-9.1_p19.png, 04_reglas/pasajes/revision/E070-2006_8.1-9.1_MVCS_p305.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#8.1-8.2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "8.1 y 8.2"
+    tema: 6
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 19}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 305, pagina_impresa: 303}
+    texto: >-
+      8.1 La armadura deberá cumplir con lo establecido en las Norma Barras de Acero con Resaltes para Concreto
+      Armado (NTP 341.031).
+      8.2 Sólo se permite el uso de barras lisas en estribos y armaduras electrosoldadas usadas como refuerzo
+      horizontal. La armadura electrosoldada debe cumplir con la norma de Malla de Alambre de Acero Soldado para
+      Concreto Armado (NTP 350.002).
+    evidencia: [04_reglas/pasajes/revision/E070-2006_8.1-9.1_p19.png, 04_reglas/pasajes/revision/E070-2006_8.1-9.1_MVCS_p305.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#2.8"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "2.8"
+    tema: 6
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 7}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 302, pagina_impresa: 300}
+    texto: >-
+      2.8 Como refuerzo estructural se utilizará barras de acero que presenten comportamiento dúctil con una
+      elongación mínima de 9%. Las cuantías de refuerzo que se presentan en esta Norma están asociadas a un
+      esfuerzo de fluencia fy = 412 MPa (4200 Kg/cm²), para otras situaciones se multiplicará la cuantía
+      especificada por 412/fy (en MPa) ó 4200/fy (en kg/cm²).
+    nota: "Transcrito desde la imagen: la capa de texto descompone fy y los factores."
+    evidencia: [04_reglas/pasajes/revision/E070-2006_2.8_p07.png, 04_reglas/pasajes/revision/E070-2006_2.8_MVCS_p302.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#17e-17f"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "17 e) y f)"
+    tema: 7
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 30}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      Artículo 17 MUROS PORTANTES. Los muros portantes deberán tener: [...]
+      e) Juntas de control para evitar movimientos relativos debidos a contracciones, dilataciones y
+      asentamientos diferenciales en los siguientes sitios:
+      • En cambios de espesor en la longitud del muro, para el caso de Albañilería Armada
+      • En donde haya juntas de control en la cimentación, en las losas y techos.
+      • En alféizar de ventanas o cambios de sección apreciable en un mismo piso.
+      f) La distancia máxima entre juntas de control es de 8 m, en el caso de muros con unidades de concreto y de
+      25 m en el caso de muros con unidades de arcilla.
+    nota_lectura: "Completa el pasaje aprobado E070-2006#17 (a–d), que omite e) y f) con '[...]'."
+    evidencia: [04_reglas/pasajes/revision/E070-2006_17e-17f_p30.png, 04_reglas/pasajes/revision/E070-2006_17e-17f_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#10.1-10.3"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "10.1, 10.2 y 10.3"
+    tema: 9
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 20}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 305, pagina_impresa: 303}
+    texto: >-
+      Artículo 10 ESPECIFICACIONES GENERALES. La mano de obra empleada en las construcciones de albañilería será
+      calificada, debiéndose supervisar el cumplimiento de las siguientes exigencias básicas:
+      10.1 Los muros se construirán a plomo y en línea. No se atentará contra la integridad del muro recién
+      asentado.
+      10.2 En la albañilería con unidades asentadas con mortero, todas las juntas horizontales y verticales
+      quedarán completamente llenas de mortero. El espesor de las juntas de mortero será como mínimo 10 mm y el
+      espesor máximo será 15 mm o dos veces la tolerancia dimensional en la altura de la unidad de albañilería
+      más 4 mm, lo que sea mayor. En las juntas que contengan refuerzo horizontal, el espesor mínimo de la junta
+      será 6 mm más el diámetro de la barra.
+      10.3 Se mantendrá el temple del mortero mediante el reemplazo del agua que se pueda haber evaporado, por
+      una sola vez. El plazo del retemplado no excederá al de la fragua inicial del cemento.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_10.1-10.10_p20.png, 04_reglas/pasajes/revision/E070-2006_10.1-10.10_MVCS_p305.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#10.4"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "10.4"
+    tema: 9
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 20}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 305, pagina_impresa: 303}
+    texto: >-
+      10.4 Las unidades de albañilería se asentarán con las superficies limpias de polvo y sin agua libre. El
+      asentado se realizará presionando verticalmente las unidades, sin bambolearlas. El tratamiento de las
+      unidades de albañilería previo al asentado será el siguiente:
+      a) Para concreto y sílico-calcáreo: pasar una brocha húmeda sobre las caras de asentado o rociarlas.
+      b) Para arcilla: de acuerdo a las condiciones climatológicas donde se encuentra ubicadas la obra,
+      regarlas durante media hora, entre 10 y 15 horas antes de asentarlas. Se recomienda que la succión al
+      instante de asentarlas esté comprendida entre 10 a 20 gr/200 cm²-min (*).
+      (*) Un método de campo para evaluar la succión de manera aproximada, consiste en medir un volumen (V1, en
+      cm³) inicial de agua sobre un recipiente de área definida y vaciar una parte del agua sobre una bandeja,
+      luego se apoya la unidad sobre 3 puntos en la bandeja de manera que su superficie de asiento esté en
+      contacto con una película de agua de 3 mm de altura durante un minuto, después de retirar la unidad, se
+      vacía el agua de la bandeja hacia el recipiente y se vuelve a medir el volumen (V2, en cm³) de agua; la
+      succión normalizada a un área de 200 cm², se obtiene como: SUCCION = 200 (V1 − V2) / A, expresada en
+      gr/200 cm²-min, donde "A" es el área bruta (en cm²) de la superficie de asiento de la unidad.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_10.1-10.10_p20.png, 04_reglas/pasajes/revision/E070-2006_10.1-10.10_MVCS_p305.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#10.5-10.8"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "10.5 a 10.8"
+    tema: [8, 9]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 21}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 305, pagina_impresa: 303}
+    texto: >-
+      10.5 Para el asentado de la primera hilada, la superficie de concreto que servirá de asiento (losa o
+      sobrecimiento según sea el caso), se preparará con anterioridad de forma que quede rugosa; luego se
+      limpiará de polvo u otro material suelto y se la humedecerá, antes de asentar la primera hilada.
+      10.6 No se asentará más de 1,30 m de altura de muro en una jornada de trabajo. En el caso de emplearse
+      unidades totalmente sólidas (sin perforaciones), la primera jornada de trabajo culminará sin llenar la
+      junta vertical de la primera hilada, este llenado se realizará al iniciarse la segunda jornada. En el
+      caso de la albañilería con unidades apilables, se podrá levantar el muro en su altura total y en la misma
+      jornada deberá colocarse el concreto líquido.
+      10.7 Las juntas de construcción entre jornadas de trabajos estarán limpias de partículas sueltas y serán
+      previamente humedecidas.
+      10.8 El tipo de aparejo a utilizar será de soga, cabeza o el amarre americano, traslapándose las unidades
+      entre las hiladas consecutivas.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_10.1-10.10_p21.png, 04_reglas/pasajes/revision/E070-2006_10.1-10.10_MVCS_p305.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#10.9-10.10"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "10.9 y 10.10"
+    tema: [6, 9]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 21}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "305-306", pagina_impresa: "303-304"}
+    texto: >-
+      10.9 El procedimiento de colocación y consolidación del concreto líquido dentro de las celdas de las
+      unidades, como en los elementos de concreto armado, deberá garantizar la ocupación total del espacio y la
+      ausencia de cangrejeras. No se permitirá el vibrado de las varillas de refuerzo.
+      10.10 Las vigas peraltadas serán vaciadas de una sola vez en conjunto con la losa de techo.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_10.1-10.10_p21.png, 04_reglas/pasajes/revision/E070-2006_10.1-10.10_MVCS_p305.png, 04_reglas/pasajes/revision/E070-2006_10.1-10.10_MVCS_p306.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

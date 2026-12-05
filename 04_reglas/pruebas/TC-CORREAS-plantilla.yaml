@@ -1,0 +1,162 @@
+# Casos de prueba de motor/correas.py (correa de tubo Metaltub como viga simplemente apoyada).
+# Entradas: Claude, 2-dic-2026. Esperados: cálculo ciego de un subagente que solo leyó los pasajes
+# (04_reglas/pasajes/ACERO_CORREAS.yaml, CARGAS_CUBIERTA_CO.yaml, CARGAS_E020.yaml) y la ficha Acesco
+# (04_reglas/tablas/TAB-ACESCO-Metaltub.csv, solo columnas de la ficha), sin ver motor/correas.py.
+# revision: pendiente → Sergio la cambia a "aprobada". Mientras alguna esté pendiente, correas.disenar() sale "sin_verificar".
+#
+# Convenciones de la app (no son de la norma; las aprueba Sergio junto con los casos):
+#  C1 Ancho tributario s medido sobre la pendiente. Carga muerta de cubierta (teja) por m² de superficie inclinada:
+#     wD = D·s + peso propio (peso NEGRO de la ficha × 9,80665 N/kg). Viva de cubierta y granizo por m² en planta:
+#     wLr = Lr·s·cos θ, wG = G·s·cos θ.
+#  C2 Componentes: normal a la cubierta w·cos θ (flexión alrededor del eje fuerte, lado H perpendicular a la cubierta)
+#     y paralela w·sin θ (eje débil). Sin tensores. Interacción Mux/φMnx + Muy/φMny ≤ 1 (F.2.8.1-1b / E.090 8.1-1b, Pu = 0).
+#  C3 Combinaciones: 1,4D; 1,2D + 1,6Lr; 1,2D + 1,6G (si hay G). Sin viento.
+#  C4 Propiedades de sección calculadas con esquinas redondeadas de radio exterior 2t e interior t (t de diseño).
+#     t de diseño: CO 0,93 t (F.2.2.4.2, ERW); PE t nominal. b = B − 3t, h = H − 3t (t de diseño) para esbeltez.
+#  C5 Fy = 345 MPa (ficha), E = 200 000 MPa.
+#  C6 CO: F.2.6.7 (ala esbelta → se descarta el perfil); cortante F.2.7.5 con Aw = 2ht, kv = 5.
+#     PE: Mp = min(Fy Z, 1,5 Fy S); ala/alma no compacta: interpolación lineal de la Tabla A-6.1.1 hacia
+#     Mr = (Fy − 115) S (ala) o Fy S (alma); esbelta → se descarta. Pandeo lateral-torsional 6.1.1.2 solo para
+#     tubo rectangular en eje fuerte, Lb = L, Cb = 1, J = 2t(B−t)²(H−t)²/((B−t)+(H−t)).
+#     Cortante 6.2 con Aw = 2·H·t y h/t = (H − 3t)/t.
+#  C7 Deflexión: Δ = 5 wL⁴/(384 E Ix) con la componente normal de la carga VIVA de servicio (Lr o G), límite L/180
+#     (Tabla C.9.5(b) por analogía; decisión pendiente).
+#  C8 Selección: perfiles con peso negro, ordenados por (bajo pedido, peso negro); el primero que pasa flexión,
+#     cortante y deflexión.
+#
+# esperado: perfil elegido y sus cifras (tolerancia 1 % en fuerzas y momentos, 2 % en deflexión).
+
+pruebas:
+  - id: TC-COR-01
+    descripcion: Colombia, correa típica de 4 m, pendiente 15°, Lr 0,50 (≤ 15°)
+    entrada: {pais: CO, luz_m: 4.0, separacion_m: 1.0, pendiente_grados: 15, D_cubierta_kN_m2: 0.05, Lr_kN_m2: 0.50, G_kN_m2: 0.0}
+    esperado:
+      # Vu = componente normal wu·cos θ·L/2, contra φVn de las caras H (el cortante tangencial no se revisa: C2/C6 no lo dicen).
+      # Esbeltez de aleta y alma revisada en AMBOS ejes (para Muy la cara H es la aleta).
+      # anterior 90 x 50 × 2: aleta esbelta en flexión sobre el eje débil (cara H como aleta: (90-3t)/t = 45,4 > 33,7).
+      perfil: "76 x 38 × 2.5"
+      combinacion: "1.2D+1.6Lr"
+      wu_kN_m: 0.8838
+      Mux_kNm: 1.707
+      Muy_kNm: 0.4575
+      Vu_kN: 1.707
+      phiMnx_kNm: 3.696
+      phiMny_kNm: 2.165
+      phiVn_kN: 59.8
+      interaccion: 0.6732
+      deflexion_viva_mm: 21.54
+      deflexion_limite_mm: 22.22
+      anterior_que_falla: {perfil: "90 x 50 × 2", motivo: "ala esbelta"}
+      calculo: "ciego, subagente 2-dic-2026"
+    revision: pendiente
+  - id: TC-COR-02
+    descripcion: Colombia, luz 6 m, separación 1,2 m, pendiente 20°, Lr 0,35 (> 15°)
+    entrada: {pais: CO, luz_m: 6.0, separacion_m: 1.2, pendiente_grados: 20, D_cubierta_kN_m2: 0.05, Lr_kN_m2: 0.35, G_kN_m2: 0.0}
+    esperado:
+      # Vu = componente normal wu·cos θ·L/2, contra φVn de las caras H (el cortante tangencial no se revisa: C2/C6 no lo dicen).
+      # Esbeltez de aleta y alma revisada en AMBOS ejes (para Muy la cara H es la aleta).
+      perfil: "100 x 50 × 3"
+      combinacion: "1.2D+1.6Lr"
+      wu_kN_m: 0.7841
+      Mux_kNm: 3.316
+      Muy_kNm: 1.207
+      Vu_kN: 2.21
+      phiMnx_kNm: 7.764
+      phiMny_kNm: 4.297
+      phiVn_kN: 95.25
+      interaccion: 0.7078
+      deflexion_viva_mm: 31.24
+      deflexion_limite_mm: 33.33
+      anterior_que_falla: {perfil: "90 x 50 × 3", motivo: "deflexión"}
+      calculo: "ciego, subagente 2-dic-2026"
+    revision: pendiente
+  - id: TC-COR-03
+    descripcion: Colombia con granizo reducido 0,5 (pendiente 10° = 17,6 % > 15 %), luz 4,5 m
+    entrada: {pais: CO, luz_m: 4.5, separacion_m: 1.0, pendiente_grados: 10, D_cubierta_kN_m2: 0.05, Lr_kN_m2: 0.50, G_kN_m2: 0.5}
+    esperado:
+      # Vu = componente normal wu·cos θ·L/2, contra φVn de las caras H (el cortante tangencial no se revisa: C2/C6 no lo dicen).
+      # Esbeltez de aleta y alma revisada en AMBOS ejes (para Muy la cara H es la aleta).
+      # Lr y G valen ambas 0,5: 1.2D+1.6Lr y 1.2D+1.6G empatan; se reporta la primera de C3. Deflexión con max(Lr, G).
+      # empate de peso negro 6,38 con 90 x 50 × 3: se toma el orden del CSV (orden estable), sale 70 x 70 × 3.
+      perfil: "70 x 70 × 3"
+      combinacion: "1.2D+1.6Lr"
+      wu_kN_m: 0.9229
+      Mux_kNm: 2.301
+      Muy_kNm: 0.4057
+      Vu_kN: 2.045
+      phiMnx_kNm: 5.659
+      phiMny_kNm: 5.659
+      phiVn_kN: 64.07
+      interaccion: 0.4783
+      deflexion_viva_mm: 23.89
+      deflexion_limite_mm: 25
+      anterior_que_falla: {perfil: "100 x 100 × 2", motivo: "ala esbelta"}
+      calculo: "ciego, subagente 2-dic-2026"
+    revision: pendiente
+  - id: TC-COR-04
+    descripcion: Perú, luz 4 m, pendiente 15°, Lr 0,30 (E.020 7.1 d)
+    entrada: {pais: PE, luz_m: 4.0, separacion_m: 1.0, pendiente_grados: 15, D_cubierta_kN_m2: 0.05, Lr_kN_m2: 0.30, G_kN_m2: 0.0}
+    esperado:
+      # Vu = componente normal wu·cos θ·L/2, contra φVn de las caras H (el cortante tangencial no se revisa: C2/C6 no lo dicen).
+      # Esbeltez de aleta y alma revisada en AMBOS ejes (para Muy la cara H es la aleta).
+      # anterior 76 x 38 × 2: aleta esbelta en eje débil ((76-3t)/t = 35,0 > 625/√345 = 33,6).
+      perfil: "60 x 60 × 2"
+      combinacion: "1.2D+1.6Lr"
+      wu_kN_m: 0.5672
+      Mux_kNm: 1.096
+      Muy_kNm: 0.2936
+      Vu_kN: 1.096
+      phiMnx_kNm: 3.024
+      phiMny_kNm: 3.024
+      phiVn_kN: 44.71
+      interaccion: 0.4594
+      deflexion_viva_mm: 18.55
+      deflexion_limite_mm: 22.22
+      anterior_que_falla: {perfil: "76 x 38 × 2", motivo: "ala esbelta"}
+      calculo: "ciego, subagente 2-dic-2026"
+    revision: pendiente
+  - id: TC-COR-05
+    descripcion: Perú, luz 6 m, pendiente 20° (puede entrar el pandeo lateral-torsional)
+    entrada: {pais: PE, luz_m: 6.0, separacion_m: 1.0, pendiente_grados: 20, D_cubierta_kN_m2: 0.05, Lr_kN_m2: 0.30, G_kN_m2: 0.0}
+    esperado:
+      # Vu = componente normal wu·cos θ·L/2, contra φVn de las caras H (el cortante tangencial no se revisa: C2/C6 no lo dicen).
+      # Esbeltez de aleta y alma revisada en AMBOS ejes (para Muy la cara H es la aleta).
+      # pandeo lateral-torsional activo: Lb = 6000 > Lp = 1664 mm (Lr = 31 561 mm), reduce φMnx de 5,978 a 5,814 kNm;
+      # eje débil con aleta no compacta (H: 33,0 entre 26,9 y 33,6). Empate de peso 5,36 con 70 x 70 × 2,5 (va antes en el CSV y falla por deflexión).
+      perfil: "90 x 50 × 2.5"
+      combinacion: "1.2D+1.6Lr"
+      wu_kN_m: 0.5741
+      Mux_kNm: 2.428
+      Muy_kNm: 0.8836
+      Vu_kN: 1.619
+      phiMnx_kNm: 5.814
+      phiMny_kNm: 2.496
+      phiVn_kN: 83.83
+      interaccion: 0.7715
+      deflexion_viva_mm: 31.81
+      deflexion_limite_mm: 33.33
+      anterior_que_falla: {perfil: "70 x 70 × 2.5", motivo: "deflexión"}
+      calculo: "ciego, subagente 2-dic-2026"
+    revision: pendiente
+  - id: TC-COR-06
+    descripcion: Colombia, luz 3 m y separación 0,8 m (gana el perfil más liviano del catálogo o el siguiente)
+    entrada: {pais: CO, luz_m: 3.0, separacion_m: 0.8, pendiente_grados: 15, D_cubierta_kN_m2: 0.05, Lr_kN_m2: 0.50, G_kN_m2: 0.0}
+    esperado:
+      # Vu = componente normal wu·cos θ·L/2, contra φVn de las caras H (el cortante tangencial no se revisa: C2/C6 no lo dicen).
+      # Esbeltez de aleta y alma revisada en AMBOS ejes (para Muy la cara H es la aleta).
+      # empate de peso 3,07 con 60 x 40 × 2: se toma el orden del CSV, 50 x 50 × 2 va primero y pasa.
+      perfil: "50 x 50 × 2"
+      combinacion: "1.2D+1.6Lr"
+      wu_kN_m: 0.7023
+      Mux_kNm: 0.7632
+      Muy_kNm: 0.2045
+      Vu_kN: 1.018
+      phiMnx_kNm: 1.94
+      phiMny_kNm: 1.94
+      phiVn_kN: 30.78
+      interaccion: 0.4987
+      deflexion_viva_mm: 14.78
+      deflexion_limite_mm: 16.67
+      anterior_que_falla: {perfil: "76 x 38 × 1.5", motivo: "ala esbelta"}
+      calculo: "ciego, subagente 2-dic-2026"
+    revision: pendiente

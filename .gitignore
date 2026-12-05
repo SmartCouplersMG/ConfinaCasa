@@ -1,0 +1,60 @@
+# Documentos fuente: no se suben (licencias y tamaño). Están en la máquina de Sergio.
+00_bases/*.pdf
+02_corpus/*.pdf
+02_corpus/_cotejo_E070/
+
+# Se regenera con 02_corpus/_scripts/indexar.py
+02_corpus/indice.sqlite
+
+# Capturas de revisión de los esquemas 3D (se regeneran con Playwright)
+03_diseno/esquemas_3d/qa/*.png
+
+# Entorno, cachés y herramientas
+__pycache__/
+*.pyc
+.playwright-mcp/
+.env
+.env.*
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+02_corpus/_cotejo_*/*.pdf
+
+# Catálogos de fabricantes (no son públicos)
+02_corpus/_catalogos/
+
+# --- Entrega a GitHub (4-dic-2026) ---
+# Ningún PDF: fuentes con licencia propia y documentos generados (se regeneran con la app)
+*.pdf
+# Casa de Neiva: juego estructural real de un tercero (dirección y firma)
+05_demo/plano_neiva/
+# Capturas de página de las normas usadas para verificar pasajes (pesan 134 MB; algunas ediciones no permiten publicar imagen)
+04_reglas/pasajes/revision/*.png
+# Capturas de pantalla de pruebas de la app (se regeneran con probar_e2e.py)
+app/evidencia/
+# Fragmentos de documentos cuyo texto no se puede publicar (inventario: publicar_texto distinto de «si»)
+02_corpus/fragmentos/AIS-LARED-2001.jsonl
+02_corpus/fragmentos/AcerosArequipa-Maestros.jsonl
+02_corpus/fragmentos/COSUDE-Construir-mejor.jsonl
+02_corpus/fragmentos/COSUDE-Guia-2017.jsonl
+02_corpus/fragmentos/Javeriana-PROSOFI-2013.jsonl
+02_corpus/fragmentos/MVCS-Kuroiwa-2016.jsonl
+02_corpus/fragmentos/Minvivienda-Rural-2026.jsonl
+02_corpus/fragmentos/Mosqueira-Tarque-2005.jsonl
+02_corpus/fragmentos/PUCP-SENCICO-2005.jsonl
+02_corpus/fragmentos/SENCICO-Comentarios-E070-cap4.jsonl
+02_corpus/fragmentos/Santafe-FT-Bloquelon.jsonl
+02_corpus/fragmentos/Santafe-PlacaFacil-2026.jsonl
+02_corpus/fragmentos/Swisscontact-Bogota-2011.jsonl
+02_corpus/fragmentos/Swisscontact-Construya-2023.jsonl
+02_corpus/fragmentos/Swisscontact-Construya-2025.jsonl
+# Prueba 3D estructural: sus datos, resultados y capturas son de la casa de Neiva (se conserva solo el generador)
+03_diseno/estructural_3d/*
+!03_diseno/estructural_3d/generar.py
+# Registros crudos de Codex (transcripciones completas con rutas locales); los informes .md sí se suben
+codex_log*.txt
+_codex_ultimo_mensaje.txt
+# Capturas del catálogo de Acesco (catálogo de fabricante, no público)
+04_reglas/tablas/revision/Acesco_*
+# Fuentes descargadas para la investigacion de costos (libro de CAPECO y visor de precios del IDU):
+# son de terceros y pesan ~21 MB; los datos leidos de ellas si se suben (06_costos/*.yaml y *.csv)
+06_costos/_fuentes/

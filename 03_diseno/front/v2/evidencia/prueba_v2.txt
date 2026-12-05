@@ -1,0 +1,55 @@
+un muro con dos clics; el segundo se ajustó a 0° y a la grilla (4,02; 0,13 → 4,00; 0,00) con medida visible
+los nudos se comparten: 4 muros cerrados usan 4 nudos
+ajuste a 45° indicado mientras se dibuja; Esc cancela
+arrastrar un nudo mueve los dos muros que lo comparten (uno queda inclinado)
+cota editable escribiendo un número (clic en la cota); «4/2» se rechaza completo
+ventana colocada con un clic y asignada al muro M3; crear un vano anula «están todos los vanos»
+clic derecho abre el editor: ancho, alto, alféizar y distancia desde el extremo guardados
+la ventana se desliza sobre su muro y no se sale (topes 0,10 y 2,90 m)
+si el muro se mueve, el vano lo acompaña (−0,50 m en x)
+columna añadida a mano: posición con un clic (pegada al nudo), sección escrita por el usuario; sin sección no se guarda
+mover un nudo por cota (coordenada o longitud del muro) o por arrastre lleva igual su columna
+la sección se muestra con un decimal (15,5 cm) y guardar sin tocarla conserva el valor exacto
+cimentación: el tipo elegido viaja en el proyecto; con zapatas no se piden ni envían medidas de viga y se deriva; con vigas corridas sí
+plano dibujado a mano exportado → proyecto.py validar: 0 errores, 0 avisos; el contorno exportado (4,12 × 3,12 m) es el dibujado y confirmado
+plano que no es el del ejemplo: «no hay respuesta del motor», sin resultado inventado
+contorno: mover un nudo anula la confirmación, bloquea el fijado y deja de exportarse hasta confirmarlo de nuevo
+reparación de un solape: 2 cambios propuestos con antes/después, aplicados solo al aceptar; reparar anula la revisión de vanos
+la misma función detecta cruces sin nudo y nudos casi coincidentes
+copiar los muros al piso 2 anula la revisión de vanos
+3D con Three.js r128 sin errores de consola; lo no definido va en malla con la etiqueta «sin definir / ilustrativo» y se puede ocultar (22 → 15 piezas)
+ejemplo: el contorno mostrado (6,12 × 8,12 m, 49,69 m²) es exactamente el exportado en los dos niveles
+resultados: dictamen del servidor, «81 requisitos… no comprueba completos», tablero de 7 elementos, 5 hallazgos con «qué hacer»
+«Ver por qué» · dirección X del piso 1: comparación geométrica + cifras del motor [Cuentan 0,00 m Mínimo 16,56 m  0 tramo(s) cuentan en la dirección X. 9 no cuenta]
+sin columnas, ningún tramo se pinta en verde: los 9 de X salen en gris con el motivo que da muros_regla
+«Ver por qué» · sin muro confinado debajo: comparación geométrica + cifras del motor [9 tramo(s) del 2.º piso marcados.]
+cada hallazgo se señala en el plano (9 tramos en rojo, piso 2) y en 3D
+chat: resultado del motor pegado tal cual + abstención real, respuesta de muestra con cita y ficha de la fuente, texto seguro, herramienta reparar
+alternativa editada (17 → 8 cm) mientras el motor respondía: la respuesta se descarta, no hay «Resuelto» ni botón de aceptar
+la alternativa editada no tiene respuesta congelada: no se afirma nada
+alternativa evaluada con su revisión y las claves de base y candidato; comparación por chequeo y ámbito: {'resuelto': 6, 'persiste': 5, 'empeora': 0, 'nuevo': 8, 'ya_no_evaluable': 0}
+aceptar con un resultado que no es de la alternativa actual se rechaza: el plano no cambia
+aceptar una alternativa evaluada cambia la geometría (41 columnas), invalida el fijado y marca como antiguos los mensajes del chat
+tras editar, los botones de resultados, «Ver por qué», 3D del hallazgo y la alternativa quedan deshabilitados; solo queda «Fijar de nuevo»
+«Ver por qué» · Faltan columnas: comparación geométrica + cifras del motor [1 punto(s) en el piso 1 (1 en total).]
+«Ver por qué» abierto se cierra al editar el plano (no se dibuja una explicación antigua sobre la casa modificada)
+«Ver por qué» · dirección X del piso 1: comparación geométrica + cifras del motor [Cuentan 13,70 m Mínimo 16,56 m  9 tramo(s) cuentan en la dirección X. Ninguno qu]
+longitud piso 1 X: los 9 tramos en verde son exactamente los de muros_regla con cuenta = true y suman 13,70 m (la cifra de la barra)
+«Ver por qué» · dirección X del piso 2: comparación geométrica + cifras del motor [Cuentan 7,00 m Mínimo 8,28 m  4 tramo(s) cuentan en la dirección X. 4 no cuentan]
+longitud piso 2 X: 7,00 m en verde (no los 15,90 m dibujados); 7 tramos excluidos en gris con su motivo
+«Ver por qué» · repartidos hacia un lado: comparación geométrica + cifras del motor [Distancia 30 % del ancho Máximo 15 %  Centro de las longitudes en 6,46 m; centro]
+simetría: en verde solo los muros de datos.muros; se comparan el centro de longitudes y el del rectángulo, sin giro
+«Ver por qué» · una sola línea: comparación geométrica + cifras del motor [En esa línea 4,80 m Tope: la mitad 3,50 m de 7,00]
+un solo plano: en rojo exactamente datos.muros_plano
+«Ver por qué» · Columnas demasiado separadas: comparación geométrica + cifras del motor [Este tramo 3,90 m Máximo 3,60 m Piso 2: 3,90 m entre columnas (máximo 3,60 m)]
+separación: el tramo animado (3,90 m, piso 2) lleva su propio valor, límite y piso
+«Ver por qué» · sin columna debajo: comparación geométrica + cifras del motor [4 punto(s) en el piso 2 (4 en total).]
+causas separadas: «columna del 2.º piso sin columna debajo» ya no se presenta como columna faltante
+una respuesta de evaluación que llega después de editar se descarta y se avisa
+borrar una puerta desmarca «están todas las puertas y ventanas» y bloquea el fijado hasta revisarlo de nuevo
+muro inclinado: se dibuja y se ve en 3D, pero bloquea el fijado y la exportación (no se evalúa un plano sin él)
+al quitar el muro inclinado (y aceptar la reparación del tramo partido) el plano vuelve a poder fijarse y evaluarse
+«Ver por qué» · dirección X del piso 1: comparación geométrica + cifras del motor [Cuentan 0,0000 Mínimo 0,0125  0 tramo(s) cuentan en la dirección X. 9 no cuentan]
+Perú: «no evaluable» sin suelo; con S1, hallazgos de densidad; propuesta «no disponible para Perú»; dos columnas añadidas a mano → el JSON valida y el motor ya cuenta ['M15']
+celular: pulsación larga (evento táctil sintético) abre el editor de la puerta como hoja inferior
+celular: sin desborde horizontal en inicio, editor, resultados y 3D; «Ver por qué» y chat como hoja inferior

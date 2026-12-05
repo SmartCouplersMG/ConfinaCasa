@@ -1,0 +1,7 @@
+1gd582vkltr  con_hallazgos                     5 hallazgos  CO ejemplo
+271tr29o28t  con_hallazgos                     7 hallazgos  CO ejemplo + columnas propuestas
+f51l5t727d  con_hallazgos                    12 hallazgos  CO ejemplo + columnas propuestas menos la primera
+18100z3i7qu  con_hallazgos                     5 hallazgos  CO ejemplo, obra nueva = sí
+17mn9bvkr2k  con_hallazgos                     7 hallazgos  CO ejemplo, obra nueva = sí + columnas propuestas
+1x4kwgshipz  no_evaluable                      1 hallazgos  PE ejemplo (suelo: no sé)
+200sgsglwf0  con_hallazgos                     5 hallazgos  PE ejemplo, perfil S1

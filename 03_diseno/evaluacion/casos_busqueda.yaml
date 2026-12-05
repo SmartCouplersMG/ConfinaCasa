@@ -1,0 +1,12 @@
+# Semilla del set de evaluación (esquema §9): solo recuperación (¿trae la fuente esperada entre los 3/5 primeros?).
+# Preguntas redactadas por Claude en lenguaje de propietario; Sergio y Miguel Angel deben revisarlas y agregar casos ciegos.
+# "esperado" = prefijo de id (nota, pasaje o fragmento). Uso: python -I -X utf8 03_diseno/evaluacion/evaluar_busqueda.py
+casos:
+  - {id: B-PE-01, pais: PE, pregunta: "mi terreno es de relleno y suelo blando", esperado: NOTA-zona-y-suelo}
+  - {id: B-PE-02, pais: PE, pregunta: "cuándo tengo que llamar a un ingeniero", esperado: NOTA-cuando-consultar-ingeniero}
+  - {id: B-PE-03, pais: PE, pregunta: "puedo usar ladrillo pandereta para las paredes de carga", esperado: "E070-2006#5.3"}
+  - {id: B-PE-04, pais: PE, pregunta: "cuántas paredes necesito para que mi casa aguante un temblor", esperado: "E070-2006#19.2"}
+  - {id: B-CO-01, pais: CO, pregunta: "el garaje me quita muro en la fachada", esperado: NOTA-errores-fachada-cochera}
+  - {id: B-CO-02, pais: CO, pregunta: "qué grosor debe tener la pared de bloque", esperado: "NSR10-TituloE#E.3.5"}
+  - {id: B-CO-03, pais: CO, pregunta: "la placa del segundo piso se apoya en muros", esperado: "NSR10-TituloE#E.3.6"}
+  - {id: B-CO-04, pais: CO, pregunta: "cuánto debe medir la columna de amarre", esperado: "NSR10-TituloE#E.4"}

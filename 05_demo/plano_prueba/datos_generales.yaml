@@ -1,0 +1,32 @@
+# Vivienda de prueba — datos FICTICIOS para probar la app (ConstruThon 2026). No es un proyecto real.
+# Fuente única: este archivo + muros.csv + aberturas.csv. El plano se dibuja desde ellos (dibujar_plano.py).
+
+descripcion: >-
+  Vivienda unifamiliar de 2 pisos, albañilería/mampostería confinada, lote medianero de 6,00 × 10,00 m
+  (medidas a ejes). 1.er piso: cochera, sala-comedor, cocina; 2.º piso: 3 dormitorios y baño.
+  Caso típico de autoconstrucción: portón de cochera en la fachada y muros del 2.º piso que no
+  continúan hasta la cimentación.
+sistema: mamposteria_confinada
+pisos: 2
+uso: vivienda                    # E.030 categoría C (U = 1,0) / NSR-10 grupo de uso I
+area_planta_m2: {piso_1: 60.0, piso_2: 60.0}
+entrepiso: losa_aligerada_concreto
+cubierta: liviana                # calamina / teja sobre estructura liviana
+altura_entrepiso_m: 2.60
+altura_libre_m: 2.40
+espesor_muros_m: 0.13            # ladrillo macizo/King Kong en soga, sin tarrajeo
+escalera:                        # recta, de concreto, pegada a la medianera derecha; arranca en la sala y sube hacia el fondo
+  x0: 5.00
+  x1: 5.93
+  y_arranque: 5.50
+  y_llegada: 9.00
+  ancho_m: 0.93
+  contrapasos: 15                # 15 × 0,173 m ≈ 2,60 m
+  pasos: 14                      # 14 × 0,25 m = 3,50 m
+  llegada_2o_piso: "estar (x 2,00–5,93; y 5,00–10,00), que reparte a dormitorio 1, dormitorio 2 y baño"
+ubicaciones:
+  PE: {departamento: JUNÍN, provincia: HUANCAYO, distrito: HUANCAYO}     # fila aprobada: zona 3
+  CO: {departamento: Meta, municipio: Villavicencio, divipola: "50001"}  # fila aprobada: Aa 0,35
+suelo_prueba:
+  PE: {perfil: S1, origen: "supuesto de prueba (S = 1,00 en Tabla N° 4)"}
+  CO: {nota: "la regla Mo no usa suelo"}

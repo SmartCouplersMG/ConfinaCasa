@@ -1,0 +1,1057 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muro confinado en 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Mismo aspecto que la app (app/web/index.html): papel, tinta, botones con borde, tarjetas. Con ?embed=1 queda solo el visor para un panel. */
+:root {
+  --bg: #f5f3ec; --panel: #ffffff; --ink: #1d2733; --muted: #6a7480; --line: #d8d4c7;
+  --accent: #1d2733; --hi: #9a6200; --ok: #1f7a4d; --warn: #9a6200; --bad: #d00000;
+  --on-accent: #ffffff; --wood: #9a6b3f; --zone: #2f9e44; --scene: #fbfaf6; --concrete: #9aa6b0; --brick: #d9853b; --steel: #134f8c; --soil: #8a7a62; --glass: #2a7fd4; --gap: #d00000;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--f-body); -webkit-text-size-adjust: 100% }
+header { background: var(--ink); color: #fff; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between }
+h1 { font-size: 15px; font-weight: 600; margin: 0 }
+.sub { color: #ffffffcc; font-size: 13px; margin: 2px 0 0; max-width: 80ch }
+.wrap { max-width: 1500px; margin: 0 auto; padding: 12px 16px 24px }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px }
+.group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap }
+.lbl { font-size: 12px; color: var(--muted) }
+header .lbl { color: #ffffffcc }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px }
+button { font: inherit; font-size: 13px; min-height: 38px; padding: 4px 10px; border-radius: 5px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer }
+button[aria-pressed="true"] { background: var(--ink); color: #fff }
+header .seg button { border-color: #ffffff66; background: transparent; color: #fff }
+header .seg button[aria-pressed="true"] { background: #fff; color: var(--ink) }
+.tabs { display: flex; gap: 4px; margin-bottom: 8px; overflow-x: auto }
+.tabs button { flex: 1 0 auto; white-space: nowrap }
+.selchip { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--hi); border-left-width: 5px; border-radius: 6px; padding: 4px 6px 4px 10px; font-size: 13px; max-width: calc(100% - 150px) }
+.selchip button, .back { min-height: 32px; font-size: 12px }
+select { font: inherit; font-size: 14px; min-height: 38px; color: var(--ink); background: #fff; border: 1px solid #9aa3ad; border-radius: 5px; padding: 4px 8px; max-width: 100% }
+.views { display: flex; flex-wrap: wrap; gap: 4px }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--hi); outline-offset: 1px }
+.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; min-height: 38px }
+.chk input { width: 18px; height: 18px; accent-color: var(--ink) }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start }
+.viewer { position: relative; height: min(72vh, 760px); min-height: 380px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--scene); touch-action: none }
+.viewer canvas { display: block; width: 100%; height: 100% }
+.hint { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: var(--muted); pointer-events: none }
+.legend { position: absolute; right: 10px; top: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px 10px; max-width: 46%; font-size: 11px; color: var(--muted); background: var(--panel); opacity: .94; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line) }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px }
+/* Rótulos anclados al modelo: columnas a los lados con línea guía al punto */
+.rotulos, .guias { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.guias line { stroke: var(--ink); stroke-width: 1; opacity: .7 }
+.guias circle { fill: var(--hi); stroke: #fff; stroke-width: 1.5 }
+.rot { position: absolute; left: 0; top: 0; max-width: 230px; pointer-events: auto; cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: 4px; padding: 3px 7px; font-size: 12px; line-height: 1.3; box-shadow: 0 1px 3px #0002 }
+.rot b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .03em }
+.rot.ilus { border-left-color: var(--warn) }
+.rot.on { outline: 2px solid var(--hi) }
+aside { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; min-width: 0; max-height: min(72vh, 760px); overflow: auto }
+aside h2 { font-size: 16px; font-weight: 700; margin: 0 0 4px }
+aside .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+aside p { margin: 6px 0 }
+dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 10px 0 }
+dl > div { border-top: 1px solid var(--line); padding-top: 7px }
+dt { font-size: 12px; color: var(--muted) }
+dd { margin: 1px 0 0; font-size: 14px; font-variant-numeric: tabular-nums }
+.ref { font-size: 11px; border: 1px solid currentColor; border-radius: 3px; padding: 0 5px; color: var(--muted); white-space: nowrap; display: inline-block }
+.ref.cand { border-style: dashed; color: var(--warn) }
+.note { font-size: 13px; color: var(--muted); border-left: 4px solid var(--line); padding-left: 9px; margin-top: 10px }
+.nofija { font-size: 13px; border-left: 4px solid var(--warn); background: #fff6e0; padding: 6px 9px; margin-top: 10px }
+.checks { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 0 }
+.checks li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 4px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; font-variant-numeric: tabular-nums }
+.checks b { color: var(--muted) }
+.foot { color: var(--muted); font-size: 12px; margin-top: 12px; max-width: 90ch }
+body.embed header, body.embed .foot { display: none }
+body.embed .wrap { padding: 6px 8px }
+body.embed .viewer, body.embed aside { height: min(64vh, 640px); max-height: min(64vh, 640px) }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr) } .viewer, body.embed .viewer { height: 58vh; min-height: 320px } aside, body.embed aside { max-height: none; height: auto } }
+@media (max-width: 520px) { .rot { max-width: 128px; font-size: 10.5px; padding: 2px 5px } .rot b { font-size: 10px } .hint { display: none }
+  .tabs:not(.fin) { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent); mask-image: linear-gradient(to right, #000 80%, transparent) } }
+.opts { flex: 1 1 auto; min-width: 0 }
+.opts > div { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center }
+.opts > summary { cursor: pointer; font-size: 13px; min-height: 38px; display: flex; align-items: center }
+@media (min-width: 521px) { .opts > summary { display: none } }
+.viewer img.snap { display: none; position: absolute; inset: 0; width: 100%; height: 100% }
+/* Impresión: en beforeprint el lienzo se copia a una imagen y los rótulos se recolocan al ancho de la hoja (700 px) */
+body.printing main { display: block } body.printing .viewer { width: 700px; height: 520px }
+@media print {
+  @page { size: A4; margin: 12mm }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  body { background: #fff }
+  header { background: #fff; color: var(--ink); border-bottom: 2px solid var(--ink); padding: 0 0 6px }
+  header .sub, header .lbl { color: var(--muted) }
+  header .seg button { display: none }
+  header .seg button[aria-pressed="true"] { display: inline-block; background: #fff; color: var(--ink); border-color: var(--ink) }
+  .tabs, .controls, .hint, .selchip, .back { display: none !important }
+  .wrap { max-width: none; padding: 8px 0 }
+  main { display: block }
+  .viewer { width: 700px; max-width: 100%; height: 520px; break-inside: avoid }
+  .viewer canvas { display: none } .viewer img.snap { display: block }
+  aside { max-height: none; overflow: visible; border: 0; padding: 8px 0 }
+  .rot { box-shadow: none }
+}
+</style>
+
+<header>
+  <div>
+    <h1>Muro confinado en 3D</h1>
+    <p class="sub">Esquemas de albañilería confinada armados con los mínimos de la norma. Los rótulos dicen cómo va cada pieza; toque una pieza, un rótulo o una barra para ver su ficha y el pasaje que la respalda.</p>
+  </div>
+  <div class="group"><span class="lbl">País</span>
+    <div class="seg" id="pais"><button id="b-pe" aria-pressed="true" data-v="PE">Perú · E.070</button><button id="b-co" aria-pressed="false" data-v="CO">Colombia · Título E</button></div>
+  </div>
+</header>
+<div class="wrap">
+
+<div class="tabs" id="esc" role="group" aria-label="Esquema">
+  <button data-v="muro" aria-pressed="true">Muro y unión</button>
+  <button data-v="aberturas" aria-pressed="false">Aberturas</button>
+  <button data-v="entrepiso" aria-pressed="false">Entrepiso</button>
+  <button data-v="encuentro" aria-pressed="false">Encuentro de muros</button>
+  <button data-v="parapeto" aria-pressed="false">Parapeto</button>
+  <button data-v="intermedia" aria-pressed="false">Viga intermedia</button>
+  <button data-v="juntas" aria-pressed="false">Junta con el vecino</button>
+</div>
+
+<div class="controls">
+  <div class="group" id="g-con"><span class="lbl">Unión muro–columna</span>
+    <div class="seg" id="con"><button aria-pressed="true" data-v="ras">A ras + chicotes</button><button aria-pressed="false" data-v="dentada">Dentada</button></div>
+  </div>
+  <div class="group" id="g-vano" hidden><span class="lbl">Abertura</span>
+    <div class="seg" id="vano"><button aria-pressed="true" data-v="ventana">Ventana</button><button aria-pressed="false" data-v="puerta">Puerta</button></div>
+  </div>
+  <div class="group" id="g-pis" hidden><span class="lbl" id="lbl-pis">Pisos (cimentación)</span>
+    <div class="seg" id="pis"><button aria-pressed="false" data-v="1">1</button><button aria-pressed="true" data-v="2">2</button></div>
+  </div>
+  <details class="opts" id="opts"><summary>Opciones de vista</summary><div>
+  <label class="chk"><input type="checkbox" id="rotulos" checked> Rótulos</label>
+  <label class="chk"><input type="checkbox" id="xray"> Concreto transparente</label>
+  <label class="chk"><input type="checkbox" id="brick" checked> Ladrillos</label>
+  <label class="chk"><input type="checkbox" id="soil" checked> Terreno</label>
+  <div class="group"><label class="lbl" for="piezas">Pieza</label><select id="piezas"></select></div>
+  </div></details>
+</div>
+
+<div class="controls" id="g-views"><span class="lbl">Ir a</span>
+  <div class="views" id="views">
+    <button data-v="general" aria-pressed="true">Vista general</button>
+    <button data-v="union">Unión muro–columna</button>
+    <button data-v="columna">Estribos de columna</button>
+    <button data-v="viga">Viga solera / de amarre</button>
+    <button data-v="cimiento">Cimentación</button>
+  </div>
+</div>
+
+<main>
+  <div class="viewer" id="viewer" role="img" aria-label="Esquema 3D interactivo; use el selector Pieza para recorrer las piezas con el teclado">
+    <svg class="guias" id="guias" aria-hidden="true"></svg>
+    <div class="rotulos" id="rotulosBox"></div>
+    <div class="selchip" id="selchip" hidden><span id="selname"></span><button id="vernota">Ver ficha</button></div>
+    <div class="legend"><span><i style="background:var(--concrete)"></i>Concreto</span><span><i style="background:var(--brick)"></i>Albañilería</span><span><i style="background:var(--steel)"></i>Acero</span><span><i style="background:var(--gap)"></i>Junta</span></div>
+    <div class="hint">Arrastre para girar · rueda o pellizco para acercar · toque una pieza</div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+
+<p class="foot">Esquemas para entender, no planos de obra. Las cifras son mínimos tomados de pasajes de la norma; todos aprobados por el responsable del corpus. Donde la norma no fija una medida, la pieza se dibuja ilustrativa y la ficha lo dice. Las barras se dibujan con su diámetro real y sus dobleces redondeados. La app nunca dice que una casa "cumple": el diseño y la firma son de un ingeniero. Los rótulos con borde ámbar señalan piezas cuya medida la norma no fija (dibujo ilustrativo).</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+document.documentElement.lang = 'es';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---------- Parámetros por país (cifras de pasajes; lo ilustrativo va marcado en las fichas) ----------
+const PAR = {
+  PE: { t: .13, colW: .25, beamH: .20, h: 2.40, unitL: .23, unitH: .09, joint: .01, cover: .02, dbL: .008, dbS: .006, y0: .20, hook135: true },
+  // CO: recubrimiento 20 mm por C.7.7.1 (c) (decisión del responsable del corpus, REC_CO en motor/especificacion.py); estribos con gancho de 135° + 6 db (C.7.1)
+  CO: { t: .11, colW: .20, beamH: .20, h: 2.40, unitL: .29, unitH: .09, joint: .01, cover: .020, dbL: .0095, dbS: .0064, y0: .10, hook135: true }
+};
+const st = { pais: 'PE', esc: 'muro', con: 'ras', vano: 'ventana', pisos: 2, xray: false, brick: true, soil: true, sel: null, view: 'general', rot: true };
+// Pasajes aún candidatos (DETALLES2_*.yaml): se muestran con borde punteado
+const CAND = new Set([]);   // todos los pasajes usados están aprobados (30-nov)
+const R = s => `<span class="ref${CAND.has(s) ? ' cand' : ''}"${CAND.has(s) ? ' title="Pasaje candidato: falta aprobación"' : ''}>${s}</span>`;
+const fmt = (v, d = 2) => v.toFixed(d).replace('.', ',');
+
+// ---------- Fichas ----------
+function info(key) {
+  const co = st.pais === 'CO', vc = st.pisos === 2 ? { b: 300, h: 300, bar: '4 N°4' } : { b: 250, h: 200, bar: '4 N°3' };
+  const PE = {
+    muro: { k: 'Albañilería', t: 'Muro portante confinado', p: 'Es la pared que resiste el sismo. Solo trabaja bien si queda enmarcada por columnas, viga solera y cimiento.',
+      d: [['Espesor efectivo mínimo', `t ≥ h/20 en zonas 2 y 3; t ≥ h/25 en zona 1 ${R('E070-2006#19.1a')}`],
+          ['Este modelo', 't = 13 cm; h = 2,40 m → h/20 = 12 cm'],
+          ['Enmarcado', `columnas y viga solera en sus cuatro lados; en el 1.er piso el cimiento cuenta como elemento horizontal ${R('E070-2006#20.1')}`],
+          ['Longitud para contar', `L ≥ 1,20 m ${R('E070-2006#17')}`],
+          ['Juntas de mortero', `10 a 15 mm ${R('E070-2006#10.1-10.3')}`], ['Avance por jornada', `máximo 1,30 m de muro ${R('E070-2006#10.5-10.8')}`]] },
+    col: { k: 'Concreto armado', t: 'Columna de confinamiento', p: 'Amarra el muro por los costados. Se vacía después de levantar el muro, para que el concreto se pegue al ladrillo.',
+      d: [['Espesor', `igual al espesor efectivo del muro ${R('E070-2006#20.3-20.5')}`], ['Peralte mínimo', `15 cm ${R('E070-2006#20.3-20.5')}`],
+          ['Área mínima', `Ac ≥ 15 t (cm²) → con t = 13: 195 cm² ${R('E070-2006#27.3-a.1')}`], ['Este modelo', '13 × 25 cm = 325 cm²'],
+          ['Separación entre columnas', `≤ 5 m y ≤ 2 veces la distancia entre elementos horizontales ${R('E070-2006#20.1')}`],
+          ['Concreto', `f'c ≥ 17,15 MPa (175 kg/cm²) ${R('E070-2006#11.6')}`],
+          ['Vaciado', `después del muro, desde el borde superior del cimiento ${R('E070-2006#11.7-11.8')}`]] },
+    colL: { k: 'Acero', t: 'Acero longitudinal de la columna', p: 'Las barras verticales. Bajan hasta el cimiento y suben hasta la viga solera sin cortarse en el primer piso.',
+      d: [['Mínimo', `4 φ 8 mm y As ≥ 0,1 f'c·Ac/fy ${R('E070-2006#27.3-a.2')}`],
+          ['Traslape', `45 veces el diámetro (con 8 mm: 36 cm, cálculo); no se traslapa en el primer entrepiso ni en las zonas confinadas ${R('E070-2006#11.5')}`],
+          ['Anclaje', `la parte recta entra en la solera o la cimentación ${R('E070-2006#11.9')}`],
+          ['Recubrimiento', `2 cm con tarrajeo, 3 cm caravista ${R('E070-2006#11.10')}`], ['Tipo de barra', `corrugada; lisas solo en estribos y mallas ${R('E070-2006#8.1-8.2')}`]],
+      nf: 'Longitud de anclaje en el cimiento: la E.070 no la da en centímetros, remite a la E.060. El gancho superior de 6 cm y el pie en el cimiento se dibujan ilustrativos.' },
+    colS: { k: 'Acero', t: 'Estribos de la columna', p: 'Los anillos que abrazan las barras. Van más juntos arriba y abajo, donde el sismo castiga más.',
+      d: [['Forma', `cerrados a 135° (o ¾ de vuelta adicional, o zuncho a 180°) ${R('E070-2006#11.4')}`],
+          ['Mínimo', `□ 6 mm: 1 @ 5, 4 @ 10, resto @ 25 cm desde cada extremo ${R('E070-2006#27.3-a.3')}`],
+          ['Además', `2 estribos en la unión solera–columna y @ 10 cm en el sobrecimiento ${R('E070-2006#27.3-a.3')}`],
+          ['2.º piso', `si el piso no se agrieta: □ ¼", 1 @ 5, 4 @ 10, resto @ 25 cm ${R('E070-2006#27.4c-e')}`],
+          ['Este modelo', 'dibuja □ ¼" en el 2.º piso, como la especificación: vale si ese piso no se agrieta; si el ingeniero lo ve agrietado, van de 6 mm']] },
+    zonaTraslape: { k: 'Acero', t: 'Zona donde se permite traslapar', p: 'Si las barras verticales de la columna se empalman, el traslape va aquí: en el 2.º piso y fuera de los extremos de la columna.',
+      d: [['Dónde no', `no se traslapa el refuerzo vertical en el primer entrepiso ni en las zonas confinadas de los extremos ${R('E070-2006#11.5')}`],
+          ['Zona confinada', `≥ 45 cm o 1,5 d en cada extremo ${R('E070-2006#27.3-a.3')}`],
+          ['Longitud', '45 veces el mayor diámetro: con 8 mm, 36 cm (cálculo)'],
+          ['Este modelo', 'las barras se dibujan continuas; la franja verde marca dónde iría el traslape si hace falta']] },
+    viga: { k: 'Concreto armado', t: 'Viga solera', p: 'Cierra el marco por arriba y reparte el techo sobre el muro.',
+      d: [['Ancho', `igual al espesor efectivo del muro ${R('E070-2006#20.3-20.5')}`], ['Peralte mínimo', `igual al espesor de la losa de techo; puede ser viga chata ${R('E070-2006#20.3-20.5')} ${R('E070-2006#27.3-b')}`]] },
+    vigaL: { k: 'Acero', t: 'Acero de la viga solera', p: 'Barras corridas de columna a columna, ancladas dentro de las columnas.', d: [['Mínimo', `4 φ 8 mm ${R('E070-2006#27.3-b')}`], ['Traslape', `45 diámetros, fuera de zonas confinadas ${R('E070-2006#11.5')}`]],
+      nf: 'Largo de los ganchos de los extremos: la E.070 no lo da; se dibujan ilustrativos.' },
+    vigaS: { k: 'Acero', t: 'Estribos de la viga solera', p: 'Más juntos cerca de los nudos.', d: [['Mínimo', `□ 6 mm: 1 @ 5, 4 @ 10, resto @ 25 cm ${R('E070-2006#27.3-b')}`]] },
+    chic: { k: 'Acero', t: 'Chicotes o mechas', p: 'Cuando la columna es a ras del muro, estas varillas cosen el ladrillo con la columna.',
+      d: [['Varilla', `6 mm, 40 cm dentro del muro, 12,5 cm en la columna + doblez de 10 cm; cuantía 0,001 ${R('E070-2006#11.2')}`],
+          ['Excepción', `no se exigen si hay refuerzo horizontal continuo ${R('E070-2006#11.2')}`],
+          ['Este modelo', 'uno cada 2 hiladas (≈ 22 cm de la cuantía 0,001 con t = 13 cm; cálculo)']],
+      nf: 'La norma no dice cada cuántas hiladas van; la separación del modelo es una lectura de la cuantía.' },
+    diente: { k: 'Concreto armado', t: 'Conexión dentada', p: 'En hiladas alternas el ladrillo del extremo se deja 5 cm más corto; al vaciar la columna, su concreto llena ese hueco y forma un diente dentro del muro. La columna conserva toda su sección y su armadura. Reemplaza a los chicotes, no al refuerzo horizontal.',
+      d: [['Diente', `la unidad saliente no excede 5 cm; limpiar el mortero antes de vaciar ${R('E070-2006#11.2')}`],
+          ['Columna', `misma sección que a ras: espesor del muro y peralte ≥ 15 cm ${R('E070-2006#20.3-20.5')}`],
+          ['Refuerzo horizontal', `es otra cosa: obligatorio solo si Vu ≥ Vm o σm ≥ 0,05 f'm, o con más de 3 pisos ${R('E070-2006#27.1')}`],
+          ['Este modelo', 'dientes de 5 cm en hiladas alternas, a ambos lados del paño (el máximo que permite el 11.2)']],
+      nf: 'En obra a veces se quita medio ladrillo (unos 11,5 cm) para formar el diente; la E.070 limita la unidad saliente a 5 cm, y eso es lo que se dibuja.' },
+    sob: { k: 'Concreto', t: 'Sobrecimiento', p: 'Levanta el muro sobre el terreno y lo protege de la humedad.', d: [['Estribos de la columna', `@ 10 cm dentro del sobrecimiento ${R('E070-2006#27.3-a.3')}`]],
+      nf: 'Dimensiones ilustrativas: la E.070 no las fija para albañilería confinada.' },
+    cim: { k: 'Concreto', t: 'Cimiento corrido', p: 'Lleva el peso al suelo. En el primer piso hace de elemento horizontal del marco.',
+      d: [['Columnas', `su concreto empieza en el borde superior del cimiento ${R('E070-2006#11.7-11.8')}`], ['Anclaje', `la parte recta del refuerzo vertical entra en la cimentación ${R('E070-2006#11.9')}`]],
+      nf: 'Dimensiones ilustrativas: la E.070 no las fija; dependen del suelo y del diseño del ingeniero.' },
+    ventana: { k: 'Vano', t: 'Vano de ventana', p: 'El paño con vano no cuenta como un muro entero: cuentan los tramos ciegos a cada lado si están confinados y miden al menos 1,20 m.',
+      d: [['Tramos que cuentan', `L ≥ 1,20 m ${R('E070-2006#17')}`, ], ['Confinamiento', `cada tramo enmarcado en sus cuatro lados ${R('E070-2006#20.1')}`]],
+      nf: 'La E.070 no pide columnas en el borde de todo vano ni refuerzo alrededor; aquí se dibujan porque sin ellas los tramos ciegos no quedan confinados.' },
+    dintel: { k: 'Concreto armado', t: 'Dintel', p: 'Viga que salva el vano y carga el muro de encima.',
+      d: [['Preferencia', `vigas dinteles preferentemente peraltadas, hasta 60 cm, en edificios de muros confinados ${R('E070-2006#15.6-15.7')}`], ['Este modelo', st.vano === 'puerta' ? 'solera peraltada sobre la puerta: 50 cm en total' : 'solera peraltada sobre la ventana: 60 cm en total']] },
+    puerta: { k: 'Vano', t: 'Vano de puerta', p: 'La puerta parte el muro en dos tramos: cada tramo ciego cuenta si está confinado y mide al menos 1,20 m.',
+      d: [['Tramos que cuentan', `L ≥ 1,20 m ${R('E070-2006#17')}`], ['Confinamiento', `cada tramo enmarcado en sus cuatro lados ${R('E070-2006#20.1')}`],
+          ['Dintel', `preferentemente peraltado, hasta 60 cm ${R('E070-2006#15.6-15.7')}`],
+          ['Columnas a los lados', `el concreto empieza en el borde superior del cimiento ${R('E070-2006#11.7-11.8')}`]],
+      nf: 'La E.070 no pide columnas en el borde de todo vano; aquí se dibujan para que los tramos ciegos queden confinados. El corte del sobrecimiento en el umbral es ilustrativo.' },
+    alfeizar: { k: 'Albañilería', t: 'Alféizar (antepecho de ventana)', p: 'El murete bajo la ventana. Si queda pegado a las columnas, rigidiza el muro y puede causar columna corta.',
+      d: [['Preferencia', `alféizares aislados de la estructura principal, diseñados ante acciones perpendiculares a su plano ${R('E070-2006#15.6-15.7')}`],
+          ['Si no se aísla', `se incluye en el análisis del muro ${R('E070-2006#24.3-24.4')} ${R('E070-2006#16.3')}`]],
+      nf: 'Ancho de la junta de aislamiento: la norma no lo fija (aquí 1 cm, ilustrativo).' },
+    juntaAlf: { k: 'Junta', t: 'Junta de aislamiento del alféizar', p: 'Separa el alféizar de las columnas para que no las acorte.', d: [['Requisito', `alféizar aislado de la estructura principal ${R('E070-2006#15.6-15.7')}`]], nf: 'Ancho y relleno: la norma no los fija.' },
+    losa: { k: 'Concreto armado', t: 'Losa de entrepiso (diafragma)', p: 'Amarra todos los muros a la misma altura para que trabajen juntos en el sismo.',
+      d: [['Preferencia', `diafragma rígido y continuo ${R('E070-2006#14.1-14.6')}`], ['Rígido si', 'la relación entre sus lados no excede 4; considerar el efecto de aberturas en la losa'],
+          ['Conexión', 'firme y permanente con todos los muros'], ['Tipo', 'recomendables losas macizas o aligeradas armadas en dos direcciones'],
+          ['Solera', `peralte ≥ espesor de la losa; vigas peraltadas se vacían junto con la losa ${R('E070-2006#20.3-20.5')} ${R('E070-2006#10.9-10.10')}`]],
+      nf: 'Espesor de losa: la E.070 no lo da; remite a la E.060 (no está en el corpus). Losa aligerada de 20 cm dibujada como ilustración.' },
+    vigueta: { k: 'Concreto armado', t: 'Vigueta de losa aligerada', p: 'Nervios de la losa aligerada entre los ladrillos de techo.', d: [], nf: 'Sección y refuerzo de viguetas: los da la E.060, no la E.070. Dibujo ilustrativo.' },
+    aligerante: { k: 'Albañilería', t: 'Ladrillo de techo (aligerante)', p: 'Relleno de la losa aligerada entre viguetas; aliviana la losa y no es estructural.', d: [], nf: 'Medidas ilustrativas: la E.070 no las fija (losas: E.060).' },
+    colComun: { k: 'Concreto armado', t: 'Columna en el encuentro de muros', p: 'Donde se cruzan dos muros, una sola columna sirve a ambos.',
+      d: [['Requisito', `en la intersección perpendicular se toma como refuerzo vertical común el mayor que salga del diseño de cada muro ${R('E070-2006#26.1a')}`],
+          ['Arriostre', `el amarre entre muro y arriostre debe transferir los esfuerzos ${R('E070-2006#18.1-18.3')}`],
+          ['Muro transversal', `aporta a la rigidez el 25 % de su sección o 6 veces su espesor, lo mayor ${R('E070-2006#24.6')}`]],
+      nf: 'La E.070 no habla de trabar o endentar ladrillo con ladrillo entre muros: la unión es por la columna común.' },
+    muroT: { k: 'Albañilería', t: 'Muro transversal (arriostre)', p: 'El muro perpendicular arriostra al otro y comparte la columna del encuentro.',
+      d: [['Definición', `muro de arriostre ${R('E070-2006#3.14-3.16-3.21')}`], ['Arriostres', `muros transversales, columnas, soleras y diafragmas ${R('E070-2006#18.1-18.3')}`]] },
+    parapeto: { k: 'Albañilería', t: 'Parapeto de azotea', p: 'Muro bajo en voladizo sobre el techo. En un sismo se vuelca si no está arriostrado.',
+      d: [['Exonerados', `parapetos de menos de 1,00 m retirados del plano de fachada ${R('E070-2006#31.2-31.7')}`],
+          ['Los demás', `arriostrados y diseñados para la carga sísmica w ${R('E070-2006#29.5-29.7-Tabla12')} ${R('E070-2006#31.2-31.7')}`],
+          ['Albañilería simple', 'fm = 6 Ms / t² ≤ f\'t = 0,147 MPa']],
+      nf: 'Separación de columnetas y sección de arriostres: la E.070 no las fija; se diseñan "por métodos racionales". Columnetas dibujadas ilustrativas.' },
+    colP: { k: 'Concreto armado', t: 'Columneta de parapeto', p: 'Arriostra el parapeto y lo ancla a la losa.', d: [['Diseño', `por métodos racionales para la carga w ${R('E070-2006#31.2-31.7')}`]], nf: 'Sin sección ni separación normativa.' },
+    cintaRem: { k: 'Concreto armado', t: 'Viga de remate del parapeto', p: 'Corona el parapeto y une las columnetas.', d: [['Diseño', `arriostre diseñado por métodos racionales ${R('E070-2006#31.2-31.7')}`]], nf: 'Sin sección normativa en la E.070.' },
+    vigaInt: { k: 'Concreto armado', t: 'Viga solera intermedia', p: 'Parte un muro alto en dos: reduce la altura libre h y así el espesor mínimo deja de quedar corto.',
+      d: [['Por qué', `t ≥ h/20 (zonas 2 y 3), con h = altura libre entre arriostres horizontales ${R('E070-2006#19.1a')}`],
+          ['Sin ella', 'h = 3,30 m → h/20 = 16,5 cm > 13 cm'], ['Con ella', 'h ≈ 1,55 m → h/20 ≈ 7,8 cm ≤ 13 cm'],
+          ['Efecto en columnas', `separación ≤ 2 veces la distancia entre elementos horizontales ${R('E070-2006#20.1')}`],
+          ['Arriostrado en 4 bordes', `con 19.1a y 19.1b cumplidos, no se diseña fuera del plano ${R('E070-2006#30.3')}`]],
+      nf: 'La palabra "vigueta intermedia" no aparece en la E.070: la necesidad sale de 19.1a y 20.1 b. Su sección se toma como la de la solera (ilustrativo).' },
+    vecino: { k: 'Edificación vecina', t: 'Casa del vecino', p: 'Si el vecino no dejó su junta, a usted le toca separarse por los dos.', d: [['Sin junta reglamentaria del vecino', `separarse s/2 propio + s/2 del vecino ${R('E030-2026#52')}`]] },
+    juntaS: { k: 'Junta', t: 'Junta sísmica con el vecino', p: 'Espacio libre para que las dos casas no se golpeen en un sismo.',
+      d: [['Desde', `el nivel del terreno natural ${R('E030-2026#52')}`], ['Mínimo', 's = 0,02 · Z · S · h ≥ 0,03 m, y ≥ 2/3 de la suma de desplazamientos'],
+          ['Al lindero', '≥ s/2 si el vecino tiene junta reglamentaria; si no (este dibujo), s/2 + s/2 = s del lado propio'],
+          ['Ejemplo de este modelo', `Huancayo (zona 3, Z = 0,35 ${R('E030-2026#Tabla1')}), suelo S2 sin Vs30 → S = 1,15 ${R('E030-2026#Tabla4')}; h = 5,40 m → s = 0,02 × 0,35 × 1,15 × 5,40 = 4,3 cm`]],
+      nf: 'Los desplazamientos (2/3 de la suma) salen del análisis del ingeniero; la app solo puede mostrar el mínimo por fórmula.' },
+    lindero: { k: 'Lindero', t: 'Límite de propiedad', p: 'La junta se mide hasta el lindero, no hasta la pared del vecino.', d: [['Retiro', `≥ 2/3 del desplazamiento propio y ≥ s/2 ${R('E030-2026#52')}`]] },
+  };
+  const GANCHO_CO = ['Gancho del estribo', `90° + 6 db o 135° + 6 db ${R('NSR10-TituloC#C.7.1')}; se dibuja 135° (6 db = 38 mm con N°2)`];
+  const REC_CO = ['Recubrimiento', `20 mm ${R('NSR10-TituloC#C.7.7.1')}: renglón «losas, muros, viguetas» de C.7.7.1 (c), por decisión del responsable del corpus (30-nov); los 40 mm de «vigas, columnas» no caben en 100–120 mm`];
+  const CO = {
+    muro: { k: 'Mampostería', t: 'Muro estructural confinado', p: 'Solo cuenta si es confinado, continuo de la cimentación a la cubierta y sin aberturas.',
+      d: [['Espesor nominal mínimo', `zona alta: 110 mm (1 piso y 1.er nivel de 2 pisos), 100 mm (2.º nivel) ${R('NSR10-TituloE#E.3.5')}`],
+          ['Altura libre', `≤ 25 veces el espesor efectivo ${R('NSR10-TituloE#E.3.5.1')}`], ['Este modelo', 't = 110 mm; 25 × 0,11 = 2,75 m ≥ 2,40 m'],
+          ['Qué cuenta', `continuo, sin ningún tipo de aberturas y confinado ${R('NSR10-TituloE#E.3.1.1-E.3.1.2')}`],
+          ['Mortero de pega', `≥ 7,5 MPa; dosificación no inferior a 1:4 ${R('NSR10-TituloE#E.3.3.1')}`]] },
+    col: { k: 'Concreto reforzado', t: 'Columna de confinamiento', p: 'Amarra el muro por los costados. Se vacía después de levantar el muro y directamente contra él.',
+      d: [['Sección', `área ≥ 20 000 mm², espesor igual al muro ${R('NSR10-TituloE#E.4.3.2-E.4.3.4')}`], ['Este modelo', '110 × 200 mm = 22 000 mm²'],
+          ['Ubicación', `extremos e intersecciones de muros, y a ≤ 35 t, ≤ 1,5 h o ≤ 4 m ${R('NSR10-TituloE#E.4.3.2-E.4.3.4')}`],
+          ['Concreto', `f'c ≥ 17,5 MPa ${R('NSR10-TituloE#E.4.2.1')}`], ['Vaciado', `después del muro y contra él ${R('NSR10-TituloE#E.4.3.1')}`]] },
+    colL: { k: 'Acero', t: 'Acero longitudinal de la columna', p: 'Las barras verticales. Se anclan a la cimentación y se rematan dentro de la viga de amarre.',
+      d: [['Mínimo', `4 N°3 o 3 N°4 ${R('NSR10-TituloE#E.4.3.2-E.4.3.4')}`], ['Acero', `liso o corrugado, fy ≥ 240 MPa ${R('NSR10-TituloE#E.4.2.1')}`],
+          ['Remate arriba', `gancho de 90° + 12 db (114 mm con N°3), a ≤ 50 mm de la cara superior de la viga ${R('NSR10-TituloE#E.6.3.1-E.6.3.2')} ${R('NSR10-TituloC#C.7.1')}`],
+          REC_CO,
+          ['Empalmes', `traslapo permitido en la base y en cada nivel ${R('NSR10-TituloE#E.4.3.1')}`], ['Grafil', `no reemplaza barras aunque se iguale la cuantía (Acta 137) ${R('NSR10-TituloE#E.4.2.1')}`],
+          ['Este modelo', 'las dos colas del remate van hacia la luz: la de la barra lejana queda dentro de la columna y la de la cercana entra en la viga']],
+      nf: 'Longitud de traslapo: el Título E no la fija (Título C). El traslapo con los arranques es esquemático.' },
+    colS: { k: 'Acero', t: 'Estribos de la columna', p: 'Los seis primeros, junto a viga y cimiento, van más juntos.',
+      d: [['Mínimo', `cerrados N°2 @ 200 mm; los primeros seis @ 100 mm junto a los elementos horizontales ${R('NSR10-TituloE#E.4.3.2-E.4.3.4')}`], GANCHO_CO] },
+    viga: { k: 'Concreto reforzado', t: 'Viga de amarre', p: 'Forma anillos cerrados en cada nivel y amarra los muros en las dos direcciones.',
+      d: [['Sección', `ancho = muro, área ≥ 20 000 mm² ${R('NSR10-TituloE#E.4.4')}`], ['Ubicación', `cimentación, entrepiso y enrase de cubierta ${R('NSR10-TituloE#E.4.4')}`], REC_CO] },
+    vigaL: { k: 'Acero', t: 'Acero de la viga de amarre', p: 'Barras corridas ancladas con gancho en los extremos.',
+      d: [['Mínimo', `4 N°3 en rectángulo si el ancho ≥ 110 mm; 2 N°4 con fy ≥ 420 MPa si < 110 mm o con losa maciza ${R('NSR10-TituloE#E.4.4')}`],
+          ['Extremos', `ganchos de 90° + 12 db (114 mm con N°3) ${R('NSR10-TituloE#E.4.4')} ${R('NSR10-TituloC#C.7.1')}`], REC_CO,
+          ['Este modelo', 'en cada nudo las barras pasan por dentro de las de la columna; el gancho de arriba baja dentro de la viga y el de abajo dentro de la columna. En el muro en T, el extremo que llega al muro principal lleva un gancho corto esquemático']] },
+    vigaS: { k: 'Acero', t: 'Estribos de la viga de amarre', p: 'En la viga el tramo denso se mide en longitud; en la columna, en número de estribos.',
+      d: [['Mínimo', `N°2 @ 100 mm en los primeros 500 mm de cada extremo, @ 200 mm en el resto ${R('NSR10-TituloE#E.4.4')}`], GANCHO_CO] },
+    union: { k: 'Unión', t: 'Unión muro–columna', p: 'El Título E no pide dientes, chicotes ni grafil en las juntas: la columna se vacía directamente contra el muro ya levantado. Dentado y grafil quedan como opciones del constructor.',
+      d: [['Requisito', `vaciado posterior al muro y contra él ${R('NSR10-TituloE#E.4.3.1')}`], ['Variaciones', `cualquier cambio lleva todo el diseño al Título D ${R('NSR10-TituloE#E.4.1.1')}`]] },
+    diente: { k: 'Concreto reforzado', t: 'Conexión dentada (opcional)', p: 'El Título E no la pide: basta vaciar la columna contra el muro. Si el constructor deja dientes, el concreto de la columna llena los huecos del muro en hiladas alternas.',
+      d: [['Lo que pide el Título E', `columna vaciada después del muro y directamente contra él ${R('NSR10-TituloE#E.4.3.1')}`],
+          ['Variaciones', `si se considera una variación de lo requerido, el diseño completo pasa al Título D ${R('NSR10-TituloE#E.4.1.1')}`],
+          ['Este modelo', 'dientes de 5 cm en hiladas alternas, ilustrativos']],
+      nf: 'El Título E no regula el dentado ni fija su medida; los 5 cm del dibujo son ilustrativos (no se aplica la E.070 de Perú). Consultarlo con el ingeniero.' },
+    grafil: { k: 'Acero', t: 'Grafil en juntas (opcional)', p: 'Alambre corrugado en las juntas de mortero, de columna a columna. El Título E no lo exige; es un refuerzo adicional, nunca un reemplazo de barras.',
+      d: [['Lo que pide el Título E', 'no regula refuerzo horizontal en las juntas'],
+          ['No reemplaza barras', `los diámetros mínimos no se cambian por grafil aunque se iguale la cuantía (Acta 137) ${R('NSR10-TituloE#E.4.2.1')}`],
+          ['Variaciones', `si se considera una variación de lo requerido, el diseño completo pasa al Título D ${R('NSR10-TituloE#E.4.1.1')}`],
+          ['Este modelo', 'dos alambres cada 3 hiladas, con la punta dentro de la columna: ilustrativo']],
+      nf: 'Diámetro, separación y anclaje del grafil: el Título E no los fija. El dibujo es ilustrativo; consultarlo con el ingeniero.' },
+    sob: { k: 'Concreto', t: 'Sobrecimiento', p: 'Levanta el muro sobre el terreno.', d: [['Altura sobre el terreno', `mínimo 80 mm ${R('NSR10-TituloE#E.2.2.4')}`], ['Anclaje', 'a la cimentación con barras']] },
+    cim: { k: 'Concreto reforzado', t: 'Viga de cimentación', p: 'Malla de vigas en anillos cerrados bajo todos los muros.',
+      d: [['Mínimo', `mampostería: 1 piso 250 × 200 mm; 2 pisos 300 × 300 mm ${R('NSR10-TituloE#E.2.2.1')}`], ['Este modelo', `${st.pisos} ${st.pisos === 1 ? 'piso' : 'pisos'}: ${vc.b} × ${vc.h} mm`],
+          ['Profundidad', `fondo ≥ 500 mm bajo el acabado del primer piso ${R('NSR10-TituloE#E.2.2.4')}`]] },
+    cimA: { k: 'Acero', t: 'Acero de la viga de cimentación', p: 'Barras arriba y abajo con estribos en toda la longitud.',
+      d: [['Longitudinal', `${vc.bar}, fy 420 MPa ${R('NSR10-TituloE#E.2.2.1')}`], ['Estribos', 'N°2 @ 200 mm'], GANCHO_CO, ['Separación del suelo', `≥ 50 mm seco, ≥ 75 mm húmedo ${R('NSR10-TituloE#E.6.2')}`]] },
+    arr: { k: 'Acero', t: 'Arranques de la columna', p: 'Barras que salen del cimiento para empalmar la columna.', d: [['Colocación', `fijadas antes del vaciado ${R('NSR10-TituloE#E.6.2')}`]], nf: 'Longitud del traslapo: no la fija el Título E.' },
+    ventana: { k: 'Vano', t: 'Vano de ventana', p: 'Un muro con vano no cuenta como muro estructural; los tramos ciegos confinados sí.',
+      d: [['Refuerzo', `vigas y columnas de concreto reforzado alrededor del vano ${R('NSR10-TituloE#E.3.4.2-E.3.4.3')}`],
+          ['Tamaño', 'longitud total de vanos < mitad de la longitud del muro'], ['Entre vanos', '> 500 mm y ≥ mitad de la menor dimensión del vano'],
+          ['Columna corta', 'no dejar aberturas continuas arriba, junto a las columnas'], ['Qué cuenta', `sin ningún tipo de aberturas ${R('NSR10-TituloE#E.3.1.1-E.3.1.2')}`]],
+      nf: 'Dimensiones de dintel: el Título E no las da.' },
+    dintel: { k: 'Concreto reforzado', t: 'Viga sobre el vano', p: 'Cierra el vano por arriba.', d: [['Requisito', `vigas alrededor del vano ${R('NSR10-TituloE#E.3.4.2-E.3.4.3')}`]], nf: 'Sección: el Título E no la fija; aquí se dibuja como viga de amarre.' },
+    puerta: { k: 'Vano', t: 'Vano de puerta', p: 'El tramo con la puerta no cuenta como muro estructural; los tramos ciegos confinados a cada lado sí.',
+      d: [['Refuerzo', `vigas y columnas de concreto reforzado alrededor del vano ${R('NSR10-TituloE#E.3.4.2-E.3.4.3')}`],
+          ['Tamaño', 'longitud total de vanos < mitad de la longitud del muro'], ['Entre vanos', '> 500 mm y ≥ mitad de la menor dimensión del vano'],
+          ['Bajo la puerta', `la viga de cimentación sigue: es el primer anillo de amarre ${R('NSR10-TituloE#E.4.4')}`],
+          ['Qué cuenta', `sin ningún tipo de aberturas ${R('NSR10-TituloE#E.3.1.1-E.3.1.2')}`]],
+      nf: 'Dimensiones de dintel: el Título E no las da. El corte del sobrecimiento en el umbral es ilustrativo.' },
+    cinta: { k: 'Concreto reforzado', t: 'Cinta de amarre del antepecho', p: 'Remata el antepecho bajo la ventana.',
+      d: [['Uso', `cintas en antepechos de ventanas, culatas y parapetos ${R('NSR10-TituloE#E.4.5')}`], ['Mínimo', 'altura ≥ 100 mm, ancho = elemento, 2 N°3; o pieza U con 2 N°3 o 1 N°4 y mortero ≥ 7,5 MPa'],
+          ['Anclaje', 'refuerzo anclado en los extremos']] },
+    losa: { k: 'Concreto reforzado', t: 'Losa de entrepiso (diafragma)', p: 'Amarra los muros a la misma altura para que trabajen juntos.',
+      d: [['Diafragma', `debe tener rigidez en su plano; si no, no se puede usar el Título E ${R('NSR10-TituloE#E.5.1.1-E.5.1.3')}`],
+          ['Espesor mínimo', 'maciza L/20, L/24, L/10; aligerada L/16, L/18.5, L/8 (simple, continuo, voladizo)'],
+          ['Viga de amarre', `puede ir embebida en la losa; con losa maciza ≥ 75 mm se puede omitir ${R('NSR10-TituloE#E.4.4')}`],
+          ['Este modelo', 'aligerada de 200 mm con luz 3,0 m: L/16 = 188 mm (simple)']] },
+    vigueta: { k: 'Concreto reforzado', t: 'Vigueta de losa aligerada', p: 'Nervios de concreto entre los aligerantes.', d: [['Losa aligerada', `torta inferior, aligerantes, placa superior y viguetas ${R('NSR10-TituloE#E.5.1.5')}`]] },
+    aligerante: { k: 'Aligerante', t: 'Elemento aligerante', p: 'Relleno de la losa aligerada (bloque, ladrillo, casetón); no es estructural.', d: [['Losa aligerada', `reemplaza parte del concreto por material aligerante ${R('NSR10-TituloE#E.5.1.5')}`]] },
+    muro2: { k: 'Mampostería', t: 'Muro del 2.º piso', p: 'Para contar arriba, debe seguir el muro de abajo.',
+      d: [['Continuidad', `continuo hasta la cubierta y sin perder más de la mitad de la longitud del 1.er nivel ${R('NSR10-TituloE#E.1.3.4.1.1')}`]] },
+    colComun: { k: 'Concreto reforzado', t: 'Columna en el encuentro de muros', p: 'Donde se cruzan dos muros estructurales debe ir una columna.',
+      d: [['Requisito', `columnas en las intersecciones con otros muros estructurales ${R('NSR10-TituloE#E.4.3.2-E.4.3.4')}`], ['Viga de amarre', `anillos cerrados en las dos direcciones ${R('NSR10-TituloE#E.4.4')}`]],
+      nf: 'El Título E no da detalle de traba ni dentado entre muros estructurales.' },
+    muroT: { k: 'Mampostería', t: 'Muro transversal', p: 'Limita la longitud libre del muro que arriostra.', d: [['Longitud libre', `≤ 35 t entre columnas o muros transversales trabados ${R('NSR10-TituloE#E.3.5')}`]] },
+    parapeto: { k: 'Mampostería', t: 'Parapeto', p: 'Muro bajo en voladizo sobre la cubierta.',
+      d: [['Hasta 1,5 m', `anclado al diafragma inferior con cinta de remate y columnas a ≤ 3 m, con columna en cada extremo ${R('NSR10-TituloE#E.5.4')}`],
+          ['Más de 1,5 m', 'se diseña por el Título D'], ['Antepecho de balcón', 'cinta de remate y columnas en esquinas, extremos y a ≤ 1,5 m']] },
+    colP: { k: 'Concreto reforzado', t: 'Columna de parapeto', p: 'Ancla el parapeto a la losa.', d: [['Separación', `≤ 3 m y en cada extremo ${R('NSR10-TituloE#E.5.4')}`]] },
+    cintaRem: { k: 'Concreto reforzado', t: 'Cinta de remate', p: 'Corona el parapeto.', d: [['Mínimo', `altura ≥ 100 mm, ancho = parapeto, 2 N°3 ${R('NSR10-TituloE#E.4.5')}`]] },
+    vigaInt: { k: 'Concreto reforzado', t: 'Viga de amarre intermedia', p: 'Parte un muro alto en dos para cumplir la altura libre máxima.',
+      d: [['Por qué', `altura libre entre diafragmas ≤ 25 t ${R('NSR10-TituloE#E.3.5.1')}`], ['Sin ella', 'h = 3,30 m > 25 × 0,11 = 2,75 m'], ['Con ella', 'h ≈ 1,55 m ≤ 2,75 m'],
+          ['Efecto en columnas', `separación ≤ 1,5 veces la distancia entre elementos horizontales → ≈ 2,3 m: hace falta una columna más ${R('NSR10-TituloE#E.4.3.2-E.4.3.4')}`]],
+      nf: 'El Título E no la llama así: la necesidad sale de E.3.5.1 y E.4.3.3 (vigas a nivel de dintel o cintas, E.4.4 c). Se dibuja como viga de amarre.' },
+    vecino: { k: 'Edificación vecina', t: 'Casa del vecino', p: 'Con 1 o 2 pisos aéreos en la colindancia no se requiere separación.', d: [['Tabla A.6.5-1', `1 y 2 pisos: no requiere separación ${R('NSR10-TituloA#Tabla-A.6.5-1')} ${R('NSR10-TituloA#A.6.5.2.3c')}`]] },
+    juntaS: { k: 'Junta', t: 'Junta sísmica sugerida', p: 'En Colombia la junta entre casas de 1–2 pisos es una sugerencia, no una obligación.',
+      d: [['Texto vigente', `"no requieren separación sísmica; se sugieren las juntas" ${R('NSR10-TituloE#E.1.3.4.3')}`], ['Tamaño sugerido', 'j × altura al caballete; mampostería j = 0,010 (aberturas < 25 % de fachada) o 0,015 (> 25 %)'],
+          ['Ejemplo de este modelo', 'h = 5,40 m, j = 0,010 → 5,4 cm'], ['Obligatoria si', `planta asimétrica inevitable: dividir en módulos con juntas ${R('NSR10-TituloE#E.1.3.3')}`]] },
+    lindero: { k: 'Lindero', t: 'Límite de propiedad', p: 'Con 1–2 pisos se puede construir hasta el lindero.', d: [['Tabla A.6.5-1', `no requiere separación ${R('NSR10-TituloA#Tabla-A.6.5-1')}`]] },
+  };
+  return (co ? CO : PE)[nk(key)];
+}
+// Clave normalizada: piezas distintas en el dibujo que comparten ficha
+function nk(key) {
+  const co = st.pais === 'CO';
+  if (key === 'muroD') key = !co && st.con === 'dentada' ? 'diente' : 'muro';
+  if (!co && (key === 'arr' || key === 'cimA')) key = key === 'arr' ? 'colL' : 'cim';
+  if (co && (key === 'chic' || key === 'alfeizar' || key === 'juntaAlf')) key = key === 'alfeizar' ? 'cinta' : 'union';
+  if (!co && key === 'cinta') key = 'alfeizar';
+  if (!co && key === 'muro2') key = 'muro';
+  return key;
+}
+
+// ---------- Escena base ----------
+const box = document.getElementById('viewer');
+const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });   // con plano cercano corto, sin parpadeo de caras lejanas
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+box.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, .004, 80);   // plano cercano corto: de cerca no corta las barras
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .12;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, .75));
+const sun = new THREE.DirectionalLight(0xffffff, .75); sun.position.set(3, 6, 5); scene.add(sun);
+let root = new THREE.Group(); scene.add(root); let G = root;
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const M = {};
+function mats() {
+  for (const k in M) M[k].dispose();
+  const c = n => new THREE.Color(css(n)), x = st.xray;
+  M.concrete = new THREE.MeshStandardMaterial({ color: c('--concrete'), roughness: .9, transparent: true, opacity: x ? .16 : 1, depthWrite: !x });
+  M.brick = new THREE.MeshStandardMaterial({ color: c('--brick'), roughness: .85, transparent: x, opacity: x ? .35 : 1, depthWrite: !x });
+  M.mortar = new THREE.MeshStandardMaterial({ color: c('--line'), roughness: 1, transparent: x, opacity: x ? .2 : 1, depthWrite: !x });
+  M.steel = new THREE.MeshStandardMaterial({ color: c('--steel'), roughness: .45, metalness: .3 });
+  M.soil = new THREE.MeshStandardMaterial({ color: c('--soil'), roughness: 1, transparent: true, opacity: .28, depthWrite: false });
+  M.glass = new THREE.MeshStandardMaterial({ color: c('--glass'), roughness: .1, transparent: true, opacity: .35, depthWrite: false });
+  M.gap = new THREE.MeshStandardMaterial({ color: c('--gap'), roughness: .6, transparent: true, opacity: .55, depthWrite: false });
+  M.line = new THREE.MeshStandardMaterial({ color: c('--gap'), transparent: true, opacity: .18, depthWrite: false, side: THREE.DoubleSide });
+  M.zone = new THREE.MeshStandardMaterial({ color: c('--zone'), transparent: true, opacity: .28, depthWrite: false });
+  M.door = new THREE.MeshStandardMaterial({ color: c('--wood'), roughness: .8, transparent: true, opacity: .55, depthWrite: false });
+  M.ghost = new THREE.MeshStandardMaterial({ color: c('--muted'), roughness: 1, transparent: true, opacity: .35, depthWrite: false });
+  M.hi = new THREE.MeshStandardMaterial({ color: c('--hi'), emissive: c('--hi'), emissiveIntensity: .55, transparent: true, opacity: .9 });
+  renderer.setClearColor(c('--scene'));
+}
+function add(m, key) { m.userData.key = key; m.userData.base = m.material; G.add(m); return m; }
+function block(x0, x1, y0, y1, z0, z1, mat, key) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return add(m, key);
+}
+// Barra por una polilínea con cada quiebre doblado en arco (radio al eje rb, por defecto 3 db): nada queda a escuadra.
+function bar(pts, db, key, rb = 3 * db) {
+  const V = pts.map(p => new THREE.Vector3(...p)).filter((p, i, a) => i === 0 || p.distanceTo(a[i - 1]) > 1e-6), out = [V[0]];
+  for (let i = 1; i < V.length - 1; i++) {
+    const B = V[i], u = V[i - 1].clone().sub(B), v = V[i + 1].clone().sub(B), lu = u.length(), lv = v.length();
+    u.normalize(); v.normalize();
+    const th = Math.acos(THREE.MathUtils.clamp(u.dot(v), -1, 1));
+    if (!rb || th > Math.PI - .01) { out.push(B); continue; }
+    const t = Math.min(rb / Math.tan(th / 2), .45 * lu, .45 * lv), r = t * Math.tan(th / 2), phi = Math.PI - th;
+    const O = u.clone().add(v).normalize().multiplyScalar(r / Math.sin(th / 2)).add(B);
+    const a = u.clone().multiplyScalar(t).add(B).sub(O), b = v.clone().multiplyScalar(t).add(B).sub(O), n = Math.max(3, Math.ceil(phi / (Math.PI / 16)));
+    for (let k = 0; k <= n; k++) { const s = k / n; out.push(a.clone().multiplyScalar(Math.sin((1 - s) * phi)).addScaledVector(b, Math.sin(s * phi)).divideScalar(Math.sin(phi)).add(O)); }
+  }
+  out.push(V[V.length - 1]);
+  return tube(out, db, key);
+}
+function tube(V, db, key) {
+  const path = new THREE.CurvePath(); let len = 0;
+  for (let i = 0; i < V.length - 1; i++) { const d = V[i].distanceTo(V[i + 1]); if (d < 1e-7) continue; len += d; path.add(new THREE.LineCurve3(V[i], V[i + 1])); }
+  const segs = Math.min(1600, Math.max(4 * path.curves.length, Math.ceil(len / .004)));   // arcos sin aplanarse
+  return add(new THREE.Mesh(new THREE.TubeGeometry(path, segs, rv(db), 6, false), M.steel), key);
+}
+// Radio con que se dibuja una barra (el real: más grueso no deja pasar las barras de la viga por dentro de las de la columna en 110 mm)
+// y posiciones derivadas del recubrimiento: se mide hasta la SUPERFICIE del estribo; la barra longitudinal se apoya dentro del doblez.
+const rv = db => db / 2;
+const offs = (cover, dbS, dbL) => {   // s: eje del estribo, b: eje de la barra, R: radio del doblez del estribo al eje (2,5 db)
+  const R = Math.max(2.5 * dbS, rv(dbS) + rv(dbL)), g = R - (R - rv(dbS) - rv(dbL)) * Math.SQRT1_2;
+  return { s: cover + rv(dbS), b: cover + rv(dbS) + g, R };
+};
+// Estribo cerrado en su plano: semilados a, b al eje, esquinas en arco de radio R; con gancho, cierra a 135° hacia el núcleo.
+// map(u, v, n) → [x, y, z]; n aparta el gancho de cierre de la primera rama (en obra van uno junto al otro).
+function stirrup(map, a, b, db, R, hook, key) {
+  const C = [[-a + R, -b + R], [a - R, -b + R], [a - R, b - R], [-a + R, b - R]], pts = [], sep = 2 * rv(db) + .0005, q = Math.PI / 4, d = Math.SQRT1_2;
+  const arc = (c, f0, f1, n0, n1) => { const m = Math.max(3, Math.ceil(Math.abs(f1 - f0) / (Math.PI / 16)));
+    for (let k = 0; k <= m; k++) { const f = f0 + (f1 - f0) * k / m; pts.push([c[0] + R * Math.cos(f), c[1] + R * Math.sin(f), n0 + (n1 - n0) * k / m]); } };
+  const tail = (f, n) => {   // cola recta de 6 db hacia el núcleo, recortada solo si no cabe antes de la rama de enfrente
+    const s = [C[0][0] + R * Math.cos(f), C[0][1] + R * Math.sin(f)], L = Math.max(.008, Math.min(6 * db, (a - db - .0005 - s[0]) / d, (b - db - .0005 - s[1]) / d));
+    return [s[0] + d * L, s[1] + d * L, n];
+  };
+  if (hook) { pts.push(tail(3 * q, 0)); arc(C[0], 3 * q, 6 * q, 0, 0); } else pts.push([C[0][0], -b, 0]);
+  arc(C[1], -2 * q, 0, 0, 0); arc(C[2], 0, 2 * q, 0, 0);
+  if (hook) { arc(C[3], 2 * q, 4 * q, 0, sep); arc(C[0], 4 * q, 7 * q, sep, sep); pts.push(tail(7 * q, sep)); }
+  else { arc(C[3], 2 * q, 4 * q, 0, 0); arc(C[0], 4 * q, 6 * q, 0, 0); }
+  return tube(pts.map(p => new THREE.Vector3(...map(...p))), db, key);
+}
+function inGroup(x, z, rotY, fn) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY; G.add(g); const prev = G; G = g; fn(); G = prev; }
+// Estribos de columna: se dibujan al final para correrlos unos milímetros si caen justo en una barra horizontal (viga, dintel, cinta, chicote)
+// VB: ganchos verticales de vigas (CO) que bajan dentro de la columna; el cierre del estribo se pone del otro lado
+let PEND = [], HB = [], COLS = [], VB = [], SKIP = 0;
+function stirrupCol(cx, y, w, d, db, hook, R) { PEND.push({ g: G, cx, y, a: w / 2, b: d / 2, db, hook, R }); }
+function flushStirrups() {
+  for (const s of PEND) {
+    const f = VB.some(h => h.g === s.g && h.x < s.cx && h.x > s.cx - s.a - .02) ? -1 : 1;
+    const sep = 2 * rv(s.db) + .0005;
+    const clash = y => HB.some(h => h.g === s.g && Math.abs(h.y - (y + sep / 2)) < rv(s.db) + h.r + sep / 2 + .001 && h.x1 > s.cx - s.a - .01 && h.x0 < s.cx + s.a + .01);
+    let y = null;
+    for (let k = 0; k <= 16 && y === null; k++) { const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .002; if (!clash(s.y + dy)) y = s.y + dy; }
+    if (y === null) { SKIP++; continue; }   // sin hueco libre a ±1,6 cm: no se dibuja (la revisión #qa lo cuenta)
+    const prev = G; G = s.g;
+    stirrup((u, v, n) => [s.cx + f * u, y + n, v], s.a, s.b, s.db, s.R, s.hook, 'colS');
+    G = prev;
+  }
+  PEND = [];
+}
+function spacing(s0, s1, first, dense, nDense, normal, denseLen) {
+  const one = []; let p = first; one.push(p);
+  if (denseLen) { while (p + dense <= denseLen + 1e-6) { p += dense; one.push(p); } } else for (let i = 0; i < nDense; i++) { p += dense; one.push(p); }
+  const half = (s1 - s0) / 2;
+  while (p + normal < half - .03) { p += normal; one.push(p); }
+  const k = one.filter(v => v < half), out = [...k.map(v => s0 + v), ...k.map(v => s1 - v)].sort((a, b) => a - b);
+  for (let i = 0; i < out.length - 1; i++) {                  // tramo central: ningún hueco mayor que la separación normal
+    const g = out[i + 1] - out[i]; if (g > normal + 1e-6) { const n = Math.ceil(g / normal); for (let j = 1; j < n; j++) out.splice(i + j, 0, out[i] + g * j / n); i += n - 1; }
+  }
+  return out.filter((v, i) => i === 0 || v - out[i - 1] > .02);
+}
+
+// ---------- Piezas genéricas (coordenadas locales: x a lo largo del muro, z espesor) ----------
+const P = () => PAR[st.pais];
+const isCO = () => st.pais === 'CO';
+function foundation(x0, x1, gaps = [], tr = false) {   // tr: viga transversal que cruza otra (su acero pasa por encima/debajo)
+  const p = P(), hb = p.t / 2;
+  const sob = (y0) => {   // sobrecimiento en tramos: se corta en los umbrales de puerta
+    let a = x0 - .45;
+    for (const [g0, g1] of gaps) { block(a, g0, y0, p.y0, -hb, hb, M.concrete, 'sob'); a = g1; }
+    block(a, x1 + .45, y0, p.y0, -hb, hb, M.concrete, 'sob');
+  };
+  if (isCO()) {
+    const vc = st.pisos === 2 ? { b: .30, h: .30, db: .0127 } : { b: .25, h: .20, db: .0095 };
+    const bot = p.y0 - .50, top = bot + vc.h;
+    block(x0 - .45, x1 + .45, bot, top, -vc.b / 2, vc.b / 2, M.concrete, 'cim');
+    const o = offs(.05, .0064, vc.db), ins = tr ? 2 * rv(vc.db) + .001 : 0, zb = vc.b / 2 - o.b, ys = [bot + o.b + ins, top - o.b - ins], zs = vc.b / 2 - o.s;
+    for (const y of ys) for (const z of [-zb, zb]) bar([[x0 - .42, y, z], [x1 + .42, y, z]], vc.db, 'cimA');
+    for (let x = x1 + .40; x >= x0 - .40; x -= .20) if (!tr || x > vc.b / 2 + .02)   // desde x1: el arranque de esa columna no cae sobre un estribo
+      stirrup((u, v, n) => [x + (x < (x0 + x1) / 2 ? -n : n), (bot + top) / 2 + u, v], vc.h / 2 - o.s - ins, zs, .0064, o.R, true, 'cimA');   // cierre hacia afuera: libre de la viga que cruza al centro
+    sob(top);
+    return { bot, top, ya: bot + o.b + ins };
+  }
+  const bot = -.90, top = -.30;
+  block(x0 - .45, x1 + .45, bot, top, -.25, .25, M.concrete, 'cim');
+  sob(top);
+  return { bot, top };
+}
+// Columna con barras desde la cimentación hasta la viga superior; niveles = [[yb, yt], ...] tramos de muro entre elementos horizontales
+function column(cx, f, levels, yBeamTop, key = 'col') {
+  const p = P(), hb = p.t / 2, cw = p.colW / 2, co = isCO();
+  const o = offs(p.cover, p.dbS, p.dbL), bx = cw - o.b, bz = hb - o.b, rL = rv(p.dbL);
+  const colBot = co ? p.y0 : f.top;
+  block(cx - cw, cx + cw, colBot, yBeamTop - p.beamH, -hb, hb, M.concrete, key);
+  COLS.push({ g: G, cx, cw });
+  const hl = Math.min(.06, bx - rL - .002);   // PE: gancho superior a 90° hacia el centro, 6 cm ilustrativos (la E.070 no da su medida)
+  const dir = cx > .01 ? -1 : 1, L12 = 15 * p.dbL;   // CO: 90° + 12 db (E.6.3.1, C.7.1); el doblez de 3 db se come 3 db del tramo dibujado
+  for (const sx of [-bx, bx]) for (const sz of [-bz, bz]) {
+    const x = cx + sx, inw = sx > 0 ? -1 : 1;
+    let yh = yBeamTop - (sz < 0 ? .05 : .075), xe = x + inw * hl;
+    if (co) {   // las dos colas van hacia la luz: la de la barra lejana, más arriba, queda dentro de la columna; la cercana entra en la viga
+      yh = yBeamTop - (sx * dir < 0 ? .035 : .05); xe = x + dir * L12;   // ambas a ≤ 50 mm de la cara superior de la viga
+      bar([[x, p.y0 - .25, sz], [x, yh, sz], [xe, yh, sz]], p.dbL, 'colL');
+      const xa = x + inw * .014;   // arranque junto a la barra, con pie doblado sobre el acero inferior de la viga de cimentación
+      // termina bajo el primer estribo (a 5 cm): las colas de 135° no lo cruzan; traslapo esquemático
+      bar([[xa, f.ya, sz * .92 + Math.sign(sz) * .03], [xa, f.ya, sz * .92], [xa, p.y0 + .03, sz * .92]], p.dbL, 'arr');   // pie hacia el borde: no choca con una viga que cruza
+    } else bar([[x, f.bot + .10, sz + Math.sign(sz) * .15], [x, f.bot + .10, sz], [x, yh, sz], [xe, yh, sz]], p.dbL, 'colL');   // pie doblado hacia afuera
+    HB.push({ g: G, x0: Math.min(x, xe), x1: Math.max(x, xe), y: yh, r: rL });
+  }
+  const sw = 2 * (cw - o.s), sd = 2 * (hb - o.s), sx0 = cx;
+  for (const [yb, yt, dbs] of levels) {
+    const ys = co ? spacing(yb, yt, .05, .10, 5, .20) : spacing(yb, yt, .05, .10, 4, .25), d = dbs || p.dbS;
+    for (const y of ys) stirrupCol(sx0, y, sw, sd, d, p.hook135, o.R);
+    if (!co) for (const fr of [.3, .5]) stirrupCol(sx0, yt + p.beamH * fr, sw, sd, d, true, o.R);   // los 2 de la unión, bajo los ganchos de las barras
+  }
+  if (!co) for (let y = colBot + .06; y < p.y0 - .02; y += .10) stirrupCol(sx0, y, sw, sd, p.dbS, true, o.R);
+}
+function beam(x0, x1, yb, h, key = 'viga', bars = 4) {
+  const p = P(), hb = p.t / 2, cw = p.colW / 2, o = offs(p.cover, p.dbS, p.dbL), rL = rv(p.dbL);
+  block(x0 - cw, x1 + cw, yb, yb + h, -hb, hb, M.concrete, key);
+  const bk = key === 'viga' || key === 'vigaInt' || key === 'dintel' ? 'vigaL' : key;
+  // las barras corridas pasan por dentro de las barras de la columna (un diámetro más adentro) y rematan con gancho de 90° dentro de ella
+  const zb = hb - o.b - 2 * rL - .001, xa = x0 - cw + o.b + 2 * rL + .002, xb = x1 + cw - o.b - 2 * rL - .002;
+  if (bars === 2) {   // cinta: 2 barras, una sobre otra en el eje del muro (no caben lado a lado entre las barras de la columna)
+    for (const y of [yb + h * .35, yb + h * .65]) { bar([[xa, y, 0], [xb, y, 0]], p.dbL, bk); HB.push({ g: G, x0: xa, x1: xb, y, r: rL }); }
+    return;
+  }
+  const vy = [yb + o.b, yb + h - o.b], d = Math.min(.08, (h - 2 * o.b - 2 * rL - .004) / 2);   // ganchos de arriba y abajo sin tocarse
+  if (isCO()) {
+    // CO: estribo de ancho completo con las barras en sus esquinas; en cada nudo las barras se meten por dentro de las de la columna
+    // (quiebre suave entre 8 y 12 cm del eje). Extremo sobre columna: gancho 90° + 12 db (E.4.4, C.7.1): el superior baja dentro de la viga
+    // y el inferior, 12 mm más adentro, baja dentro de la columna. Extremo sin columna (muro en T): gancho corto, esquemático.
+    const zo = hb - o.b, cs = COLS.filter(c => c.g === G && c.cx > x0 - 1e-6 && c.cx < x1 + 1e-6).map(c => c.cx).sort((a, b) => a - b);
+    const c0 = cs.length && cs[0] < x0 + 1e-6, c1 = cs.length && cs[cs.length - 1] > x1 - 1e-6, L12 = 15 * p.dbL;
+    const path = (y, s, xi, xf) => { const q = [[xi, y, s * (c0 ? zb : zo)]];
+      for (const c of cs) { if (c > x0 + 1e-6) q.push([c - .12, y, s * zo], [c - .08, y, s * zb]); if (c < x1 - 1e-6) q.push([c + .08, y, s * zb], [c + .12, y, s * zo]); }
+      q.push([xf, y, s * (c1 ? zb : zo)]); return q; };
+    for (const [i, y] of vy.entries()) for (const s of [-1, 1]) {
+      const top = i === 1, ia = c0 && !top ? .012 : 0, ib = c1 && !top ? .012 : 0, xi = xa + ia, xf = xb - ib;
+      const ha = c0 ? -L12 : (top ? -d : d), hz = c1 ? -L12 : (top ? -d : d), q = path(y, s, xi, xf);
+      bar([[xi, y + ha, q[0][2]], ...q, [xf, y + hz, q[q.length - 1][2]]], p.dbL, bk); HB.push({ g: G, x0: xi, x1: xf, y, r: rL });
+      if (!top) { if (c0) VB.push({ g: G, x: xi }); if (c1) VB.push({ g: G, x: xf }); }
+    }
+  } else for (const y of vy) for (const z of [-zb, zb]) {
+    const dd = y === vy[0] ? d : -d;
+    bar([[xa, y + dd, z], [xa, y, z], [xb, y, z], [xb, y + dd, z]], p.dbL, bk); HB.push({ g: G, x0: xa, x1: xb, y, r: rL });
+  }
+  const xs = (isCO() ? spacing(x0 + cw, x1 - cw, .05, .10, 0, .20, .45) : spacing(x0 + cw, x1 - cw, .05, .10, 4, .25))
+    .filter(x => !COLS.some(c => c.g === G && c.cx > x0 + 1e-6 && c.cx < x1 - 1e-6 && Math.abs(c.cx - x) < c.cw + .025));   // no atraviesan columnas intermedias
+  for (const x of xs) stirrup((u, v, n) => [x + n, yb + h / 2 + u, v], h / 2 - o.s, isCO() ? hb - o.s : zb + o.b - o.s, p.dbS, o.R, p.hook135, 'vigaS');
+}
+// Albañilería entre x0 y x1, de y0 a y1, con huecos [{x0,x1,y0,y1}]
+function bricks(x0, x1, yA, yB, holes = [], key = 'muro', dentExt = 0) {
+  if (!st.brick) return;
+  const p = P(), pcs = [], step = p.unitH + p.joint, full = Math.floor((yB - yA) / step + 1e-6);
+  const rem = yB - yA - full * step - p.joint, rows = full + (rem > .02 ? 1 : 0);   // última hilada recortada si sobra espacio
+  for (let r = 0; r < rows; r++) {
+    const uh = r < full ? p.unitH : rem;
+    const y = yA + p.joint + r * step, rec = dentExt && r % 2 === 0 ? dentExt : 0;   // dentada: hilada recortada en los extremos
+    let x = x0 + rec, first = true; const xe = x1 - rec;
+    while (x < xe - .005) {
+      let len = first && r % 2 ? p.unitL / 2 : p.unitL; first = false; len = Math.min(len, xe - x);
+      const cx = x + len / 2, cy = y + uh / 2;
+      const hit = holes.find(h => cy > h.y0 && cy < h.y1 && x + len > h.x0 && x < h.x1);
+      if (!hit) pcs.push([cx, cy, len, uh]);
+      else {   // recorta la pieza contra el hueco
+        if (x < hit.x0 - .02) pcs.push([(x + hit.x0) / 2, cy, hit.x0 - x, uh]);
+        if (x + len > hit.x1 + .02) pcs.push([(hit.x1 + x + len) / 2, cy, x + len - hit.x1, uh]);
+      }
+      x += len + p.joint;
+    }
+  }
+  // espesor 0,99 t: evita caras coincidentes con el concreto (parpadeo) en los dientes
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, p.t * .99), M.brick, pcs.length), m4 = new THREE.Matrix4();
+  pcs.forEach((q, i) => { m4.makeScale(q[2], q[3], 1).setPosition(q[0], q[1], 0); inst.setMatrixAt(i, m4); });
+  add(inst, key);
+  const hb = p.t / 2;
+  if (st.xray) return;                 // en transparente, el fondo de mortero solo estorba
+  if (!holes.length) block(x0, x1, yA, yB, -hb * .96, hb * .96, M.mortar, key);
+  else for (const h of holes) { block(x0, h.x0, yA, yB, -hb * .96, hb * .96, M.mortar, key); block(h.x1, x1, yA, yB, -hb * .96, hb * .96, M.mortar, key);
+    if (h.y0 > yA + .01) block(h.x0, h.x1, yA, h.y0, -hb * .96, hb * .96, M.mortar, key); if (h.y1 < yB - .01) block(h.x0, h.x1, h.y1, yB, -hb * .96, hb * .96, M.mortar, key); }
+}
+function soil(x0, x1, z0 = -.75, z1 = .75) { if (st.soil) block(x0 - .9, x1 + .9, -1.05, 0, z0, z1, M.soil, 'suelo'); }
+
+// ---------- Esquemas ----------
+const SC = {};
+SC.muro = () => {
+  const p = P(), cw = p.colW / 2, L = 3.0, y0 = p.y0, co = isCO(), two = !co && st.pisos === 2;
+  const y1 = y0 + p.h, y2 = y1 + p.beamH, y3 = y2 + p.h, top = two ? y3 : y1;
+  const f = foundation(0, L); soil(0, L);
+  const lev = two ? [[y0, y1], [y2, y3, .00635]] : [[y0, y1]];   // 2.º piso con ¼" (27.4 e), como la especificación aprobada por Sergio (1-dic): vale si el piso no se agrieta
+  for (const cx of [0, L]) column(cx, f, lev, top + p.beamH);
+  beam(0, L, y1, p.beamH); if (two) beam(0, L, y3, p.beamH);
+  // zona donde se permite traslapar: 2.º piso, fuera de las zonas confinadas de 45 cm (11.5 y 27.3 a.3); 45 db = 36 cm
+  if (two) for (const cx of [0, L]) block(cx - cw - .004, cx + cw + .004, y2 + .45, y2 + .45 + .36, -p.t / 2 - .004, p.t / 2 + .004, M.zone, 'zonaTraslape');
+  const dd = .05;   // diente de 5 cm: máximo de la E.070 11.2 (en CO, ilustrativo: el Título E no lo fija)
+  for (const [ya, yb] of two ? [[y0, y1], [y2, y3]] : [[y0, y1]]) {
+    const step = p.unitH + p.joint, rows = Math.floor((yb - ya) / step);
+    bricks(cw, L - cw, ya, yb, [], 'muro', st.con === 'dentada' ? dd : 0);
+    if (st.con === 'dentada') for (let r = 0; r < rows; r += 2) for (const face of [cw, L - cw]) {   // el concreto llena el hueco del ladrillo
+      const s = face === cw ? 1 : -1;
+      block(Math.min(face, face + s * dd), Math.max(face, face + s * dd), ya + r * step, ya + (r + 1) * step, -p.t / 2, p.t / 2, M.concrete, 'diente');
+    }
+    if (!co && st.con === 'ras') for (let r = 1; r < rows; r += 2) { const y = ya + r * step + p.joint / 2;
+      for (const cx of [0, L]) { const s = cx === 0 ? 1 : -1, face = cx + s * cw;
+        const zc = p.t / 2 - offs(p.cover, p.dbS, p.dbL).b - rv(p.dbL) - rv(.006) - .001;   // por dentro de las barras de la columna
+        for (const z of [-zc, zc]) { bar([[face - s * .125, y + .10, z], [face - s * .125, y, z], [face + s * .40, y, z]], .006, 'chic');
+          HB.push({ g: G, x0: Math.min(face - s * .125, face + s * .40), x1: Math.max(face - s * .125, face + s * .40), y, r: rv(.006) }); } } }
+    if (co && st.con === 'grafil') for (let r = 3; r < rows; r += 3) { const y = ya + r * step + p.joint / 2;   // ilustrativo: cada 3 hiladas
+      for (const z of [-p.t / 2 + .025, p.t / 2 - .025]) bar([[cw - .02, y, z], [L - cw + .02, y, z]], .005, 'grafil'); }
+  }
+  return { center: [L / 2, (y0 + top) / 2 - (two ? .1 : .3), 0], size: two ? 7.8 : 4.6 };   // 2 pisos: la solera de arriba entra en el cuadro
+};
+SC.aberturas = () => {
+  const door = st.vano === 'puerta', p = P(), cw = p.colW / 2, y0 = p.y0, yt = y0 + p.h;
+  const w = door ? .90 : 1.0, X = [0, 1.6, 1.6 + p.colW + w, 3.2 + p.colW + w], v = { x0: X[1] + cw, x1: X[2] - cw };
+  const sill = door ? y0 : y0 + .90, head = door ? y0 + 2.10 : y0 + 2.0;
+  const f = foundation(0, X[3], door ? [[v.x0, v.x1]] : []); soil(0, X[3]);
+  for (const cx of X) column(cx, f, [[y0, yt]], yt + p.beamH, cx === X[1] || cx === X[2] ? 'col' : 'col');
+  beam(0, X[3], yt, p.beamH);
+  bricks(cw, X[1] - cw, y0, yt); bricks(X[2] + cw, X[3] - cw, y0, yt);
+  if (isCO()) {
+    if (!door) {
+      bricks(v.x0, v.x1, y0, sill - .10, [], 'muro');
+      beam(X[1], X[2], sill - .10, .10, 'cinta', 2);         // cinta de amarre en el antepecho (E.4.5.1)
+    }
+    beam(X[1], X[2], head, .20, 'dintel');                   // viga sobre el vano (E.3.4.3)
+    bricks(v.x0, v.x1, head + .20, yt);
+  } else {
+    if (!door) {
+      bricks(v.x0 + .01, v.x1 - .01, y0, sill, [], 'alfeizar');  // alféizar aislado (15.7)
+      for (const xg of [v.x0, v.x1 - .01]) block(xg, xg + .01, y0, sill, -p.t / 2, p.t / 2, M.gap, 'juntaAlf');
+    }
+    beam(X[1], X[2], head, yt - head, 'dintel');             // solera peraltada sobre el vano (15.6: hasta 60 cm)
+  }
+  if (door) block(v.x0 + .01, v.x1 - .01, y0, head - .005, -.02, .02, M.door, 'puerta');
+  else block(v.x0, v.x1, sill, head, -.008, .008, M.glass, 'ventana');
+  return { center: [X[3] / 2, (y0 + yt) / 2 - .3, 0], size: 5.6 };
+};
+SC.entrepiso = () => {
+  const p = P(), cw = p.colW / 2, L = 3.0, y0 = p.y0, y1 = y0 + p.h, y2 = y1 + p.beamH, y3 = y2 + p.h;
+  const f = foundation(0, L); soil(0, L);
+  for (const cx of [0, L]) column(cx, f, [[y0, y1], [y2, y3]], y3 + p.beamH);
+  beam(0, L, y1, p.beamH); beam(0, L, y3, p.beamH);
+  bricks(cw, L - cw, y0, y1); bricks(cw, L - cw, y2, y3, [], 'muro2');
+  // losa aligerada de 20 cm a ambos lados del muro (cortada), viguetas @ 40 cm y ladrillos de techo
+  const zs = [[-1.8, -p.t / 2]];   // solo detrás del muro, para no tapar la vista
+  for (const [za, zb] of zs) {
+    block(-cw, L + cw, y2 - .05, y2, za, zb, M.concrete, 'losa');
+    for (let x = .2; x < L; x += .40) block(x - .05, x + .05, y1, y2 - .05, za, zb, M.concrete, 'vigueta');
+    for (let x = .25; x < L - .3; x += .40) block(x, x + .30, y1, y2 - .05, za + .01, zb - .01, M.brick, 'aligerante');
+  }
+  return { center: [L / 2, y2 - .4, -.6], size: 6.2, dir: [.55, .75, -1] };   // desde atrás y arriba: se ve la losa
+};
+SC.encuentro = () => {
+  const p = P(), cw = p.colW / 2, L = 3.0, xm = 1.5, y0 = p.y0, yt = y0 + p.h, Lt = 1.8;
+  const f = foundation(0, L); soil(0, L, -.75, Lt + .6);
+  for (const cx of [0, L]) column(cx, f, [[y0, yt]], yt + p.beamH);
+  column(xm, f, [[y0, yt]], yt + p.beamH, 'colComun');
+  beam(0, L, yt, p.beamH);
+  bricks(cw, xm - cw, y0, yt); bricks(xm + cw, L - cw, y0, yt);
+  inGroup(xm, 0, -Math.PI / 2, () => {          // muro transversal hacia +z
+    const hb = P().t / 2, f2 = foundation(hb + cw, Lt, [], true);
+    column(Lt, f2, [[y0, yt]], yt + p.beamH);
+    beam(hb + cw, Lt, yt, p.beamH);
+    bricks(hb, Lt - cw, y0, yt, [], 'muroT');
+  });
+  return { center: [xm, (y0 + yt) / 2 - .2, .5], size: 5.2, dir: [.75, .9, .9] };   // planta oblicua: se lee la T
+};
+SC.parapeto = () => {
+  const p = P(), cw = p.colW / 2, L = 6.0, y0 = p.y0, yt = y0 + p.h, ys = yt + p.beamH, hp = isCO() ? 1.2 : 1.1, X = [0, 3, 6];
+  const f = foundation(0, L); soil(0, L, -1.6, .75);
+  for (const cx of X) column(cx, f, [[y0, yt]], ys);
+  beam(0, L, yt, p.beamH);
+  for (let i = 0; i < 2; i++) bricks(X[i] + cw, X[i + 1] - cw, y0, yt);
+  block(-cw, L + cw, ys - .2, ys, -2.2, -p.t / 2, M.concrete, 'losa');           // losa de azotea (cortada)
+  // parapeto: columnetas a 3 m, cinta de remate
+  for (const cx of X) {
+    block(cx - cw, cx + cw, ys, ys + hp, -p.t / 2, p.t / 2, M.concrete, 'colP');
+    const o = offs(p.cover, p.dbS, p.dbL), ax = cw - o.s, az = p.t / 2 - o.s, y0b = ys - .02;   // arranca dentro de la viga, sobre los ganchos de la columna de abajo
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) bar([[cx + sx * (cw - o.b), y0b, sz * (p.t / 2 - o.b)], [cx + sx * (cw - o.b), ys + hp + .07, sz * (p.t / 2 - o.b)]], p.dbL, 'colP');
+    for (let y = ys + .08; y < ys + hp; y += .20) stirrup((u, v, n) => [cx + u, y + n, v], ax, az, p.dbS, o.R, p.hook135, 'colP');
+  }
+  for (let i = 0; i < 2; i++) bricks(X[i] + cw, X[i + 1] - cw, ys, ys + hp, [], 'parapeto');
+  beam(0, L, ys + hp, .10, 'cintaRem', 2);
+  return { center: [L / 2, ys + .3, -.4], size: 5.6, dir: [.45, .7, -1] };   // desde la azotea
+};
+SC.intermedia = () => {
+  const p = P(), cw = p.colW / 2, L = 3.0, y0 = p.y0, H = 3.30, ym = y0 + (H - p.beamH) / 2, yt = y0 + H;
+  const X = isCO() ? [0, 1.5, 3.0] : [0, 3.0];       // CO: con la viga intermedia, 1,5 h exige una columna más
+  const f = foundation(0, L); soil(0, L);
+  for (const cx of X) column(cx, f, [[y0, ym], [ym + p.beamH, yt]], yt + p.beamH);
+  beam(0, L, ym, p.beamH, 'vigaInt'); beam(0, L, yt, p.beamH);
+  for (let i = 0; i < X.length - 1; i++) { bricks(X[i] + cw, X[i + 1] - cw, y0, ym); bricks(X[i] + cw, X[i + 1] - cw, ym + p.beamH, yt); }
+  return { center: [L / 2, (y0 + yt) / 2 - .2, 0], size: 5.6 };
+};
+SC.juntas = () => {
+  const p = P(), cw = p.colW / 2, L = 3.0, y0 = p.y0, y1 = y0 + p.h, y2 = y1 + p.beamH, y3 = y2 + p.h;
+  const h = 5.40, s = isCO() ? .010 * h : Math.max(.02 * .35 * 1.15 * h, .03);   // ejemplo de la ficha
+  const f = foundation(0, L); soil(0, L + 3.8, -.75, .75);
+  for (const cx of [0, L]) column(cx, f, [[y0, y1], [y2, y3]], y3 + p.beamH);
+  beam(0, L, y1, p.beamH); beam(0, L, y3, p.beamH);
+  bricks(cw, L - cw, y0, y1); bricks(cw, L - cw, y2, y3);
+  const face = L + cw, lind = face + s;      // PE: vecino sin junta reglamentaria → s/2 + s/2 del lado propio; CO: junta sugerida
+  block(lind - .002, lind + .002, 0, y3 + p.beamH, -.9, .9, M.line, 'lindero');
+  block(face, lind, 0, y3 + p.beamH, -p.t / 2 - .02, p.t / 2 + .02, M.gap, 'juntaS');
+  const nx = lind;
+  block(nx, nx + 3.0, 0, y3 + p.beamH, -.6, .6, M.ghost, 'vecino');
+  return { center: [L + .2, (y0 + y3) / 2, 0], size: 8.4 };
+};
+
+let frameInfo = { center: [1.5, 1, 0], size: 4.6 };
+function build(reframe) {
+  scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
+  root = new THREE.Group(); G = root; scene.add(root);
+  mats();
+  PEND = []; HB = []; COLS = []; VB = []; SKIP = 0;
+  frameInfo = SC[st.esc]();
+  flushStirrups();
+  root.updateMatrixWorld(true);
+  makeLabels();
+  if (reframe) { userMoved = false; frameView(st.esc === 'muro' ? st.view : 'general', true); }
+  const present = new Map(); root.traverse(o => { const k = o.userData.key; if (k && k !== 'suelo' && info(k)) present.set(nk(k), info(k).t); });
+  if (st.sel && !present.has(nk(st.sel))) st.sel = null;           // la pieza seleccionada ya no existe
+  const selEl = document.getElementById('piezas');
+  selEl.innerHTML = '<option value="">Resumen del esquema</option>' + [...present].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+  highlight(); panel();
+}
+
+// ---------- Rótulos: cómo va cada pieza, con las cifras de su ficha (tercer valor true = la norma no fija la medida, dibujo ilustrativo) ----------
+function rotTxt() {
+  if (isCO()) { const two = st.pisos === 2; return {
+    muro: ['Muro', 'espesor ≥ 110 mm en zona alta; altura libre ≤ 25 t'],
+    muro2: ['Muro del 2.º piso', 'continuo con el de abajo hasta la cubierta'],
+    col: ['Columna', "espesor = muro, área ≥ 20 000 mm², f'c ≥ 17,5 MPa; se vacía contra el muro"],
+    colL: ['Barras de columna', '4 N°3 o 3 N°4; arriba gancho 90° + 12 db (114 mm) a ≤ 50 mm de la cara de la viga; recubrimiento 20 mm'],
+    colS: ['Estribos de columna', 'N°2 con gancho 135° + 6 db: los 6 primeros @ 100 mm junto a viga y cimiento, resto @ 200 mm'],
+    viga: ['Viga de amarre', 'ancho = muro, área ≥ 20 000 mm²; 4 N°3 con ganchos de 90° + 12 db (114 mm)'],
+    vigaS: ['Estribos de viga', 'N°2 con gancho 135° + 6 db: @ 100 mm en los primeros 500 mm de cada extremo, @ 200 mm en el resto'],
+    diente: ['Dentado (opcional)', 'el Título E no lo regula; 5 cm ilustrativos', true],
+    grafil: ['Grafil (opcional)', 'el Título E no lo exige; nunca reemplaza barras', true],
+    sob: ['Sobrecimiento', 'sobresale ≥ 80 mm del terreno; anclado con barras'],
+    cim: ['Viga de cimentación', `mínimo ${two ? '300 × 300 mm (2 pisos)' : '250 × 200 mm (1 piso)'}; fondo ≥ 500 mm bajo el acabado`],
+    cimA: ['Acero de cimentación', `${two ? '4 N°4' : '4 N°3'}, estribos N°2 @ 200 mm; ≥ 50 mm del suelo seco, 75 mm húmedo`],
+    arr: ['Arranques', 'fijados antes del vaciado; el traslapo no lo fija el Título E', true],
+    ventana: ['Vano', 'vanos < mitad del muro; vigas y columnas alrededor'],
+    puerta: ['Vano', 'vanos < mitad del muro; vigas y columnas alrededor'],
+    dintel: ['Viga sobre el vano', 'sección: no la fija el Título E', true],
+    cinta: ['Cinta del antepecho', 'altura ≥ 100 mm, ancho = muro, 2 N°3'],
+    losa: ['Losa de entrepiso', 'rígida en su plano; aligerada: espesor ≥ L/16 (simple)'],
+    vigueta: ['Viguetas', 'nervios de la losa aligerada'],
+    colComun: ['Columna del encuentro', 'obligatoria en la intersección de muros estructurales'],
+    muroT: ['Muro transversal', 'longitud libre ≤ 35 t entre columnas o muros trabados'],
+    parapeto: ['Parapeto', 'hasta 1,5 m: cinta de remate y columnas a ≤ 3 m'],
+    colP: ['Columna de parapeto', 'a ≤ 3 m y en cada extremo'],
+    cintaRem: ['Cinta de remate', 'altura ≥ 100 mm, 2 N°3'],
+    vigaInt: ['Viga intermedia', 'deja la altura libre ≤ 25 t'],
+    juntaS: ['Junta sugerida', 'con 1–2 pisos no es obligatoria; j × h (aquí 5,4 cm)'],
+    vecino: ['Casa vecina', '1 y 2 pisos: no requiere separación'],
+  }; }
+  return {
+    muro: ['Muro', 't ≥ h/20 (zonas 2 y 3); juntas de 10 a 15 mm; ≤ 1,30 m por jornada'],
+    col: ['Columna', "espesor = muro, peralte ≥ 15 cm, f'c ≥ 17,15 MPa; se vacía después del muro"],
+    colL: ['Barras de columna', 'mín. 4 φ 8 mm; recubrimiento 2 cm (3 cm caravista); sin traslape en el 1.er entrepiso; gancho superior de 6 cm ilustrativo'],
+    colS: ['Estribos de columna', '□ 6 mm cerrados a 135°: 1 @ 5, 4 @ 10, resto @ 25 cm desde cada extremo (2.º piso: ¼" si no se agrieta, 27.4 e)'],
+    viga: ['Viga solera', 'ancho = muro, peralte ≥ losa; 4 φ 8 mm'],
+    vigaS: ['Estribos de solera', '□ 6 mm: 1 @ 5, 4 @ 10, resto @ 25 cm'],
+    chic: ['Chicotes', '6 mm: 40 cm en el muro, 12,5 cm en la columna + doblez de 10 cm'],
+    diente: ['Conexión dentada', 'unidad saliente ≤ 5 cm; reemplaza a los chicotes'],
+    sob: ['Sobrecimiento', 'estribos de columna @ 10 cm; medidas ilustrativas', true],
+    cim: ['Cimiento corrido', 'medidas ilustrativas: las fija el ingeniero', true],
+    zonaTraslape: ['Traslape permitido', '2.º piso, fuera de las zonas confinadas; 45 db'],
+    ventana: ['Vano', 'tramos ciegos a cada lado ≥ 1,20 m y confinados'],
+    puerta: ['Vano', 'tramos ciegos a cada lado ≥ 1,20 m y confinados'],
+    dintel: ['Dintel', 'preferentemente peraltado, hasta 60 cm'],
+    alfeizar: ['Alféizar', 'aislado de las columnas con junta'],
+    losa: ['Losa (diafragma)', 'rígida y continua; el espesor lo da la E.060', true],
+    vigueta: ['Viguetas', 'sección y refuerzo: E.060; dibujo ilustrativo', true],
+    colComun: ['Columna común', 'lleva el mayor refuerzo de los dos muros'],
+    muroT: ['Muro transversal', 'arriostra; aporta 25 % de su sección o 6 t'],
+    parapeto: ['Parapeto', 'si mide 1,00 m o más o está en fachada: arriostrado y diseñado para la carga w'],
+    colP: ['Columneta', 'sin sección ni separación normativa', true],
+    cintaRem: ['Viga de remate', 'sin sección normativa en la E.070', true],
+    vigaInt: ['Solera intermedia', 'reduce h para que t ≥ h/20'],
+    juntaS: ['Junta sísmica', 's = 0,02·Z·S·h ≥ 3 cm y ≥ 2/3 de los desplazamientos; desde el terreno natural'],
+    vecino: ['Vecino sin junta', 'usted se separa s/2 + s/2'],
+  };
+}
+const PICK = { col: 0, colL: 1, colS: .3, chic: 0, sob: 0, arr: 0 };   // qué pieza de la lista se rotula (fracción)
+// Lo propio de cada esquema se rotula primero (el tope de rótulos corta el resto)
+const PRI = { muro: ['zonaTraslape', 'diente', 'chic', 'grafil'], aberturas: ['ventana', 'puerta', 'dintel', 'alfeizar', 'cinta'], entrepiso: ['losa', 'vigueta', 'muro2'],
+  encuentro: ['colComun', 'muroT'], parapeto: ['parapeto', 'colP', 'cintaRem'], intermedia: ['vigaInt'], juntas: ['juntaS', 'vecino'] };
+let LBL = [];
+function makeLabels() {
+  const boxEl = document.getElementById('rotulosBox'); boxEl.innerHTML = ''; LBL = [];
+  document.getElementById('guias').innerHTML = '';
+  if (!st.rot) return;
+  const T = rotTxt(), objs = new Map();
+  root.traverse(o => { const k = o.userData.key && nk(o.userData.key); if (k && T[k]) { if (!objs.has(k)) objs.set(k, []); objs.get(k).push(o); } });
+  const max = box.clientWidth < 520 ? 6 : 10;
+  for (const k of new Set([...(PRI[st.esc] || []), ...Object.keys(T)])) {
+    if (!T[k] || !objs.has(k) || LBL.length >= max) continue;
+    const all = objs.get(k), plain = all.filter(o => !o.isInstancedMesh), list = plain.length ? plain : all;
+    const o = list[Math.round((PICK[k] ?? .5) * (list.length - 1))], p = new THREE.Vector3();
+    if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); p.add(v.setFromMatrixPosition(m)); } p.divideScalar(o.count || 1).applyMatrix4(o.matrixWorld); }
+    else new THREE.Box3().setFromObject(o).getCenter(p);
+    const el = document.createElement('div'); el.className = 'rot' + (T[k][2] ? ' ilus' : ''); el.innerHTML = `<b>${T[k][0]}</b>${T[k][1]}`;
+    el.title = 'Ver ficha'; el.onclick = () => { st.sel = k; highlight(); panel(); };
+    boxEl.appendChild(el); LBL.push({ k, p, el, w: 0, h: 0 });
+  }
+  measureLabels();
+}
+function measureLabels() { for (const l of LBL) { l.el.style.display = ''; l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; } }
+const pv = new THREE.Vector3(), guias = document.getElementById('guias');
+function placeLabels() {   // dos columnas a los lados; en cada una se apilan sin encimarse y una línea guía va al punto
+  if (!LBL.length) return;
+  const W = box.clientWidth, H = box.clientHeight, vis = [];
+  for (const l of LBL) {
+    pv.copy(l.p).project(camera); l.sx = (pv.x + 1) / 2 * W; l.sy = (1 - pv.y) / 2 * H;
+    if (pv.z < 1 && Math.abs(pv.x) < 1.05 && Math.abs(pv.y) < 1.05) vis.push(l); else l.el.style.display = 'none';
+  }
+  vis.sort((a, b) => a.sx - b.sx);   // mitad más a la izquierda a la columna izquierda: las dos quedan parejas
+  const cols = [vis.slice(0, Math.ceil(vis.length / 2)), vis.slice(Math.ceil(vis.length / 2))];
+  const chip = document.getElementById('selchip'), leg = box.querySelector('.legend');
+  const tops = [8 + (chip.hidden ? 0 : chip.offsetHeight + 8), leg.offsetTop + leg.offsetHeight + 8];
+  let svg = '';
+  cols.forEach((c, side) => {
+    c.sort((a, b) => a.sy - b.sy);
+    let y = tops[side];
+    for (const l of c) { l.y = Math.max(l.sy - l.h / 2, y); y = l.y + l.h + 6; }
+    let lim = H - 8;
+    for (let i = c.length - 1; i >= 0; i--) { c[i].y = Math.max(0, Math.min(c[i].y, lim - c[i].h)); lim = c[i].y - 6; }
+    for (const l of c) {
+      const x = side ? W - l.w - 8 : 8, ex = side ? x : x + l.w, ey = l.y + l.h / 2;
+      l.el.style.display = ''; l.el.style.transform = `translate(${x}px, ${l.y}px)`;
+      svg += `<line x1="${ex}" y1="${ey}" x2="${l.sx.toFixed(1)}" y2="${l.sy.toFixed(1)}"/><circle cx="${l.sx.toFixed(1)}" cy="${l.sy.toFixed(1)}" r="3.5"/>`;
+    }
+  });
+  guias.innerHTML = svg;
+}
+
+// ---------- Vistas ----------
+const goalPos = new THREE.Vector3(), goalTgt = new THREE.Vector3(); let anim = 0, userMoved = false;
+controls.addEventListener('start', () => { userMoved = true; anim = 0; });
+function frameView(v, instant) {
+  const p = P(), top = p.y0 + p.h, c = frameInfo.center, s = frameInfo.size;
+  const V = st.esc === 'muro' && v !== 'general' ? {
+    union:   [[.75, p.y0 + 1.2, 1.0], [0.05, p.y0 + 1.0, 0]],
+    columna: [[.9, p.y0 + .9, 1.25], [0, p.y0 + .6, 0]],
+    viga:    [[.9, top + .55, 1.1], [.35, top + .08, 0]],
+    cimiento:[[1.4, -.15, 1.6], [.35, -.35, 0]],
+  }[v] : (d => [[c[0] + s * d[0], c[1] + s * d[1], c[2] + s * d[2]], c])(frameInfo.dir || [.55, .35, 1]);
+  goalPos.set(...V[0]); goalTgt.set(...V[1]);
+  if (camera.aspect < 1) goalPos.sub(goalTgt).multiplyScalar(1 / Math.max(camera.aspect, .45)).add(goalTgt);
+  if (instant) { camera.position.copy(goalPos); controls.target.copy(goalTgt); controls.update(); camera.updateMatrixWorld(); anim = 0; } else anim = 1;
+}
+
+// ---------- Selección ----------
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(root.children, true).filter(h => h.object.userData.key && h.object.userData.key !== 'suelo');
+  let h = hits[0];
+  if (st.xray && h && h.object.userData.base !== M.steel && !h.object.isInstancedMesh) {   // dentro del concreto apuntado
+    const bb = new THREE.Box3().setFromObject(h.object).expandByScalar(.005);
+    const s = hits.find(x => x.object.userData.base === M.steel && bb.containsPoint(x.point));
+    if (s) h = s;
+  }
+  return h ? h.object.userData.key : null;
+}
+const active = new Set(); let moved = false;
+renderer.domElement.addEventListener('pointerdown', e => { active.add(e.pointerId); down = [e.clientX, e.clientY]; moved = active.size > 1; });
+renderer.domElement.addEventListener('pointerup', e => {
+  active.delete(e.pointerId);
+  if (!down || moved || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) { if (!active.size) down = null; return; }
+  down = null; const k = pick(e); st.sel = k ? nk(k) : null; highlight(); panel();
+});
+renderer.domElement.addEventListener('pointercancel', e => { active.delete(e.pointerId); down = null; });
+renderer.domElement.addEventListener('pointermove', e => {
+  if (e.buttons) { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) moved = true; return; }
+  renderer.domElement.style.cursor = pick(e) ? 'pointer' : 'grab';
+});
+function highlight() {
+  const t = st.sel && nk(st.sel);
+  root.traverse(o => { if (!o.userData.base) return; o.material = t && nk(o.userData.key) === t ? M.hi : o.userData.base; });
+  const chip = document.getElementById('selchip'), f = st.sel && info(st.sel);
+  chip.hidden = !f; if (f) document.getElementById('selname').textContent = f.t;
+  for (const l of LBL) l.el.classList.toggle('on', l.k === t);
+  const selEl = document.getElementById('piezas'); if (selEl.value !== (t || '')) selEl.value = t || '';
+}
+
+// ---------- Panel ----------
+const ESC = {
+  get muro() { return !isCO() && st.pisos === 2 ? ['Muro y unión muro–columna', 'Dos pisos de un paño de 3,0 m entre columnas y 2,40 m de alto por piso, con soleras, sobrecimiento y cimiento.'] : ['Muro y unión muro–columna', 'Un paño de 3,0 m entre columnas y 2,40 m de alto, con viga, sobrecimiento y cimiento.']; },
+  get aberturas() { const d = st.vano === 'puerta', L = fmt(3.2 + P().colW + (d ? .90 : 1.0));   // entre ejes de columnas extremas
+    return d ? ['Muro con puerta', `Un muro de ${L} m entre ejes con una puerta de 0,90 × 2,10 m confinada por columnas.`] : ['Muro con ventana', `Un muro de ${L} m entre ejes con una ventana de 1,0 m confinada por columnas.`]; },
+  entrepiso: ['Casa de dos pisos', 'Muro de dos niveles con su losa aligerada de entrepiso (cortada) y la viga embebida.'],
+  encuentro: ['Encuentro en T', 'Un muro transversal llega a la mitad de otro: la columna del encuentro sirve a los dos.'],
+  parapeto: ['Parapeto de azotea', 'Muro bajo sobre la losa del techo, con columnetas y remate.'],
+  intermedia: ['Muro alto con viga intermedia', 'Muro de 3,30 m de altura libre: demasiado alto para su espesor sin un elemento horizontal intermedio.'],
+  juntas: ['Junta con el vecino', 'Casa de dos pisos (5,40 m) junto al lindero y la casa del vecino.'],
+};
+function checks() {
+  const co = isCO(), mitad = fmt((3.2 + P().colW + (st.vano === 'puerta' ? .90 : 1.0)) / 2);   // muro de aberturas: X3 = 3,2 + columna + vano
+  const C = {
+    muro: co ? [['ok', 'Espesor del muro', '110 mm ≥ 110 mm (zona alta)', 'NSR10-TituloE#E.3.5'], ['ok', 'Altura libre', '2,40 m ≤ 25 t = 2,75 m', 'NSR10-TituloE#E.3.5.1'],
+                 ['ok', 'Separación de columnas', '3,0 m ≤ mín(35 t; 1,5 h; 4 m) = 3,60 m', 'NSR10-TituloE#E.4.3.2-E.4.3.4'],
+                 ['i', 'Unión', { ras: 'columna vaciada contra el muro (lo que pide el Título E)', dentada: 'dentada: opcional, el Título E no la regula', grafil: 'grafil en juntas: opcional, el Título E no lo regula' }[st.con], st.con === 'ras' ? 'NSR10-TituloE#E.4.3.1' : 'NSR10-TituloE#E.4.1.1']]
+              : [['ok', 'Espesor del muro', 't = 13 cm ≥ h/20 = 12 cm', 'E070-2006#19.1a'], ['ok', 'Separación de columnas', '3,0 m ≤ 5 m', 'E070-2006#20.1'],
+                 ['ok', 'Área de columna', '325 cm² ≥ 15 t = 195 cm²', 'E070-2006#27.3-a.1'], ['i', st.con === 'dentada' ? 'Dentada' : 'A ras', st.con === 'dentada' ? 'dientes de 5 cm: no lleva chicotes' : 'lleva chicotes de 6 mm', 'E070-2006#11.2'],
+                 ['i', 'Pisos', `N = ${st.pisos} en la densidad mínima Z·U·S·N/56`, 'E070-2006#19.2b'],
+                 ...(st.pisos === 2 ? [['i', 'Diafragma', 'con 2 pisos se necesita diafragma rígido (sin él, máximo 1 piso)', 'E070-2006#16.1'],
+                                       ['i', 'Traslape', 'solo en el 2.º piso, fuera de las zonas confinadas (franja verde)', 'E070-2006#11.5']] : [])],
+    aberturas: st.vano === 'puerta' ? (co ? [['ok', 'Vano', `0,90 m < mitad del muro (${mitad} m)`, 'NSR10-TituloE#E.3.4.2-E.3.4.3'], ['ok', 'Confinamiento', 'columnas a cada lado y viga sobre la puerta', 'NSR10-TituloE#E.3.4.2-E.3.4.3'],
+                     ['i', 'Cimentación', 'la viga de cimentación sigue bajo la puerta', 'NSR10-TituloE#E.4.4'], ['i', 'Qué cuenta', 'el tramo de la puerta no cuenta como muro estructural', 'NSR10-TituloE#E.3.1.1-E.3.1.2']]
+                  : [['ok', 'Tramos ciegos', '1,6 m ≥ 1,20 m a cada lado', 'E070-2006#17'], ['ok', 'Dintel', '50 cm de peralte (preferencia: hasta 60 cm)', 'E070-2006#15.6-15.7'],
+                     ['i', 'Columnas de la puerta', 'confinan los dos tramos ciegos', 'E070-2006#20.1']])
+             : co ? [['ok', 'Vanos', `1,0 m < mitad del muro (${mitad} m)`, 'NSR10-TituloE#E.3.4.2-E.3.4.3'], ['ok', 'Confinamiento', 'columnas a cada lado, viga arriba y cinta en el antepecho', 'NSR10-TituloE#E.3.4.2-E.3.4.3'],
+                      ['i', 'Qué cuenta', 'el paño con la ventana no cuenta como muro estructural', 'NSR10-TituloE#E.3.1.1-E.3.1.2']]
+                   : [['ok', 'Tramos ciegos', '1,6 m ≥ 1,20 m a cada lado', 'E070-2006#17'], ['ok', 'Dintel', '60 cm de peralte (preferencia: hasta 60 cm)', 'E070-2006#15.6-15.7'],
+                      ['i', 'Alféizar', 'aislado de las columnas con junta', 'E070-2006#15.6-15.7']],
+    entrepiso: co ? [['ok', 'Losa aligerada', '200 mm ≥ L/16 = 188 mm (luz 3,0 m, simple)', 'NSR10-TituloE#E.5.1.1-E.5.1.3'], ['ok', 'Continuidad', 'el muro del 2.º piso sigue al del 1.º, misma longitud', 'NSR10-TituloE#E.1.3.4.1.1'],
+                     ['i', 'Viga de amarre', 'embebida en la losa', 'NSR10-TituloE#E.4.4']]
+                  : [['ok', 'Solera', 'peralte 20 cm = espesor de la losa', 'E070-2006#20.3-20.5'], ['ok', 'Continuidad', 'muro continuo hasta la cimentación', 'E070-2006#17'],
+                     ['i', 'Diafragma', 'rígido si la relación entre lados ≤ 4', 'E070-2006#14.1-14.6']],
+    encuentro: co ? [['ok', 'Columna en la intersección', 'obligatoria entre muros estructurales', 'NSR10-TituloE#E.4.3.2-E.4.3.4'], ['ok', 'Vigas de amarre', 'en las dos direcciones, en anillo', 'NSR10-TituloE#E.4.4']]
+                  : [['ok', 'Columna común', 'el mayor refuerzo de los dos muros', 'E070-2006#26.1a'], ['ok', 'Arriostre', 'muro transversal amarrado por la columna', 'E070-2006#18.1-18.3']],
+    parapeto: co ? [['ok', 'Altura', '1,2 m ≤ 1,5 m', 'NSR10-TituloE#E.5.4'], ['ok', 'Columnas', 'a 3,0 m y en los extremos', 'NSR10-TituloE#E.5.4'], ['ok', 'Cinta de remate', '100 mm con 2 N°3', 'NSR10-TituloE#E.4.5']]
+                 : [['i', 'Altura', '1,10 m ≥ 1,00 m: requiere arriostre', 'E070-2006#31.2-31.7'], ['i', 'Diseño', 'columnetas y remate por métodos racionales', 'E070-2006#31.2-31.7']],
+    intermedia: co ? [['no', 'Sin viga intermedia', '3,30 m > 25 t = 2,75 m', 'NSR10-TituloE#E.3.5.1'], ['ok', 'Con viga intermedia', '≈ 1,55 m ≤ 2,75 m', 'NSR10-TituloE#E.3.5.1'],
+                       ['i', 'Consecuencia', 'columnas a ≤ 1,5 × 1,55 ≈ 2,3 m: se agrega una al centro', 'NSR10-TituloE#E.4.3.2-E.4.3.4']]
+                   : [['no', 'Sin viga intermedia', 'h/20 = 16,5 cm > t = 13 cm', 'E070-2006#19.1a'], ['ok', 'Con viga intermedia', 'h/20 ≈ 7,8 cm ≤ 13 cm', 'E070-2006#19.1a'],
+                      ['ok', 'Columnas', '3,0 m ≤ 2 × 1,55 m y ≤ 5 m', 'E070-2006#20.1']],
+    juntas: co ? [['i', 'Separación', 'no se requiere con 1–2 pisos aéreos', 'NSR10-TituloA#Tabla-A.6.5-1'], ['i', 'Sugerida', 'j × h = 0,010 × 5,40 = 5,4 cm', 'NSR10-TituloE#E.1.3.4.3']]
+               : [['ok', 'Junta por fórmula', 's = 0,02 · 0,35 · 1,15 · 5,40 = 4,3 cm ≥ 3 cm; además ≥ 2/3 de los desplazamientos, que calcula el ingeniero', 'E030-2026#52'], ['i', 'Vecino sin junta', 'usted se separa s/2 + s/2 = 4,3 cm', 'E030-2026#52']],
+  };
+  return C[st.esc];
+}
+function panel() {
+  const el = document.getElementById('panel'), f = st.sel && info(st.sel);
+  if (!f) {
+    const e = ESC[st.esc];   // signo neutro: ✓ y ✗ quedan para los resultados del motor
+    el.innerHTML = `<div class="kind">${isCO() ? 'Colombia · NSR-10 Título E' : 'Perú · E.070-2006'}</div><h2>${e[0]}</h2><p>${e[1]} Toque una pieza o una barra para ver su ficha.</p>
+      <p class="lbl" style="margin:10px 0 0">Cifras con que se armó el dibujo</p>
+      <ul class="checks">${checks().map(c => `<li><b aria-hidden="true">•</b><span><strong>${c[1]}:</strong> ${c[2]} ${R(c[3])}</span></li>`).join('')}</ul>
+      <p class="note">Son las medidas de este esquema, no la revisión de una casa real. ${isCO() ? 'El Título E solo aplica a programas de menos de 5 viviendas y menos de 2000 m² (A.1.3.11).' : 'En Perú el resultado de la app es un pre-chequeo: el diseño lo hace un ingeniero (E.070 2.3).'}</p>`;
+    return;
+  }
+  el.innerHTML = `<div class="kind">${f.k}</div><h2>${f.t}</h2><p>${f.p || ''}</p>
+    <dl>${f.d.map(d => `<div><dt>${d[0]}</dt><dd>${d[1]}</dd></div>`).join('')}</dl>
+    ${f.nf ? `<p class="nofija"><strong>La norma no lo fija.</strong> ${f.nf}</p>` : ''}<p><button class="back" id="back">Volver al resumen</button></p>`;
+  document.getElementById('back').onclick = () => { st.sel = null; highlight(); panel(); };
+}
+
+// ---------- Controles ----------
+function seg(id, fn) {
+  const g = document.getElementById(id);
+  g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); });
+}
+const CON = { PE: [['ras', 'A ras + chicotes'], ['dentada', 'Dentada']], CO: [['ras', 'A ras (Título E)'], ['dentada', 'Dentada (opcional)'], ['grafil', 'Grafil en juntas (opcional)']] };
+function sync() {
+  const co = st.pais === 'CO';
+  if (!CON[st.pais].some(o => o[0] === st.con)) st.con = 'ras';
+  document.getElementById('con').innerHTML = CON[st.pais].map(([v, t]) => `<button aria-pressed="${v === st.con}" data-v="${v}">${t}</button>`).join('');
+  document.getElementById('g-vano').hidden = st.esc !== 'aberturas';
+  document.getElementById('g-con').hidden = st.esc !== 'muro';
+  document.getElementById('g-pis').hidden = co ? (st.esc === 'entrepiso' || st.esc === 'juntas') : st.esc !== 'muro';
+  document.getElementById('lbl-pis').textContent = co ? 'Pisos (cimentación)' : 'Pisos';
+  document.getElementById('g-views').hidden = st.esc !== 'muro';
+}
+seg('pais', v => { st.pais = v; st.sel = null; sync(); build(true); });
+seg('esc', v => { st.esc = v; st.sel = null; st.view = 'general'; document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'general')); sync(); build(true); });
+seg('con', v => { st.con = v; build(); });
+seg('vano', v => { st.vano = v; st.sel = null; build(true); });
+seg('pis', v => { st.pisos = +v; st.sel = null; build(true); });
+seg('views', v => { st.view = v; if (v === 'columna' && !st.xray) { st.xray = true; document.getElementById('xray').checked = true; build(); } frameView(v); });
+document.getElementById('xray').addEventListener('change', e => { st.xray = e.target.checked; build(); });
+document.getElementById('brick').addEventListener('change', e => { st.brick = e.target.checked; build(); });
+document.getElementById('soil').addEventListener('change', e => { st.soil = e.target.checked; build(); });
+document.getElementById('rotulos').addEventListener('change', e => { st.rot = e.target.checked; makeLabels(); });
+document.getElementById('piezas').addEventListener('change', e => { st.sel = e.target.value || null; highlight(); panel(); });
+document.getElementById('vernota').addEventListener('click', () => document.getElementById('panel').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+
+new MutationObserver(() => build()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => build());
+function fit() { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (!userMoved) frameView(st.esc === 'muro' ? st.view : 'general', true); measureLabels(); }
+new ResizeObserver(fit).observe(box);
+// Impresión: el lienzo WebGL no se imprime; se copia a una imagen recién dibujada y los rótulos se recolocan al ancho de la hoja
+const snap = document.createElement('img'); snap.className = 'snap'; snap.alt = 'Vista del esquema 3D'; renderer.domElement.after(snap);
+addEventListener('beforeprint', () => { document.body.classList.add('printing'); fit(); controls.update(); renderer.render(scene, camera); snap.src = renderer.domElement.toDataURL('image/png'); placeLabels(); });
+addEventListener('afterprint', () => { document.body.classList.remove('printing'); fit(); });
+// Pantalla angosta: opciones plegadas y rótulos apagados de entrada (tapan el modelo); las pestañas avisan que hay más a la derecha
+const tabsEl = document.getElementById('esc'), finTabs = () => tabsEl.classList.toggle('fin', tabsEl.scrollLeft + tabsEl.clientWidth >= tabsEl.scrollWidth - 2);
+tabsEl.addEventListener('scroll', finTabs); addEventListener('resize', finTabs); finTabs();
+document.getElementById('opts').open = innerWidth > 520;
+if (innerWidth <= 520) { st.rot = false; document.getElementById('rotulos').checked = false; }
+(function loop() {
+  requestAnimationFrame(loop);
+  if (anim) { const k = reduce ? 1 : .12; camera.position.lerp(goalPos, k); controls.target.lerp(goalTgt, k); if (camera.position.distanceTo(goalPos) < .005) anim = 0; }
+  controls.update(); renderer.render(scene, camera); placeLabels();
+})();
+// Revisión automática (solo con #qa en la URL): expone la escena para medir solapes
+if (location.hash === '#qa') window.__qa = { scene, camera, controls, st, root: () => root, build, frameView, omitidos: () => SKIP };
+// ?pais=CO&esc=aberturas&pisos=2&vano=puerta (lo usa la app para abrir el detalle de la casa revisada); valores fuera de lista se ignoran
+{ const q = new URLSearchParams(location.search), ok = (k, l) => l.includes(q.get(k)) ? q.get(k) : null;
+  if (q.get('embed') === '1') document.body.classList.add('embed');   // dentro de un panel de la app: sin cabecera ni pie
+  st.pais = ok('pais', ['PE', 'CO']) || st.pais; st.esc = ok('esc', ['muro', 'aberturas', 'entrepiso', 'encuentro', 'parapeto', 'intermedia', 'juntas']) || st.esc;
+  st.pisos = +(ok('pisos', ['1', '2']) || st.pisos); st.vano = ok('vano', ['ventana', 'puerta']) || st.vano;
+  for (const [id, v] of [['pais', st.pais], ['esc', st.esc], ['vano', st.vano], ['pis', String(st.pisos)]]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+sync(); build(true);
+})();
+</script>

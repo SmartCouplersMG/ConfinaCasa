@@ -1,0 +1,235 @@
+termino_usuario,pais,termino_tecnico,termino_norma,definicion_breve,fuente,verificado
+columna,PE,columna de confinamiento de concreto armado,columna,"Elemento vertical de concreto armado vaciado después del muro, en sus extremos y encuentros, que lo confina y amarra.",AcerosArequipa-Maestros#p4; E070-2006#2.7,corpus
+columna,CO,columna de amarre (de confinamiento),columna de amarre,Elemento vertical de concreto reforzado en extremos e intersecciones del muro que lo confina.,AIS-LARED-2001#p6; NSR10-TituloE#E.1.2-a,corpus
+columneta / columnetas,PE,columna de confinamiento de sección reducida,columna,"Columna delgada, a veces usada en tabiques o cercos; si confina un muro portante debe cumplir como columna de confinamiento.",Swisscontact-Construya-2023#p49; E070-2006#2.7,corpus
+columneta / columnetas,CO,columna de amarre (de confinamiento),columna de amarre,"Nombre que usa la app y la obra para la columna de amarre que confina el muro de mampostería.",NSR10-TituloE#E.1.2-a,corpus
+viga solera,PE,viga solera de confinamiento,viga solera,"Viga de concreto armado sobre el muro, vaciada con el techo, que lo confina por arriba y transmite la carga del techo.",AcerosArequipa-Maestros#p11; E070-2006#3.28,corpus
+viga collar,PE,viga solera,viga solera,Nombre de obra para la viga que corona los muros y los amarra a nivel del techo.,MVCS-Kuroiwa-2016#p76; E070-2006#3.28,corpus
+viga de amarre,CO,viga de amarre,viga de amarre,Viga horizontal de concreto reforzado que confina los muros y los une a nivel de entrepiso o cubierta.,AIS-LARED-2001#p26; NSR10-TituloE#E.1.2-a,corpus
+cinta,CO,viga de amarre (cinta de amarre),viga de amarre,"Viga delgada de concreto reforzado que corre sobre muros, antepechos o culatas para amarrarlos.",AIS-LARED-2001#p42; NSR10-TituloE#E.1.2-a,corpus
+viga de corona,CO,viga de corona (sobre cimiento ciclópeo),viga de corona,En NSR-10 es la viga de concreto reforzado vaciada sobre el cimiento ciclópeo; no es la viga del techo.,AIS-LARED-2001#p42; NSR10-TituloE#E.1.2-b,corpus
+sobrecimiento,PE,sobrecimiento,sobrecimiento,Franja de concreto sobre el cimiento corrido que eleva el muro sobre el piso y lo protege de la humedad.,AcerosArequipa-Maestros#p5; E070-2006#10.5,corpus
+cimiento corrido,PE,cimiento corrido de concreto ciclópeo,cimiento,Franja continua de concreto ciclópeo bajo los muros que reparte su peso sobre el suelo firme.,AcerosArequipa-Maestros#p5; E070-2006#11.7,corpus
+cimiento corrido,CO,viga de cimentación,viga de cimentación,Viga continua de concreto reforzado bajo los muros; en Título E forma anillos cerrados.,Minvivienda-Rural-2026#p63; NSR10-TituloE#E.2.1,corpus
+zapata,PE+CO,zapata aislada,,Base ensanchada de concreto armado bajo una columna que reparte su carga al suelo.,Mosqueira-Tarque-2005#p77; E030-2026#65.1; AIS-LARED-2001#p44,corpus
+cimiento,PE+CO,cimentación,cimentación,Parte enterrada de la casa que recibe todo el peso y lo pasa al suelo.,AcerosArequipa-Maestros#p5; E070-2006#3.3; AIS-LARED-2001#p26; NSR10-TituloE#E.1.2-a,corpus
+losa,PE,losa (aligerada o maciza),losa,Placa horizontal de concreto armado que forma el techo o piso y reparte la fuerza del sismo entre muros.,AcerosArequipa-Maestros#p5; E070-2006#10.5,corpus
+techo aligerado,PE,losa aligerada,,"Losa con viguetas de concreto y ladrillos huecos de techo entre ellas, típica en viviendas.",AcerosArequipa-Maestros#p9,corpus
+techo de concreto,PE,losa de concreto armado (diafragma rígido),diafragma rígido,Techo de concreto que une los muros y hace que trabajen juntos durante el sismo.,Mosqueira-Tarque-2005#p66; E070-2006#14.1,corpus
+placa,PE,muro de concreto armado (placa),placa,"En Perú, ""placa"" es un muro portante de concreto armado, no una losa.",AcerosArequipa-Maestros#p11; E070-2006#3.19,corpus
+placa,CO,losa de entrepiso,losa de entrepiso,"En Colombia, ""placa"" es la losa de concreto del entrepiso o la terraza.",AIS-LARED-2001#p13; NSR10-TituloE#E.1.2-b,corpus
+plancha,CO,losa de entrepiso,losa de entrepiso,Nombre de obra para la losa de concreto que separa pisos.,COSUDE-Guia-2017#p60; NSR10-TituloE#E.1.2-b; https://www.metrocuadrado.com/noticias/asesor-metrocuadrado/placa-facil-o-planchas-de-concreto-cual-es-mejor-4586,corpus
+losa,CO,losa de entrepiso,losa de entrepiso,Elemento horizontal de concreto que forma el piso del nivel superior y une los muros.,AIS-LARED-2001#p26; NSR10-TituloE#E.1.2-b,corpus
+entrepiso,CO,diafragma de entrepiso,entrepiso,Sistema de piso entre dos niveles que reparte las cargas y la fuerza del sismo a los muros.,AIS-LARED-2001#p6; NSR10-TituloE#E.1.2-a,corpus
+cubierta,CO,cubierta,cubierta,"Techo del último nivel; puede ser liviana (teja, lámina) o losa de concreto.",AIS-LARED-2001#p6; NSR10-TituloE#E.1.2-a,corpus
+techo,PE,techo (losa o cobertura liviana),techo,Cierre superior de la vivienda; en E.070 el techo de concreto actúa como diafragma.,AcerosArequipa-Maestros#p4; E070-2006#10.10,corpus
+teja / techo de calamina,PE,cobertura liviana,cobertura liviana,Techo de planchas metálicas o tejas sin losa; no amarra los muros como una losa de concreto.,Swisscontact-Construya-2023#p45; E030-2026#3,corpus
+teja / techo de lámina,CO,cubierta liviana,cubierta liviana,"Cubierta de tejas o láminas sobre estructura de madera o metal, sin losa de concreto.",AIS-LARED-2001#p56; NSR10-TituloE#E.3.6,corpus
+vigueta,PE,vigueta de losa aligerada,,"Nervio de concreto armado de la losa aligerada, entre ladrillos de techo. En NSR-10 ""vigueta"" es un elemento de cubierta.",AcerosArequipa-Maestros#p23,corpus
+viga chata,PE,viga chata,,"Viga del mismo peralte que la losa, usada bajo tabiques o en bordes de vanos del techo.",PUCP-SENCICO-2005#p37,corpus
+viga,PE+CO,viga,viga,"Elemento horizontal de concreto armado que carga y amarra; incluye soleras, vigas de amarre y dinteles.",AcerosArequipa-Maestros#p11; E070-2006#3.28; AIS-LARED-2001#p9; NSR10-TituloE#E.1.2-a,corpus
+dintel,PE+CO,dintel,dintel,Viga corta sobre una puerta o ventana que sostiene el muro de encima.,MVCS-Kuroiwa-2016#p75; E070-2006#15.6; AIS-LARED-2001#p8; NSR10-TituloE#E.1.2-a,corpus
+muro portante,PE,muro portante,muro portante,Muro que carga el techo y resiste el sismo; debe ser confinado y continuo hasta la cimentación.,AcerosArequipa-Maestros#p6; E070-2006#3.11,corpus
+muro de carga,CO,muro de carga,muros de carga,Muro que soporta cargas verticales del entrepiso o cubierta además de su peso; debe tener continuidad vertical.,AIS-LARED-2001#p148; NSR10-TituloE#E.1.2-a,corpus
+muro estructural,CO,muro estructural confinado,muro confinado,Muro que resiste cargas y sismo; en Título E cuenta solo si es confinado y continuo.,AIS-LARED-2001#p77; NSR10-TituloE#E.5.2,corpus
+muro de carga,PE,muro portante,muro portante,Nombre común del muro portante: el que recibe el peso del techo.,CMN-2018#p23; E070-2006#3.11,corpus
+pared,PE+CO,muro,muro,Palabra común para cualquier muro; hay que saber si es portante o solo divisorio.,AcerosArequipa-Maestros#p46; E070-2006#2.6; AIS-LARED-2001#p15; NSR10-TituloE#E.1.2-a,corpus
+tabique,PE,tabique (muro no portante),tabique,"Muro que solo separa ambientes, no carga techo y no cuenta para la densidad de muros.",AcerosArequipa-Maestros#p6; E070-2006#2.5,corpus
+muro divisorio,CO,muro divisorio no estructural,muro divisorio,Muro que solo separa espacios; no se cuenta en la longitud mínima de muros.,UNGRD-2021#p54; NSR10-TituloE#E.5.3,corpus
+tabique,CO,muro divisorio no estructural,muro divisorio,Muro delgado de separación que no recibe cargas del techo.,AIS-LARED-2001#p16; NSR10-TituloE#E.5.3,corpus
+medianera,PE,muro perimetral de cierre / muro colindante,perimetrales de cierre,Muro en el lindero con el vecino; en E.070 los muros perimetrales de cierre deben ir reforzados.,PUCP-SENCICO-2005#p58; E070-2006#2.5,corpus
+medianera,CO,muro medianero / de colindancia,medianero,Muro en el límite con el lote vecino; no debe compartirse ni apoyarse en la casa vecina.,AIS-LARED-2001#p58; NSR10-TituloE#E.1.2-a,corpus
+alféizar,PE,alféizar (muro bajo de ventana),alféizar,Muro bajo bajo una ventana; si no se aísla del muro portante puede generar columnas cortas.,PUCP-SENCICO-2005#p61; E070-2006#15.7,corpus
+antepecho,CO,antepecho,antepecho,Muro bajo bajo una ventana o al borde de terraza; debe confinarse o aislarse.,AIS-LARED-2001#p8; NSR10-TituloE#E.4.5,corpus
+parapeto,PE,parapeto,parapeto,Muro bajo en el borde de azotea o balcón; necesita columnas y viga para no volcarse en un sismo.,Mosqueira-Tarque-2005#p20; E070-2006#3.16,corpus
+parapeto,CO,antepecho / parapeto,parapeto,Muro bajo al borde de terraza o cubierta; debe quedar amarrado con elementos de concreto.,AIS-LARED-2001#p36; NSR10-TituloE#E.1.2-a,corpus
+culata,CO,culata (muro triangular bajo cubierta inclinada),culata,Remate triangular del muro bajo un techo inclinado; requiere viga de amarre en su borde.,AIS-LARED-2001#p42; NSR10-TituloE#E.1.2-a,corpus
+voladizo,PE+CO,voladizo,voladizo,"Parte de losa o viga que sobresale sin apoyo en su extremo, como un balcón.",Mosqueira-Tarque-2005#p52; E070-2006#24.5; AIS-LARED-2001#p16; NSR10-TituloE#E.5.1,corpus
+balcón,PE+CO,voladizo,voladizo,Losa en voladizo al exterior; muros sobre voladizos no son continuos hasta la cimentación.,PUCP-SENCICO-2004#p55; E070-2006#24.5; Javeriana-PROSOFI-2013#p37-a; NSR10-TituloE#E.5.1,corpus
+volado,PE,voladizo,voladizo,Nombre de obra para la losa que sobresale hacia la calle en el segundo piso.,E030-2026#38.2; E070-2006#24.5,corpus
+vano / ventana / puerta,PE,abertura (vano),abertura,Hueco de puerta o ventana en el muro; reduce la longitud útil del muro.,PUCP-SENCICO-2004#p36; E070-2006#14.2,corpus
+hueco de puerta o ventana / ventana / puerta,CO,abertura,abertura,Hueco en el muro; en Título E un paño con abertura entre columnas no cuenta.,AIS-LARED-2001#p6; NSR10-TituloE#E.1.3-b,corpus
+mocheta,PE,tramo corto de muro junto a un vano,,"Pedazo corto de muro al lado de una puerta o ventana; si mide menos de 1,20 m no aporta.",AcerosArequipa-Maestros#p50,corpus
+dientes del muro,PE,conexión dentada muro-columna,dentada,Ladrillos que sobresalen alternados en el borde del muro para que la columna se trabe con él.,AcerosArequipa-Maestros#p14; E070-2006#11.2,corpus
+amarre con la columna,CO,conexión muro-columna,columna de amarre,"Unión entre muro y columna, con ladrillos dentados o varillas de anclaje, para que trabajen juntos.",CMN-2018#p65; NSR10-TituloE#E.1.2-a,corpus
+escalera,PE+CO,escalera de concreto armado,,Losa inclinada con pasos; su apoyo crea zonas débiles si se apoya en tabiques.,AcerosArequipa-Maestros#p8; E070-2006#29.2; AIS-LARED-2001#p6,corpus
+junta con el vecino,PE,junta de separación sísmica,separación entre edificios,Espacio libre entre la casa y la vecina para que no se golpeen en un sismo.,Mosqueira-Tarque-2005#p41; E030-2026#52.1,corpus
+junta con el vecino,CO,junta sísmica / separación sísmica,junta sísmica,Distancia libre entre edificaciones vecinas para evitar choques durante un sismo.,Decreto-945-2017#p5; NSR10-TituloE#E.1.3-b,corpus
+muro de contención,PE+CO,muro de contención,muros de contención,Muro que sostiene tierra de un desnivel; requiere diseño de ingeniero.,MVCS-Kuroiwa-2016#p28; E070-2006#1.2; Swisscontact-Bogota-2011#p21; NSR10-TituloE#E.1.2-a,corpus
+cerco,PE,cerco perimétrico,cerco,Muro de cierre del lote sin techo; necesita columnas y viga para no caer.,AcerosArequipa-Maestros#p50; E070-2006#3.16,corpus
+falso piso,PE,falso piso,,Capa de concreto pobre sobre el terreno compactado que sirve de base al piso.,AcerosArequipa-Maestros#p25,corpus
+contrapiso,CO,loseta de contrapiso,loseta de contrapiso,Capa de concreto o mortero sobre relleno compactado que sirve de piso en el primer nivel.,Minvivienda-Rural-2026#p60; NSR10-TituloE#E.1.2-a,corpus
+tapia pisada,CO,muro de tierra apisonada,,Muro de tierra compactada; no es mampostería confinada y queda fuera del Título E.,Minvivienda-Rural-2026#p22,corpus
+adobe,PE,albañilería de tierra (adobe),adobe,Bloque de barro secado al sol; fuera del alcance de E.070 y regido por la norma de tierra E.080.,Mosqueira-Tarque-2005#p72; E030-2026#3,corpus
+ladrillo King Kong,PE,unidad de albañilería de arcilla (sólida o hueca según % de huecos),unidad de albañilería,Ladrillo de arcilla de 18 huecos muy usado en muros portantes; debe ser industrial y cumplir E.070.,AcerosArequipa-Maestros#p6; E070-2006#2.4,corpus
+King Kong artesanal,PE,ladrillo artesanal,artesanal,"Ladrillo hecho a mano, de calidad variable; E.070 limita su uso en muros portantes.",E070-2006#13.9; E070-2006#5.1,corpus
+ladrillo pandereta,PE,unidad tubular (pandereta),tubular,"Ladrillo de huecos horizontales, liviano y frágil; solo para tabiques, no para muros portantes.",AcerosArequipa-Maestros#p7; E070-2006#3.22,corpus
+ladrillo tubular,PE,unidad tubular,tubular,Ladrillo con huecos paralelos a la cara de asiento; E.070 no lo admite en muros portantes de zonas sísmicas.,AcerosArequipa-Maestros#p12; E070-2006#3.22,corpus
+ladrillo hueco,PE,unidad de albañilería hueca,hueca,Ladrillo con huecos verticales que ocupan más del 30 % del área de asiento.,AcerosArequipa-Maestros#p15; E070-2006#3.22,corpus
+ladrillo sólido,PE,unidad de albañilería sólida,sólida,Ladrillo macizo o con huecos verticales que ocupan hasta 30 % del área de asiento.,Mosqueira-Tarque-2005#p23; E070-2006#3.22,corpus
+ladrillo de techo,PE,bloque de arcilla para losa aligerada,,Ladrillo hueco que rellena la losa aligerada entre viguetas; no resiste carga.,AcerosArequipa-Maestros#p27,corpus
+bloqueta,PE,bloque de concreto,bloque,Unidad de concreto vibrado; se usa en albañilería si cumple la resistencia de E.070.,MVCS-Kuroiwa-2016#p48; E070-2006#3.22,corpus
+ladrillo,PE+CO,unidad de albañilería / unidad de mampostería,,Pieza de arcilla o concreto con que se levanta el muro.,AcerosArequipa-Maestros#p4; E070-2006#2.4; AIS-LARED-2001#p16; NSR10-TituloE#E.2.1,corpus
+bloque #4,CO,bloque de arcilla de perforación horizontal,perforación horizontal,Bloque hueco de arcilla más delgado que el #5; suele usarse en muros divisorios. Medidas varían según ladrillera.,AIS-LARED-2001#p16; NSR10-TituloE#E.3.2; https://es.scribd.com/document/503045753/PREFABRICADOS,corpus
+bloque #5,CO,"bloque de arcilla de perforación horizontal (~11,5–12 cm)",perforación horizontal,Bloque hueco de arcilla de unos 12 cm de espesor; su uso estructural depende del espesor mínimo y la perforación.,AIS-LARED-2001#p16; NSR10-TituloE#E.3.2; https://www2.sgc.gov.co/centro-excelencia-geociencias/Bloque 1/Especificaciones tecnicas B1/06. MAMPOSTERÍA/6.MAMPOSTERÍA.pdf,corpus
+ladrillo farol,CO,unidad de perforación horizontal,perforación horizontal,Bloque de arcilla con huecos horizontales y paredes delgadas; frágil para muros de carga.,NSR10-TituloE#E.3.2; https://es.scribd.com/document/503045753/PREFABRICADOS,corpus
+tolete,CO,unidad maciza (tolete),tolete,Ladrillo macizo de arcilla o concreto; la NSR-10 lo nombra así entre las unidades macizas.,AIS-LARED-2001#p23; NSR10-TituloE#E.3.2,corpus
+ladrillo de perforación vertical,CO,unidad de perforación vertical,perforación vertical,"Ladrillo o bloque con huecos verticales, admitido en muros de carga si cumple la NTC aplicable.",AIS-LARED-2001#p59; NSR10-TituloE#E.3.2,corpus
+bloque de cemento,CO,bloque de concreto,unidades de concreto,Unidad de concreto prefabricada para mampostería.,Minvivienda-Rural-2026#p39; NSR10-TituloE#E.3.2,corpus
+mortero,PE+CO,mortero,mortero,"Mezcla de cemento, arena y agua (y a veces cal) que une las unidades del muro.",AcerosArequipa-Maestros#p6; E070-2006#2.4; AIS-LARED-2001#p5; NSR10-TituloE#E.1.2-a,corpus
+mezcla,PE+CO,mortero,mortero,Nombre de obra para el mortero de asentado o pega.,AcerosArequipa-Maestros#p6; E070-2006#2.4; AIS-LARED-2001#p20; NSR10-TituloE#E.1.2-a,corpus
+pega,CO,mortero de pega,mortero de pega,Mortero que une los ladrillos o bloques en las juntas.,AIS-LARED-2001#p5; NSR10-TituloE#E.3.3,corpus
+junta,PE+CO,junta de mortero,junta,Capa de mortero entre hiladas de ladrillos; su espesor afecta la resistencia del muro.,AcerosArequipa-Maestros#p14; E070-2006#2.4; AIS-LARED-2001#p5; NSR10-TituloE#E.1.3-a,corpus
+hilada,PE+CO,hilada,hilada,Fila horizontal de ladrillos en un muro.,AcerosArequipa-Maestros#p16; E070-2006#3.20; AIS-LARED-2001#p32; NSR10-TituloE#E.6.3,corpus
+concreto,PE+CO,concreto,concreto,"Mezcla de cemento, arena, piedra y agua que endurece; con acero forma el concreto armado.",AcerosArequipa-Maestros#p3; E070-2006#2.2; AIS-LARED-2001#p10; NSR10-TituloE#E.1.2-a,corpus
+hormigón,CO,concreto,concreto,Otro nombre del concreto; la NSR-10 usa la palabra concreto.,Javeriana-PROSOFI-2013#p36; NSR10-TituloE#E.1.2-a,corpus
+hormigón,PE,agregado global (mezcla natural de arena y piedra),,"En Perú ""hormigón"" es la mezcla natural de arena y piedra, no el concreto preparado.",AcerosArequipa-Maestros#p5,corpus
+concreto ciclópeo,PE,concreto ciclópeo,concreto ciclópeo,"Concreto simple con piedras grandes, usado en cimientos y sobrecimientos.",AcerosArequipa-Maestros#p5; E070-2006#2.2,corpus
+piedra grande,PE,piedra para concreto ciclópeo,,Piedra de hasta unos 25 cm que se agrega al concreto del cimiento.,AcerosArequipa-Maestros#p5,corpus
+piedra chancada,PE,agregado grueso,agregado grueso,Piedra triturada para concreto.,AcerosArequipa-Maestros#p31; E070-2006#3.9,corpus
+gravilla / triturado,CO,agregado grueso,,Piedra triturada o grava para concreto.,AIS-LARED-2001#p142,corpus
+arena gruesa,PE,agregado fino,agregado fino,"Arena para concreto y mortero de asentado; debe estar limpia, sin barro ni sales.",AcerosArequipa-Maestros#p12; E070-2006#6.1,corpus
+arena,PE+CO,agregado fino,agregado fino,Componente fino del concreto y del mortero; debe estar limpia.,AcerosArequipa-Maestros#p5; E070-2006#6.1; AIS-LARED-2001#p20; NSR10-TituloE#E.1.2-a,corpus
+cemento,PE+CO,cemento portland,cemento,"Polvo que, con agua, endurece y une arena y piedra.",AcerosArequipa-Maestros#p5; E070-2006#6.2; AIS-LARED-2001#p5; NSR10-TituloE#E.1.2-b,corpus
+cal,PE+CO,cal hidratada,cal,Polvo que se agrega al mortero para hacerlo más trabajable.,Mosqueira-Tarque-2005#p23; E070-2006#3.22; AIS-LARED-2001#p24; NSR10-TituloE#E.3.3,corpus
+fierro,PE,acero de refuerzo corrugado,refuerzo,"Barras de acero corrugado dentro de columnas, vigas y losas.",AcerosArequipa-Maestros#p12; E070-2006#2.4,corpus
+varilla,CO,barra de refuerzo corrugada,refuerzo,Barra de acero corrugado para el concreto reforzado.,AIS-LARED-2001#p22; NSR10-TituloE#E.2.1,corpus
+acero de refuerzo,PE+CO,acero de refuerzo,refuerzo,Barras de acero que dan al concreto resistencia a tracción.,AcerosArequipa-Maestros#p35; E070-2006#2.4; AIS-LARED-2001#p46; NSR10-TituloE#E.2.1,corpus
+alambre de amarre,PE+CO,alambre negro recocido,alambre,Alambre delgado para atar las barras antes del vaciado.,AcerosArequipa-Maestros#p16; E070-2006#8.2; AIS-LARED-2001#p44; NSR10-TituloE#E.1.2-a,corpus
+estribos,PE,estribos,estribos,Anillos de fierro que rodean las barras de columnas y vigas y evitan que fallen en el sismo.,AcerosArequipa-Maestros#p6; E070-2006#4,corpus
+estribos,CO,estribos,estribos,Barras dobladas en anillo cerrado que confinan las varillas longitudinales.,AIS-LARED-2001#p16; NSR10-TituloE#E.2.2,corpus
+flejes,CO,estribos,estribos,Nombre de obra de los estribos en Colombia.,AIS-LARED-2001#p16; NSR10-TituloE#E.2.2,corpus
+traslape,PE,empalme por traslape,traslape,Tramo donde dos barras se superponen para continuar el refuerzo.,AcerosArequipa-Maestros#p20; E070-2006#11.5,corpus
+gancho,PE+CO,gancho estándar,gancho,Doblez del extremo de la barra o estribo para anclarlo en el concreto.,AcerosArequipa-Maestros#p13; E070-2006#11.3; AIS-LARED-2001#p23; NSR10-TituloE#E.2.1,corpus
+pelos / fierro de espera,PE,anclaje / barras de espera,anclaje,Barras que se dejan salir del concreto para empalmar la columna o viga futura.,AcerosArequipa-Maestros#p44; E070-2006#11.2,corpus
+arranques,CO,barras de arranque (espera),anclaje,Varillas que salen de la cimentación o placa para continuar las columnas.,NSR10-TituloE#E.6.2; NSR10-TituloE#E.2.1,corpus
+recubrimiento,PE+CO,recubrimiento,recubrimiento,Capa de concreto entre la barra y la superficie que la protege del óxido.,AcerosArequipa-Maestros#p19; E070-2006#4; AIS-LARED-2001#p52; NSR10-TituloE#E.1.2-a,corpus
+grout,PE,concreto líquido (grout),concreto líquido,Concreto fluido que rellena los alvéolos de la albañilería armada.,SENCICO-Comentarios-E070-cap4#p2; E070-2006#3.1,corpus
+concreto líquido,PE,concreto líquido,concreto líquido,"Concreto muy fluido para rellenar celdas; propio de la albañilería armada, no de la confinada.",SENCICO-Comentarios-E070-cap4#p5; E070-2006#3.1,corpus
+grout,CO,mortero de inyección,mortero de inyección,Mortero fluido que rellena celdas de bloques con refuerzo.,AIS-LARED-2001#p10; NSR10-TituloE#E.4.5,corpus
+malla electrosoldada,PE+CO,malla electrosoldada,malla,Malla de alambres soldados para losas o refuerzo de muros.,Mosqueira-Tarque-2005#p132; E070-2006#6.2; Javeriana-PROSOFI-2013#p37-a; NSR10-TituloE#E.1.2-a,corpus
+tarrajeo,PE,tarrajeo (revoque),tarrajeo,Capa de mortero que cubre el muro para protegerlo y dejarlo liso.,AcerosArequipa-Maestros#p16; E070-2006#3.13; https://www.promart.pe/blog/que-es-tarrajeo,corpus
+pañete,CO,pañete (revoque),pañete,Capa de mortero sobre la cara del muro.,AIS-LARED-2001#p10; NSR10-TituloE#E.1.2-a,corpus
+revoque,CO,"revoque (repello, pañete, enlucido)",revoque,Capa de mortero sobre la cara del muro; no aporta resistencia estructural.,AIS-LARED-2001#p58; NSR10-TituloE#E.1.2-a,corpus
+enlucido,CO,revoque,revoque,Otro nombre del revoque o pañete sobre el muro.,CMN-2018#p7; NSR10-TituloE#E.1.2-a,corpus
+estuco,CO,estuco,,Pasta de acabado fino sobre el pañete antes de pintar.,AIS-LARED-2001#p130,corpus
+relleno,PE+CO,relleno (controlado o no controlado),relleno,Tierra traída para nivelar el terreno; si no se compacta no sirve para cimentar.,AcerosArequipa-Maestros#p6; E070-2006#3.13; AIS-LARED-2001#p25; NSR10-TituloE#E.1.2-a,corpus
+desmonte,PE,relleno no controlado (residuos de construcción),relleno,Escombros o basura en el terreno; no se debe cimentar sobre él.,Mosqueira-Tarque-2005#p62; E070-2006#3.13,corpus
+escombros,CO,relleno no controlado,relleno,Restos de construcción; no se cimienta sobre ellos.,AIS-LARED-2001#p29; NSR10-TituloE#E.1.2-a,corpus
+suelo blando,PE,suelo blando (perfil tipo S3),S3,Suelo flexible que amplifica el sismo; E.030 lo clasifica como perfil S3.,AcerosArequipa-Maestros#p6; E030-2026#14.2,corpus
+suelo blando,CO,suelo blando,suelo,Suelo de baja capacidad que puede asentarse o amplificar el sismo; requiere ingeniero.,Javeriana-PROSOFI-2013#p20; NSR10-TituloE#E.1.2-a,corpus
+terreno firme,PE,suelo rígido o roca (perfil S1/S0),S1,Suelo duro o roca que vibra poco en el sismo.,MVCS-Kuroiwa-2016#p34; E030-2026#14.2,corpus
+terreno firme,CO,suelo firme,,Suelo resistente adecuado para apoyar la cimentación.,AIS-LARED-2001#p26,corpus
+napa freática,PE,nivel freático,,Nivel del agua subterránea; si está alto debilita el suelo y daña los cimientos.,MVCS-Kuroiwa-2016#p50,corpus
+nivel freático,CO,nivel freático,nivel freático,Profundidad del agua subterránea en el terreno.,Minvivienda-Rural-2026#p25; NSR10-TituloA#A.2.9-c,corpus
+ladera,PE+CO,terreno en pendiente,,Terreno inclinado de cerro; con riesgo de deslizamiento y cortes que requieren ingeniero.,Mosqueira-Tarque-2005#p100; AIS-LARED-2001#p17; NSR10-TituloE#E.2.2,corpus
+talud,CO,talud,,Corte o relleno inclinado del terreno que puede deslizarse.,AIS-LARED-2001#p17,corpus
+quebrada,PE+CO,cauce o zona inundable,,Lecho de agua seca o activa; no se debe construir en él.,Mosqueira-Tarque-2005#p36; AIS-LARED-2001#p85,corpus
+estudio de suelos,PE,estudio de mecánica de suelos (EMS),estudio de mecánica de suelos,Estudio de un profesional que define el tipo de suelo y cómo cimentar.,Swisscontact-Construya-2023#p53; E030-2026#16.1,corpus
+estudio de suelos,CO,estudio geotécnico,estudio geotécnico,Estudio del suelo que indica capacidad y tipo de cimentación.,Decreto-945-2017#p1; NSR10-TituloE#E.2.1,corpus
+arena suelta,PE+CO,suelo arenoso suelto (posible licuación),licuación,Arena floja con agua que puede comportarse como líquido en un sismo.,AcerosArequipa-Maestros#p6; E030-2026#3; AIS-LARED-2001#p81; NSR10-TituloA#A.2.9-a,corpus
+temblor,PE+CO,sismo,sismo,Movimiento del terreno; la norma usa la palabra sismo.,E070-2006#2.1; Javeriana-PROSOFI-2013#p14; NSR10-TituloE#E.1.1,corpus
+terremoto,PE+CO,sismo severo (sismo de diseño),sismo,Sismo fuerte que puede dañar la vivienda; las normas buscan evitar el colapso.,AcerosArequipa-Maestros#p4; E070-2006#2.1; AIS-LARED-2001#p2; NSR10-TituloE#E.1.1,corpus
+zona sísmica,PE,zona sísmica (factor Z),zona sísmica,Región del mapa de E.030 según qué tan fuerte puede temblar; zona 4 es la más alta.,Mosqueira-Tarque-2005#p20; E070-2006#4,corpus
+factor Z,PE,factor de zona,factor de zona,Número de E.030 que mide la aceleración sísmica esperada en la zona.,Mosqueira-Tarque-2005#p98; E070-2006#4,corpus
+zona de amenaza sísmica,CO,"zona de amenaza sísmica (alta, intermedia, baja)",amenaza sísmica,Región de la NSR-10 según el nivel de amenaza sísmica del municipio.,Decreto-945-2017#p18; NSR10-TituloE#E.1.1,corpus
+Aa,CO,coeficiente de aceleración pico efectiva,Aa,Valor del Apéndice A-4 por municipio que define la fuerza del sismo de diseño.,AIS-LARED-2001#p35; NSR10-TituloE#E.3.6,corpus
+densidad de muros,PE,densidad mínima de muros reforzados,densidad,Relación entre el área de muros portantes de cada dirección y el área de la planta.,AcerosArequipa-Maestros#p9; E070-2006#15.5,corpus
+cuántos muros necesito,PE,densidad mínima de muros (E.070 19.2b),densidad,Pregunta del propietario que se responde con la densidad de muros en cada dirección.,AcerosArequipa-Maestros#p5; E070-2006#15.5,corpus
+longitud de muros,CO,longitud mínima de muros confinados,longitud mínima,Suma de largos de muros confinados por dirección que exige el Título E según la amenaza.,AIS-LARED-2001#p19; NSR10-TituloE#E.3.6,corpus
+cuántos muros necesito,CO,longitud mínima de muros confinados (E.3.6.4),longitud mínima,Pregunta del propietario que se responde con la longitud mínima de muros por dirección.,AIS-LARED-2001#p16; NSR10-TituloE#E.3.6,corpus
+Mo,CO,coeficiente Mo de longitud mínima,Mo,Coeficiente del Título E que fija la longitud mínima de muros según la amenaza sísmica.,AIS-LARED-2001#p35; NSR10-TituloE#E.3.6,corpus
+largo del muro,PE,longitud del muro (L),longitud,"Medida del muro incluyendo columnas; en E.070 cuenta si mide al menos 1,20 m.",AcerosArequipa-Maestros#p7; E070-2006#3.13,corpus
+grosor del muro,PE,espesor efectivo (t),espesor efectivo,Ancho del muro sin tarrajeo; E.070 fija un mínimo según la altura y la zona.,Mosqueira-Tarque-2005#p24; E070-2006#3.13,corpus
+grosor del muro,CO,espesor efectivo / espesor mínimo nominal,espesor,Ancho del muro; el Título E da un mínimo según amenaza y número de pisos.,AIS-LARED-2001#p28; NSR10-TituloE#E.1.2-a,corpus
+muro de cabeza,PE,muro en aparejo de cabeza,cabeza,Muro con ladrillos colocados de través; más grueso (unos 23–25 cm).,AcerosArequipa-Maestros#p30; E070-2006#10.8,corpus
+muro de soga,PE,muro en aparejo de soga,soga,Muro con ladrillos a lo largo; espesor de unos 13–15 cm.,AcerosArequipa-Maestros#p30; E070-2006#10.8,corpus
+muro de canto,PE+CO,muro con unidades de canto,,"Muro con ladrillos parados de lado; muy delgado, solo para tabiques.",AcerosArequipa-Maestros#p52; UNGRD-2021#p85; NSR10-TituloA#A.2.9-c,corpus
+albañilería confinada,PE,albañilería confinada,albañilería confinada,Muros de ladrillo enmarcados por columnas y vigas de concreto armado vaciadas después.,AcerosArequipa-Maestros#p3; E070-2006#3.3,corpus
+mampostería confinada,CO,mampostería confinada,mampostería confinada,Muros de mampostería enmarcados en sus bordes por columnas y vigas de amarre de concreto reforzado.,AIS-LARED-2001#p6; NSR10-TituloE#E.1.1,corpus
+confinamiento,PE+CO,confinamiento,confinamiento,Marco de columnas y vigas de concreto en los cuatro lados del muro que lo mantiene unido en el sismo.,AcerosArequipa-Maestros#p14; E070-2006#3.3; AIS-LARED-2001#p6; NSR10-TituloE#E.2.2,corpus
+muro amarrado,PE+CO,muro confinado,muro confinado,Forma común de decir que el muro tiene columnas y viga a su alrededor.,Mosqueira-Tarque-2005#p74; E070-2006#4; AIS-LARED-2001#p44; NSR10-TituloE#E.5.2,corpus
+continuidad,PE+CO,continuidad vertical de muros,continuidad,Que el muro del piso de arriba esté sobre otro muro hasta la cimentación.,AcerosArequipa-Maestros#p29; E070-2006#3.17; AIS-LARED-2001#p5; NSR10-TituloE#E.1.2-a,corpus
+muro que no llega abajo,PE+CO,muro discontinuo,discontinu,Muro del segundo piso que no tiene muro debajo; no se cuenta como portante.,Mosqueira-Tarque-2005#p97; E070-2006#14.2; AIS-LARED-2001#p16; NSR10-TituloE#E.2.1,corpus
+simetría,PE+CO,distribución simétrica / regularidad en planta,simetría,Muros repartidos parejo en planta para que la casa no gire en el sismo.,Mosqueira-Tarque-2005#p96; E070-2006#15.2; Javeriana-PROSOFI-2013#p6; NSR10-TituloE#E.1.3-a,corpus
+torsión,PE+CO,irregularidad torsional,torsión,Giro de la casa en el sismo cuando los muros están cargados a un lado.,Mosqueira-Tarque-2005#p41; E070-2006#2.1; AIS-LARED-2001#p15; NSR10-TituloE#E.1.3-a,corpus
+piso blando,PE,irregularidad de piso blando,piso blando,"Piso con mucha menos rigidez que el de arriba, por ejemplo una cochera abierta en el primer piso.",E030-2026#24.3; E070-2006#32.2,corpus
+columna corta,PE+CO,columna corta,,Columna restringida por un muro bajo o alféizar que falla por cortante en el sismo.,MVCS-Kuroiwa-2016#p17; AIS-LARED-2001#p40; NSR10-TituloE#E.3.4,corpus
+forma en L,PE+CO,irregularidad en planta (esquinas entrantes),irregularidad,"Planta con forma de L, T o U que concentra daño en las esquinas.",E030-2026#24.3; E070-2006#13.5; AIS-LARED-2001#p7; NSR10-TituloE#E.1.3-a,corpus
+altura de piso,PE+CO,altura de entrepiso,,Distancia de piso a techo; influye en el espesor mínimo del muro.,AcerosArequipa-Maestros#p21; E070-2006#3.6; Javeriana-PROSOFI-2013#p11; NSR10-TituloE#E.1.2-a,corpus
+vaciado,PE,colocación del concreto (vaciado),vaciado,Llenar el encofrado con concreto fresco.,AcerosArequipa-Maestros#p14; E070-2006#3.3,corpus
+fundida,CO,colocación del concreto (fundida),vaciado,Nombre de obra en Colombia para vaciar el concreto.,AIS-LARED-2001#p78; NSR10-TituloE#E.1.2-b,corpus
+colado,PE+CO,colocación del concreto,vaciado,"Otra forma de decir vaciar el concreto, más usada en México.",CMN-2018#p7; E070-2006#3.3; Javeriana-PROSOFI-2013#p38; NSR10-TituloE#E.1.2-b,corpus
+encofrado,PE,encofrado,,Molde de madera o metal que da forma al concreto hasta que endurece.,AcerosArequipa-Maestros#p24,corpus
+formaleta,CO,encofrado (formaleta),formaleta,Molde temporal de madera o metal para el concreto.,AIS-LARED-2001#p31; NSR10-TituloE#E.6.3,corpus
+desencofrar,PE+CO,desencofrado,,Retirar el molde cuando el concreto ya resiste.,AcerosArequipa-Maestros#p33; Javeriana-PROSOFI-2013#p37-a,corpus
+curado,PE+CO,curado del concreto,,Mantener húmedo el concreto varios días para que gane resistencia.,AcerosArequipa-Maestros#p13; AIS-LARED-2001#p22; NSR10-TituloE#E.6.4,corpus
+plomada,PE+CO,plomada,,Pesa con hilo para comprobar que el muro está vertical.,Mosqueira-Tarque-2005#p108; AIS-LARED-2001#p38,corpus
+nivel,PE+CO,nivel,,Herramienta para comprobar que una superficie está horizontal.,AcerosArequipa-Maestros#p2; E070-2006#3.3; AIS-LARED-2001#p8; NSR10-TituloE#E.1.2-a,corpus
+escantillón,PE,escantillón,,Regla marcada con la altura de cada hilada para levantar el muro parejo.,AcerosArequipa-Maestros#p14,corpus
+cordel,PE+CO,cordel guía,,Hilo tensado que guía la alineación de cada hilada.,Mosqueira-Tarque-2005#p101; Javeriana-PROSOFI-2013#p25,corpus
+asentado de ladrillos,PE,asentado de unidades,asentado,"Colocar los ladrillos con mortero, hilada por hilada.",SENCICO-Comentarios-E070-cap4#p1; E070-2006#5.5,corpus
+pegar ladrillo,CO,pega de mampostería,pega,Colocar y unir los ladrillos con mortero.,Javeriana-PROSOFI-2013#p19; NSR10-TituloE#E.3.3,corpus
+mojar los ladrillos,PE+CO,humedecimiento de las unidades,humedec,"Humedecer las unidades de arcilla antes de asentarlas, así no le quitan agua a la mezcla de pega.",SENCICO-Comentarios-E070-cap4#p3; E070-2006#10.5; AIS-LARED-2001#p20; NSR10-TituloE#E.6.3,corpus
+chusear,PE,compactación / vibrado del concreto,compact,Golpear o picar el concreto fresco con varilla o vibrador para quitar burbujas.,AcerosArequipa-Maestros#p31; E070-2006#12.8,corpus
+vibrar el concreto,PE+CO,vibrado del concreto,,Compactar el concreto con vibrador para evitar huecos.,Mosqueira-Tarque-2005#p108; E070-2006#10.9; Javeriana-PROSOFI-2013#p26,corpus
+trazo y replanteo,PE+CO,replanteo,,Marcar en el terreno los ejes y muros del plano antes de excavar.,AcerosArequipa-Maestros#p34; Javeriana-PROSOFI-2013#p24,corpus
+zanja,PE+CO,excavación de cimientos,,Hueco largo en el suelo donde se vacía el cimiento.,AcerosArequipa-Maestros#p5; Javeriana-PROSOFI-2013#p20,corpus
+mezcladora,PE+CO,mezcladora de concreto,,Máquina que mezcla el concreto; en obra le dicen trompo.,AcerosArequipa-Maestros#p31; Javeriana-PROSOFI-2013#p18,corpus
+dosificación,PE+CO,dosificación,,"Proporciones de cemento, arena, piedra y agua de una mezcla.",AcerosArequipa-Maestros#p12; AIS-LARED-2001#p21; NSR10-TituloE#E.3.3,corpus
+cochera,PE,estacionamiento,,Espacio para el carro; su portón grande quita muros en la fachada.,MVCS-Kuroiwa-2016#p78,corpus
+garaje,CO,parqueadero / garaje,garaje,Espacio para el carro en el primer piso; la puerta ancha deja la fachada sin muros.,Javeriana-PROSOFI-2013#p10; NSR10-TituloA#A.2.5,corpus
+parqueadero,CO,parqueadero,,Nombre colombiano del espacio para estacionar.,Javeriana-PROSOFI-2013#p12,corpus
+azotea,PE,azotea (techo transitable),azotea,Techo plano usado como terraza o tendedero; el tanque y parapetos pesan sobre los muros.,AcerosArequipa-Maestros#p11; E030-2026#3,corpus
+terraza,CO,terraza (cubierta transitable),,Placa de techo usable; a menudo se convierte después en un piso más.,CMN-2018#p95,corpus
+aires,CO,derecho de construir sobre la terraza (pisos futuros),,Espacio sobre la casa que el dueño vende o reserva para que se construya otra vivienda encima.,https://repository.eafit.edu.co/server/api/core/bitstreams/a539e1f2-3efd-458e-a944-f89678478f68/content,web
+segundo piso,PE+CO,segundo nivel,,Planta superior; sus muros deben quedar sobre los del primer piso.,AcerosArequipa-Maestros#p7; E070-2006#12.1; AIS-LARED-2001#p19; NSR10-TituloE#E.1.2-a,corpus
+levantar otro piso,PE+CO,ampliación vertical,,Agregar pisos a una casa ya construida; puede superar el alcance de 1–2 pisos y exige ingeniero.,MVCS-Kuroiwa-2016#p23; Decreto-945-2017#p1,corpus
+tanque elevado,PE+CO,tanque elevado,tanque,Depósito de agua sobre el techo; agrega peso que el sismo mueve.,MVCS-Kuroiwa-2016#p47; E030-2026#7.3; Decreto-945-2017#p17; NSR10-TituloE#E.1.3-b,corpus
+tienda o local,PE+CO,uso mixto (comercio en primer piso),,"Negocio en el primer piso, que suele abrir la fachada y quitar muros.",PUCP-SENCICO-2005#p58; E070-2006#4; CMN-2018#p102; NSR10-TituloE#E.1.1,corpus
+licencia de edificación,PE,licencia de edificación (Ley 29090),,Permiso municipal para construir; se tramita con planos firmados por profesionales.,Swisscontact-Construya-2023#p9,corpus
+licencia de construcción,CO,licencia de construcción,licencia de construcción,Permiso que otorga la curaduría o la oficina de planeación para construir.,Decreto-945-2017#p6; NSR10-TituloE#E.2.1,corpus
+curaduría,CO,curador urbano,curador,Entidad que estudia y aprueba licencias de construcción en las ciudades.,Decreto-945-2017#p43; NSR10-TituloA#A.2.10-b,corpus
+municipalidad,PE,municipalidad distrital,,Gobierno local que otorga la licencia de edificación.,MVCS-Kuroiwa-2016#p91,corpus
+planos,PE+CO,planos de arquitectura y estructuras,planos,"Dibujos con medidas de la casa; los de estructuras indican muros, columnas y refuerzo.",AcerosArequipa-Maestros#p6; E070-2006#2.4; AIS-LARED-2001#p30; NSR10-TituloE#E.6.2,corpus
+ingeniero,PE,ingeniero civil colegiado (CIP),ingeniero civil,Profesional habilitado que diseña o revisa la estructura y firma los planos.,AcerosArequipa-Maestros#p2; E070-2006#5.3,corpus
+ingeniero,CO,ingeniero civil con matrícula profesional,,Profesional con matrícula que diseña la estructura y firma los planos.,AIS-LARED-2001#p3,corpus
+maestro de obra,PE+CO,maestro de obra,,Persona con experiencia que dirige a los albañiles en obra; no reemplaza al ingeniero.,AcerosArequipa-Maestros#p2; Minvivienda-Rural-2026#p10,corpus
+albañil,PE+CO,albañil (oficial),,Trabajador que levanta muros y hace mezclas en obra.,AcerosArequipa-Maestros#p3; E070-2006#1.1; AIS-LARED-2001#p134,corpus
+autoconstrucción,PE+CO,autoconstrucción,,"Vivienda construida por el propio dueño o su familia, a menudo sin asistencia técnica.",Mosqueira-Tarque-2005#p25; Javeriana-PROSOFI-2013#p3,corpus
+supervisión,PE,supervisión de obra,supervisión,Control de un profesional que revisa que la obra siga los planos.,Mosqueira-Tarque-2005#p137; E030-2026#6,corpus
+interventoría,CO,interventoría / supervisión técnica,supervisión técnica,Revisión de un profesional independiente durante la construcción.,Decreto-945-2017#p14; NSR10-TituloE#E.6.1,corpus
+muro picado,PE,muro con canaletas para instalaciones,picará,Muro al que se le abren canales con cincel para tuberías; E.070 lo prohíbe en muros portantes.,AcerosArequipa-Maestros#p15; E070-2006#2.6,corpus
+regata,CO,canal para instalaciones en el muro,,Canal que se abre en el muro para pasar tubos; debilita el muro de carga.,AIS-LARED-2001#p59,corpus
+tubería en el muro,PE+CO,instalaciones embebidas en muros,instalaciones,Tubos de agua o luz dentro del muro portante; las normas los limitan.,AcerosArequipa-Maestros#p15; E070-2006#2.4; AIS-LARED-2001#p5; NSR10-TituloE#E.2.3,corpus
+pandereta en muro portante,PE,uso de unidad tubular en muro portante,tubular,"Error frecuente: levantar muros que cargan con ladrillo pandereta, que se rompe frágil en el sismo.",AcerosArequipa-Maestros#p7; E070-2006#3.22,corpus
+columna sin estribos,PE+CO,columna sin refuerzo transversal suficiente,estribos,Columna con pocos o ningún estribo; las barras se pandean y la columna falla en el sismo.,AcerosArequipa-Maestros#p6; E070-2006#4; AIS-LARED-2001#p16; NSR10-TituloE#E.2.2,corpus
+cangrejera,PE,cangrejera (vacíos en el concreto),cangrejera,Huecos en el concreto por mala compactación que dejan el fierro expuesto.,AcerosArequipa-Maestros#p15; E070-2006#10.9,corpus
+hormiguero,CO,hormigueo (vacíos en el concreto),,Vacíos en el concreto mal vibrado donde se ve la piedra o el acero.,AIS-LARED-2001#p22,corpus
+fierro oxidado,PE+CO,corrosión del refuerzo,,Acero con óxido por falta de recubrimiento o humedad; pierde resistencia.,AcerosArequipa-Maestros#p38; E070-2006#7.1; AIS-LARED-2001#p153,corpus
+grieta,PE+CO,fisura,fisura,Rotura del muro o del concreto; su forma y tamaño indican si es grave.,AcerosArequipa-Maestros#p21; E070-2006#23.2; AIS-LARED-2001#p8; NSR10-TituloE#E.7.4,corpus
+rajadura,PE,fisura,fisura,Nombre común en Perú para una grieta en el muro.,AcerosArequipa-Maestros#p8; E070-2006#23.2,corpus
+muro sin columnas,PE+CO,muro no confinado,,Muro de ladrillo sin columnas ni vigas a su alrededor; muy vulnerable en el sismo.,AcerosArequipa-Maestros#p10; COSUDE-Construir-mejor#p4,corpus
+salitre,PE,eflorescencia (sales),,Manchas blancas de sal que salen con la humedad y dañan el ladrillo y el mortero.,AcerosArequipa-Maestros#p38,corpus
+humedad en el muro,PE+CO,humedad por capilaridad,,Agua que sube del suelo por el muro; se evita con sobrecimiento o impermeabilización.,AcerosArequipa-Maestros#p5; E070-2006#13.3; AIS-LARED-2001#p20; NSR10-TituloE#E.1.2-a,corpus
+columna de amarre,CO,columna de amarre,columna de amarre,Nombre NSR-10 de la columna de concreto reforzado embebida en el muro que lo confina.,UNGRD-2021#p23; NSR10-TituloE#E.1.2-a,corpus
+cuchilla,CO,culata,culata,Otro nombre de la culata: muro triangular entre dinteles y la pendiente de la cubierta.,UNGRD-2021#p62; NSR10-TituloE#E.1.2-a,corpus
+recebo,CO,recebo (relleno granular compactado),recebo,Material granular seleccionado que se compacta entre el suelo natural y el piso.,AIS-LARED-2001#p26; NSR10-TituloE#E.1.2-a,corpus
+muro de rigidez,CO,muro de rigidez,muros de rigidez,"Muro que resiste fuerzas laterales del sismo; si va transversal a los de carga, también los arriostra.",NSR10-TituloE#E.1.2-a,corpus
+chicotes / mechas,PE,anclaje de varillas en conexión a ras,chicotes,Varillas cortas que atraviesan la junta muro-columna cuando el muro no es dentado.,SENCICO-Comentarios-E070-cap4#p8; E070-2006#11.2,corpus
+retiro,CO,retiro,retiro,Espacio libre obligatorio entre la construcción y el lindero o entre dos construcciones.,AIS-LARED-2001#p150; NSR10-TituloE#E.1.2-b,corpus
+solera,CO,solera (remate del muro bajo la cubierta),solera,En Colombia la solera es el remate del muro donde apoya la cubierta; en Perú es la viga de confinamiento.,Decreto-945-2017#p32; NSR10-TituloE#E.1.2-a,corpus
+repello,CO,revoque,revoque,Capa de mortero aplicada sobre el muro; otro nombre del pañete.,CMN-2018#p7; NSR10-TituloE#E.1.2-a,corpus
+malla de cimentación,CO,malla de cimentación,malla de cimentación,Vigas de cimentación que forman anillos cerrados en planta bajo todos los muros.,UNGRD-2021#p39; NSR10-TituloE#E.1.2-a,corpus
+bahareque,CO,bahareque encementado,bahareque,"Muro de guadua o madera recubierto de mortero; sistema distinto, regulado en otros capítulos del Título E.",Decreto-945-2017#p34; NSR10-TituloE#E.1.1,corpus
+mampostería,PE,albañilería,albañilería,En Perú la norma dice albañilería donde en Colombia se dice mampostería.,AcerosArequipa-Maestros#p46; E070-2006#1.1,corpus
+albañilería,CO,mampostería,mampostería,En Colombia la norma dice mampostería donde en Perú se dice albañilería.,CMN-2018#p5; NSR10-TituloE#E.1.1,corpus
+contrapiso,PE,falso piso / contrapiso,,Capa de mortero que nivela el piso antes del acabado.,AcerosArequipa-Maestros#p28,corpus
+empalme,CO,empalme por traslapo,empalme,Tramo donde dos varillas se superponen para dar continuidad al refuerzo.,AIS-LARED-2001#p9; NSR10-TituloE#E.4.3,corpus
+muro no portante,PE,muro no portante,muro no portante,"Muro que solo carga su peso y empujes perpendiculares, como parapetos y cercos.",Swisscontact-Construya-2025#p30; E070-2006#3.16,corpus
+King Kong industrial,PE,ladrillo King Kong industrial,King Kong Industrial,"Ladrillo King Kong fabricado en planta, más resistente y uniforme que el artesanal.",E070-2006#13.9,corpus
+ladrillo rejilla,PE,unidad de arcilla tipo rejilla,Rejilla Industrial,"Ladrillo industrial de arcilla con muchas perforaciones pequeñas, usado en muros portantes.",E070-2006#13.9,corpus
+aula / colegio / escuela,PE,edificación educativa (categoría A2),instituciones educativas,"Local de enseñanza; la E.030 lo clasifica como edificación esencial, no como vivienda.",E030-2026#19.1,corpus
+pared del vecino / muro del vecino,CO,muro medianero,medianeros,"Muro compartido o pegado a la vivienda vecina; el Título E pide junta sísmica entre viviendas contiguas, sin muros medianeros.",NSR10-TituloE#E.1.3-b,corpus
+casas,CO,viviendas de un programa,programas de viviendas,"Varias casas construidas juntas forman un programa de viviendas; el alcance del Título E depende de cuántas son.",Decreto-945-2017#p34; NSR10-TituloE#E.1.1,corpus
+aceleración / aceleración de diseño,CO,coeficiente de aceleración pico efectiva,Aa,"Qué tan fuerte puede sacudir el sismo de diseño en el municipio; el valor sale del Apéndice A-4.",NSR10-TituloA#A.2.2; NSR10-TituloE#E.3.6,corpus

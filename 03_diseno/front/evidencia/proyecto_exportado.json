@@ -1,0 +1,562 @@
+{
+ "version": 1,
+ "pais": "CO",
+ "ubicacion": {
+  "departamento": "Huila",
+  "municipio": "Neiva"
+ },
+ "pisos": 2,
+ "uso": "vivienda",
+ "tipologia": "mamposteria_confinada",
+ "niveles": {
+  "1": {
+   "altura_libre": 2.4,
+   "t": 0.15
+  },
+  "2": {
+   "altura_libre": 2.4,
+   "t": 0.15
+  }
+ },
+ "diafragmas": {
+  "1": [
+   {
+    "contorno": [
+     [
+      -0.07,
+      -0.07
+     ],
+     [
+      6.08,
+      -0.07
+     ],
+     [
+      6.08,
+      8.07
+     ],
+     [
+      -0.07,
+      8.07
+     ]
+    ]
+   }
+  ],
+  "2": [
+   {
+    "contorno": [
+     [
+      -0.07,
+      -0.07
+     ],
+     [
+      6.08,
+      -0.07
+     ],
+     [
+      6.08,
+      8.07
+     ],
+     [
+      -0.07,
+      8.07
+     ]
+    ]
+   }
+  ]
+ },
+ "muros": [
+  {
+   "id": "P1-S.1",
+   "piso": 1,
+   "x0": 0,
+   "y0": 0,
+   "x1": 2.5,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-S.2",
+   "piso": 1,
+   "x0": 3.5,
+   "y0": 0,
+   "x1": 4.3,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-S.3",
+   "piso": 1,
+   "x0": 5.5,
+   "y0": 0,
+   "x1": 6,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-N.1",
+   "piso": 1,
+   "x0": 0,
+   "y0": 8,
+   "x1": 1.5,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-N.2",
+   "piso": 1,
+   "x0": 2.7,
+   "y0": 8,
+   "x1": 6,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-O.1",
+   "piso": 1,
+   "x0": 0,
+   "y0": 0,
+   "x1": 0,
+   "y1": 1.2,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-O.2",
+   "piso": 1,
+   "x0": 0,
+   "y0": 2.2,
+   "x1": 0,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-E",
+   "piso": 1,
+   "x0": 6,
+   "y0": 0,
+   "x1": 6,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-M1.1",
+   "piso": 1,
+   "x0": 0,
+   "y0": 4,
+   "x1": 3.4,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-M1.2",
+   "piso": 1,
+   "x0": 4.3,
+   "y0": 4,
+   "x1": 6,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-M2",
+   "piso": 1,
+   "x0": 3,
+   "y0": 4,
+   "x1": 3,
+   "y1": 8,
+   "estructural": true,
+   "origen": "usuario"
+  },
+  {
+   "id": "P2-S.1",
+   "piso": 2,
+   "x0": 0,
+   "y0": 0,
+   "x1": 2.4,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P2-S.2",
+   "piso": 2,
+   "x0": 3.6,
+   "y0": 0,
+   "x1": 6,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P2-N",
+   "piso": 2,
+   "x0": 0,
+   "y0": 8,
+   "x1": 6,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P2-O",
+   "piso": 2,
+   "x0": 0,
+   "y0": 0,
+   "x1": 0,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P2-E",
+   "piso": 2,
+   "x0": 6,
+   "y0": 0,
+   "x1": 6,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P2-M1.1",
+   "piso": 2,
+   "x0": 0,
+   "y0": 4,
+   "x1": 1,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "P2-M1.2",
+   "piso": 2,
+   "x0": 1.9,
+   "y0": 4,
+   "x1": 6,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  }
+ ],
+ "vanos": [
+  {
+   "id": "P1-V1",
+   "piso": 1,
+   "tipo": "puerta",
+   "x0": 2.5,
+   "y0": 0,
+   "x1": 3.5,
+   "y1": 0,
+   "alto": 2.1,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-V2",
+   "piso": 1,
+   "tipo": "ventana",
+   "x0": 4.3,
+   "y0": 0,
+   "x1": 5.5,
+   "y1": 0,
+   "alto": 1.2,
+   "origen": "cota"
+  },
+  {
+   "id": "P1-V3",
+   "piso": 1,
+   "tipo": "ventana",
+   "x0": 1.5,
+   "y0": 8,
+   "x1": 2.7,
+   "y1": 8,
+   "alto": 1.2,
+   "origen": "usuario"
+  },
+  {
+   "id": "P1-V5",
+   "piso": 1,
+   "tipo": "puerta",
+   "x0": 0,
+   "y0": 1.2,
+   "x1": 0,
+   "y1": 2.2,
+   "alto": 2.1,
+   "origen": "usuario"
+  },
+  {
+   "id": "P1-V4",
+   "piso": 1,
+   "tipo": "puerta",
+   "x0": 3.4,
+   "y0": 4,
+   "x1": 4.3,
+   "y1": 4,
+   "alto": 2.1,
+   "origen": "cota"
+  },
+  {
+   "id": "P2-V1",
+   "piso": 2,
+   "tipo": "ventana",
+   "x0": 2.4,
+   "y0": 0,
+   "x1": 3.6,
+   "y1": 0,
+   "alto": 1.2,
+   "origen": "cota"
+  },
+  {
+   "id": "P2-V2",
+   "piso": 2,
+   "tipo": "puerta",
+   "x0": 1,
+   "y0": 4,
+   "x1": 1.9,
+   "y1": 4,
+   "alto": 2.1,
+   "origen": "cota"
+  }
+ ],
+ "vanos_revisados": true,
+ "columnas": [
+  {
+   "piso": 1,
+   "x": 0,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 6,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 0,
+   "y": 8,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 6,
+   "y": 8,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 3,
+   "y": 8,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 0,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 6,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 3,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 2.5,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 3.5,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 4.3,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 5.5,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 1.5,
+   "y": 8,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 2.7,
+   "y": 8,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 0,
+   "y": 1.2,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 0,
+   "y": 2.2,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 3.4,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 4.3,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 0,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 6,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 0,
+   "y": 8,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 6,
+   "y": 8,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 0,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 6,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 2.4,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 3.6,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 1,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  },
+  {
+   "piso": 2,
+   "x": 1.9,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.15,
+   "origen": "usuario"
+  }
+ ],
+ "supuestos": [
+  "Prototipo de front: contorno de losa igual a la envolvente exterior de los muros"
+ ],
+ "tipo_cubierta": "liviana",
+ "declaraciones": {
+  "A8": "si"
+ }
+}

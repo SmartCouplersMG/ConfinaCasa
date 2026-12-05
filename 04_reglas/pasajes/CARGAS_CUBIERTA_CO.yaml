@@ -1,0 +1,495 @@
+# Cargas, Colombia: avalúo de cargas de una vivienda de mampostería confinada de 1–2 pisos con cubierta liviana a dos
+# aguas (teja termoacústica sobre correas de tubo de acero). NSR-10 Título B (Decreto 926 de 2010).
+# Documento: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf (edición oficial del Drive, sha256 a45d7e1e74ef442f…).
+# Página impresa B-n = página PDF n + 6 (verificado en las págs. PDF 11, 12, 13, 15–22 y 24).
+# LICENCIA: texto oficial del Reglamento (Decreto 926/2010, Ley 400/1997), publicable; se transcriben solo extractos.
+# VERSIÓN: texto de 2010 + Decreto 092 de 2011 (págs. PDF 11–14 del decreto: reescribe B.2.4.2 completo, la Tabla
+# B.4.2.1-2 y cambia "15°" por "15%" en B.4.8.3.2). El texto vigente aplica esos cambios y el de 2010 queda en
+# texto_original_2010.
+# Decretos revisados (búsqueda de numerales B.2.3, B.2.4, B.3, B.4.2, B.4.8 en la capa de texto y lectura de la
+# imagen de cada página con coincidencias): D.092/2011 (págs. 11–14: cambios arriba; B.2.3.2.2 cambia pero no se
+# transcribe; B.4.5.2 corrige una ecuación de reducción que no se usa aquí), D.340/2012 (pág. 5: solo menciona B.2.3 y
+# B.2.4 en la tabla de viento de la Figura B.6.4-1 y reescribe la ecuación B.4.5-1; no toca las combinaciones),
+# D.945/2017, D.2525/2010, D.2113/2019, D.1711/2021, D.1401/2023 y D.1580/2023 (y sus anexos): sin coincidencias en
+# estos numerales.
+# CANDIDATOS redactados por Claude el 2-dic-2026 desde las imágenes a 210 dpi (no desde la capa de texto).
+# Pendientes de verificación independiente contra imagen y de aprobación de Sergio.
+# formula_lectura: notación de Python, kN/m², kN/m, kg/m³. [...] = corte indicado de texto o filas que no hacen falta.
+# tema: M masas de materiales, D carga muerta de elementos no estructurales, A valores mínimos alternativos,
+# L carga viva de piso, R carga viva de cubierta, G granizo, K combinaciones mayoradas, S combinaciones de servicio.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloB#B.3.2-TablaB.3.2-1"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.3.2 y Tabla B.3.2-1 (extracto)"
+    tema: M
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: 15, pagina_impresa: "B-9"}
+    texto: >-
+      B.3.2 — MASAS Y PESOS DE LOS MATERIALES
+      Al calcular las cargas muertas deben utilizarse las densidades de masa reales (en kg/m3) de los materiales las
+      cuales se deben multiplicar por la aceleración de la gravedad, 9.8 m/s2, para así obtener valores de peso en
+      N/m3. En la tabla B.3.2-1 se muestran los valores de la densidad de masa en kg/m3 para los materiales de uso más
+      frecuente.
+      Tabla B.3.2-1 Masas de los materiales [extracto]
+      Material | Densidad (kg/m3)
+      Acero | 7 800
+      [...]
+      Concreto simple | 2 300
+      Concreto reforzado | 2 400
+      [...]
+      Mampostería de concreto | 2 150
+      Mampostería de ladrillo macizo | 1 850
+      Mampostería de piedra | 2 200
+      Mortero de inyección para mampostería | 2 250
+      Mortero de pega para mampostería | 2 100
+      [...]
+    formula_lectura: "peso_kN_m3 = densidad_kg_m3 * 9.8 / 1000  # p. ej. concreto reforzado 2400 -> 23.52 kN/m3; acero 7800 -> 76.44 kN/m3"
+    variables:
+      densidad_kg_m3: "densidad de masa del material, Tabla B.3.2-1 (kg/m³)"
+      peso_kN_m3: "peso unitario (kN/m³)"
+    nota_lectura: >-
+      Tabla a dos columnas de material; se extraen solo las filas útiles para vivienda de mampostería confinada.
+      La tabla no tiene fila de "mampostería de arcilla" hueca ni de "bloque de arcilla": para muros de bloque de
+      arcilla rige la Tabla B.3.4.2-4 (kN/m² por m² de muro). g = 9.8 m/s² (no 9.81). Ningún decreto revisado toca
+      B.3.2.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p015.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloB#B.3.4.1-Tablas"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.3.3, B.3.4.1, Tabla B.3.4.1-4 (completa) y Tablas B.3.4.1-1 a B.3.4.1-3 (extracto)"
+    tema: D
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: "16-17", pagina_impresa: "B-10 a B-11"}
+    texto: >-
+      B.3.3 — CARGAS MUERTAS MÍNIMAS
+      Al calcular las cargas muertas deben utilizarse las masas reales de los materiales. Debe ponerse especial
+      cuidado en determinar masas representativas en este cálculo, utilizar el peso especificado por el fabricante o
+      en su defecto deben evaluarse analítica o experimentalmente.
+      [...]
+      B.3.4.1 — ELEMENTOS NO ESTRUCTURALES HORIZONTALES — Los elementos no estructurales horizontales son aquellos cuya
+      dimensión vertical es substancialmente menor que sus dimensiones horizontales, y están aplicados, soportados,
+      fijados o anclados a las losas o a la cubierta de la edificación. Estos elementos incluyen, entre otros:
+      formaletería permanente para losas o viguetas, morteros de afinado de piso, rellenos de piso, acabados de piso,
+      rellenos en cubiertas inclinadas, elementos de cubiertas, tejas, membranas impermeables, aislamientos térmicos,
+      claraboyas, cielo raso, alistados, y ductos para servicios.
+      [Nota: Para propósitos de diseño, las cargas muertas para los elementos no estructurales horizontales se
+      consideran como cargas verticales uniformes por unidad de área de superficie o proyección horizontal, aplicada en
+      las zonas correspondientes en que se localizan tales elementos. [...] En las tablas B.3.4.1-1 a B.3.4.1-4 se dan
+      valores de cargas muertas de los materiales típicos en elementos no estructurales horizontales, los cuales
+      corresponden a valores mínimos promedio. El diseñador estructural debe tener en cuenta la posibilidad de
+      variación de estos valores debido a diferencias en los materiales locales y en la práctica constructiva.]
+      Tabla B.3.4.1-1 Cargas muertas mínimas de elementos no estructurales horizontales – Cielo raso [extracto]
+      Componente | Carga (kN/m2) m2 de área en planta
+      Canales suspendidas de acero | 0.10
+      [...]
+      Entramado metálico suspendido afinado en yeso. | 0.50
+      Fibras acústicas | 0.10
+      Pañete en yeso o concreto | 0.25
+      [...]
+      Tableros de yeso | 0.0080 (por mm de espesor)
+      Sistema de suspensión de madera. | 0.15
+      Tabla B.3.4.1-2 Cargas muertas mínimas de elementos no estructurales horizontales – relleno de pisos [extracto]
+      Arena | 0.0150 (por mm de espesor)
+      Concreto con piedra | 0.0250 (por mm de espesor)
+      [...]
+      Tabla B.3.4.1-3 Cargas muertas mínimas de elementos no estructurales horizontales – pisos [extracto]
+      Acabado de piso en concreto | 0.0200 (por mm de espesor)
+      Afinado (25 mm) sobre concreto de agregado pétreo | 1.50
+      Baldosa cerámica (20 mm) sobre 12 mm de mortero. | 0.80
+      Baldosa cerámica (20 mm) sobre 25 mm de mortero. | 1.10
+      Baldosa sobre 25 mm de mortero | 1.10
+      [...]
+      Tabla B.3.4.1-4 Cargas muertas mínimas de elementos no estructurales horizontales – cubiertas
+      Componente | Carga (kN/m2) m2 de área en planta | Carga (kgf/m2) m2 de área en planta
+      Cubierta
+      Cobre o latón | 0.05 | 5
+      Cubiertas aislantes
+        Fibra de vidrio | 0.0020 (por mm de espesor) | 2.0 (por cm de espesor)
+        Tableros de fibra | 0.0030 (por mm de espesor) | 3.0 (por cm de espesor)
+        Perlita | 0.0015 (por mm de espesor) | 1.5 (por cm de espesor)
+        Espuma de poliestireno | 0.0005 (por mm de espesor) | 0.5 (por cm de espesor)
+        Espuma de poliuretano | 0.0010 (por mm de espesor) | 1.0 (por cm de espesor)
+      Cubiertas corrugadas de asbesto-cemento | 0.20 | 20
+      Entablado de madera | 0.0060 (por mm de espesor) | 6.0 (por cm de espesor)
+      Láminas de yeso, 12 mm | 0.10 | 10
+      Madera laminada (según el espesor) | 0.0100 (por mm de espesor) | 10.0 (por cm de espesor)
+      Membranas impermeables:
+        Bituminosa, cubierta de grava | 0.25 | 25
+        Bituminosa, superficie lisa | 0.10 | 10
+        Líquido aplicado | 0.05 | 5
+        Tela asfáltica de una capa | 0.03 | 3
+      Marquesinas, marco metálico, vidrio de 10 mm | 0.40 | 40
+      Tableros de fibra, 12 mm | 0.05 | 5
+      Tableros de madera, 50 mm | 0.25 | 25
+      Tableros de madera, 75 mm | 0.40 | 40
+      Tablero metálico, calibre 20 (0.9 mm de espesor nominal) | 0.08 | 8
+      Tablero metálico, calibre 18 (1.2 mm de espesor nominal) | 0.08 | 8
+      Tablillas (shingles) de asbesto – cemento | 0.20 | 20
+      Tablillas (shingles) de asfalto | 0.10 | 10
+      Tablillas (shingles) de madera | 0.15 | 15
+      Teja de arcilla, incluyendo el mortero | 0.80 | 80
+    formula_lectura: "D_cubierta = sum(carga_i_kN_m2 for i in componentes)  # kN/m2 de área EN PLANTA; filas 'por mm' -> 0.0020*espesor_mm, etc."
+    variables:
+      carga_i_kN_m2: "carga muerta mínima del componente i según la tabla (kN/m² de área en planta)"
+      espesor_mm: "espesor del componente en las filas expresadas por mm (mm)"
+      D_cubierta: "carga muerta de elementos no estructurales de la cubierta (kN/m² en planta)"
+    nota_lectura: >-
+      Las cuatro tablas expresan la carga por m² de ÁREA EN PLANTA (no de superficie inclinada). La Tabla B.3.4.1-4
+      NO tiene fila de "teja termoacústica" (sándwich de acero o fibrocemento con aislante): no hay cifra normativa;
+      por B.3.3 debe usarse el peso del fabricante (la fila más cercana sería "Tablero metálico, calibre 20/18" =
+      0.08 kN/m² o "Cubiertas corrugadas de asbesto-cemento" = 0.20 kN/m², más el aislante por mm). Las dos filas de
+      tablero metálico (cal. 20 y cal. 18) dan ambas 0.08: así aparece en la imagen (posible errata, no corregida por
+      ningún decreto). La columna kgf/m² usa 1 kgf ≈ 0.01 kN (redondeo de la norma). Ningún decreto revisado toca
+      B.3.3 ni B.3.4.1.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p016.png, 04_reglas/pasajes/revision/NSR10-TituloB_p017.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloB#B.3.4.2-Tablas"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.3.4.2, Tabla B.3.4.2-1 (extracto), Tabla B.3.4.2-4 (filas de mampostería) y Tabla B.3.4.2-5"
+    tema: D
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: "18-19", pagina_impresa: "B-12 a B-13"}
+    texto: >-
+      B.3.4.2 — ELEMENTOS NO ESTRUCTURALES VERTICALES — Los elementos no estructurales verticales son aquellos cuya
+      dimensión vertical es substancialmente mayor que su mínima dimensión horizontal y se encuentran erguidos
+      libremente o soportados por los elementos estructurales verticales o fijados a ellos o anclados solamente a las
+      losas de entrepiso. Tales elementos incluyen, entre otros: fachadas, muros no estructurales, particiones,
+      recubrimiento de muros, enchapes, ornamentación arquitectónica, ventanas, puertas, y ductos verticales de
+      servicios. En las edificaciones en las cuales se puedan disponer particiones, se debe hacer provisión de carga
+      para ellas, ya sea que estas figuren o no, en los planos arquitectónicos.
+      Tabla B.3.4.2-1 Cargas muertas mínimas de elementos no estructurales verticales – recubrimiento de muros
+      [extracto]
+      Componente | Carga (kN/m2) por m2 de superficie vertical (multiplicar por la altura del elemento en m para
+      obtener cargas distribuidas en kN/m)
+      Baldosín de cemento | 0.80
+      [...]
+      Tableros de yeso, 12 mm | 0.10
+      [...]
+      Tabla B.3.4.2-4 Cargas muertas mínimas de elementos no estructurales verticales – muros [extracto]
+      Componente | Carga (kN/m2) por m2 de superficie vertical (multiplicar por la altura del elemento en m para
+      obtener cargas distribuidas en kN/m)
+      [...]
+      Mampostería de bloque de arcilla: | Espesor del muro (en mm) 100 150 200 250 300
+        Pañetado en ambas caras | 1.80 2.50 3.10 3.80 4.40
+        Sin pañetar | 1.30 2.00 2.60 3.30 3.90
+      Mampostería de bloque de concreto: | Espesor del muro (en mm) 100 150 200 250 300
+        Sin relleno | 1.40 1.45 1.90 2.25 2.60
+        Relleno cada 1.2 m | – 1.70 2.25 2.70 3.15
+        Relleno cada 1.0 m | – 1.80 2.30 2.80 3.30
+        Relleno cada 0.8 m | – 1.80 2.40 3.00 3.45
+        Relleno cada 0.6 m | – 2.00 2.60 3.20 3.75
+        Relleno cada 0.4 m | – 2.20 2.90 3.60 4.30
+        Todas las celdas llenas | – 3.00 4.00 5.00 6.10
+      Mampostería maciza de arcilla: | Espesor del muro (en mm) 100 150 200 250 300
+        Sin pañetar | 1.90 2.90 3.80 4.70 5.50
+      Mampostería maciza de concreto: | Espesor del muro (en mm) 100 150 200 250 300
+        Sin pañetar | 2.00 3.10 4.20 5.30 6.40
+      Tabla B.3.4.2-5 Cargas muertas mínimas de elementos no estructurales verticales – ventanas
+      Muros cortina de vidrio, entramado y marco | 0.50
+      Ventanas, vidrio, entramado y marco | 0.45
+      [Nota: Para propósitos de diseño, las cargas muertas causadas por los elementos no estructurales verticales se
+      consideran como cargas concentradas, o distribuidas por unidad de longitud del elemento no estructural. [...]
+      Para obtener las cargas muertas distribuidas en kN/m, los valores sugeridos en las tablas B.3.4.2-1 a B.3.4.2-5
+      deben multiplicarse por la altura en m del elemento no estructural vertical. [...]]
+    formula_lectura: "w_muro_kN_m = carga_kN_m2 * h_m  # carga de la Tabla B.3.4.2-4 por m2 de superficie vertical; h = altura del muro"
+    variables:
+      carga_kN_m2: "carga muerta por m² de superficie vertical, Tabla B.3.4.2-4 o -5 (kN/m²)"
+      h_m: "altura del elemento (m)"
+      w_muro_kN_m: "carga distribuida del muro (kN/m)"
+    nota_lectura: >-
+      Diferencia con lo pedido: la Tabla B.3.4.2-1 "recubrimiento de muros" NO trae pañete ni revoque (trae baldosín,
+      entablados, tableros aislantes y de yeso). El pañete solo aparece incorporado en la fila "Mampostería de bloque
+      de arcilla – Pañetado en ambas caras" de la Tabla B.3.4.2-4 (su diferencia con "Sin pañetar" es 0.50 kN/m² en
+      todos los espesores), en la Tabla B.3.4.2-2 ("Poste en madera, 50 x 100, pañete por un lado" 0.60 y "por ambos
+      lados" 2.00 kN/m²) y, para cielos, en la Tabla B.3.4.1-1 ("Pañete en yeso o concreto" 0.25 y "Pañete en entramado
+      de madera" 0.80 kN/m²) (corrección F1 de la verificación del 2-dic). En bloque de
+      concreto los rellenos no tienen valor para 100 mm (celda en blanco, transcrita "–"). Las filas de mampostería
+      maciza solo traen "Sin pañetar". Los espesores intermedios (p. ej. 120 mm) no están en la tabla: interpolar es
+      decisión del usuario, no de la norma. Estas tablas son para elementos NO estructurales; para muros confinados
+      (estructurales) se usan por analogía como peso propio (decisión pendiente de Sergio). Ningún decreto revisado
+      toca B.3.4.2.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p018.png, 04_reglas/pasajes/revision/NSR10-TituloB_p019.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloB#B.3.4.3-TablaB.3.4.3-1"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.3.4.3 y Tabla B.3.4.3-1 (fila Residencial completa)"
+    tema: A
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: 20, pagina_impresa: "B-14"}
+    texto: >-
+      B.3.4.3 — VALORES MÍNIMOS ALTERNATIVOS PARA CARGAS MUERTAS DE ELEMENTOS NO ESTRUCTURALES — En edificaciones con
+      alturas entre pisos terminados menores a 3 m, se pueden utilizar los valores mínimos de carga muerta en kN/m2 de
+      área horizontal en planta, dados en la tabla B.3.4.3-1 según el tipo de ocupación, en vez de aquellos obtenidos
+      del análisis detallado de las cargas muertas causadas por los elementos no estructurales.
+      Tabla B.3.4.3-1 Valores mínimos alternativos de carga muerta de elementos no estructurales cuando no se efectúe un
+      análisis más detallado [extracto]
+      Ocupación | | Fachada y particiones (kN/m2) m2 de área en planta | Afinado de piso y cubierta (kN/m2) m2 de área en
+      planta | Fachada y particiones (kgf/m2) | Afinado de piso y cubierta (kgf/m2)
+      [...]
+      Residencial | Fachada y particiones de mampostería. | 3.0 | 1.6 | 300 | 160
+      Residencial | Fachada y particiones livianas. | 2.0 | 1.4 | 200 | 140
+      [...]
+    formula_lectura: "D_noestr = (3.0 + 1.6) if particiones_mamposteria else (2.0 + 1.4)  # kN/m2 en planta; solo si altura entre pisos terminados < 3 m"
+    variables:
+      particiones_mamposteria: "True si fachada y particiones son de mampostería"
+      D_noestr: "carga muerta alternativa de elementos no estructurales (kN/m² en planta)"
+    nota_lectura: >-
+      Condición de uso: alturas entre pisos terminados MENORES a 3 m. Es alternativa al avalúo detallado, no se suma a
+      él. La columna "Afinado de piso y cubierta" mezcla ambos conceptos: no está claro si para un piso cuya parte
+      superior es cubierta liviana (no losa) aplica el 1.6 completo; queda como duda. Ningún decreto revisado toca
+      B.3.4.3.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p020.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloB#B.4.2.1-Tablas"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.4.1.2, B.4.2.1, Tabla B.4.2.1-1 (fila Residencial) y Tabla B.4.2.1-2 (completa, texto del D.092/2011)"
+    tema: R
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: "21-22", pagina_impresa: "B-15 a B-16"}
+    fuente_modificacion: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: 13, pagina_impresa: "10/97"}
+    texto: >-
+      B.4.1.2 — Las cargas vivas en las cubiertas son aquellas causadas por:
+      (a) Los materiales, equipos y trabajadores utilizados en el mantenimiento de la cubierta y
+      (b) Las causadas por objetos móviles, tales como materas u otros objetos decorativos, y por las personas que
+      tengan acceso a ellas.
+      [...]
+      B.4.2.1 — CARGAS VIVAS REQUERIDAS — Las cargas vivas que se utilicen en el diseño de la estructura deben ser las
+      máximas cargas que se espera ocurran en la edificación debido al uso que ésta va a tener. En ningún caso estas
+      cargas vivas pueden ser menores que las cargas vivas mínimas que se dan en las tablas B.4.2.1-1 y B.4.2.1-2.
+      Tabla B.4.2.1-1 Cargas vivas mínimas uniformemente distribuidas [extracto]
+      Ocupación o uso | | Carga uniforme (kN/m2) m2 de área en planta | Carga uniforme (kgf/m2)
+      [...]
+      Residencial | Balcones | 5.0 | 500
+      Residencial | Cuartos privados y sus corredores | 1.8 | 180
+      Residencial | Escaleras | 3.0 | 300
+      [...]
+      Tabla B.4.2.1-2 Cargas vivas mínimas en cubiertas, azoteas y terrazas
+      Tipo de cubierta | Carga uniforme (kN/m2) m2 de área en planta | Carga uniforme (kgf/m2) m2 de área en planta
+      (A) Cubiertas, azoteas y terrazas planas con acceso totalmente limitado al personal de mantenimiento y a través de
+      un acceso (puerta, reja, o trampa) que permanezca siempre cerrada con llave, u otro elemento de seguridad
+      equivalente, que esté bajo custodia y responsabilidad del propietario del inmueble o de su administrador. Esta
+      limitación debe quedar consignada en el reglamento de copropiedad cuando se trata de copropiedades. Cualquier
+      modificación a este tipo de acceso requiere licencia de construcción y constituirá un cambio de uso con las
+      implicaciones correspondientes. | 1.80 | 180
+      (B) Cubiertas, azoteas y terrazas a las cuales haya acceso al público o los usuarios de la edificación sin
+      restricción (véanse las Notas 2 y 3) | la misma del resto de la edificación (Nota-1) | la misma del resto de la
+      edificación (Nota-1)
+      (C) Cubiertas, azoteas y terrazas con acceso únicamente desde un bien privado según la licencia de construcción y
+      el reglamento de copropiedad (véanse las Notas 2 y 3) | La misma correspondiente en la Tabla B.4.2.1-1 del espacio
+      desde el cual se les da acceso (Nota-4) | La misma correspondiente en la Tabla B.4.2.1-1 del espacio desde el cual
+      se les da acceso (Nota-4)
+      (D) Cubiertas, azoteas y terrazas autorizadas en la licencia de construcción y el reglamento de copropiedad como
+      elementos comunales recreativos, o como jardines comunales de cubierta, o para reuniones públicas o privadas
+      (véanse las Notas 2 y 3) | 5.00 | 500
+      (E) Cubiertas inclinadas con más de 15° de pendiente en estructura metálica o de madera con imposibilidad física
+      de verse sometidas a cargas superiores a la aquí estipulada | 0.35 | 35
+      (F) Cubiertas inclinadas con pendiente de 15° o menos en estructura metálica o de madera con imposibilidad física
+      de verse sometidas a cargas superiores a la aquí estipulada y sin posibilidad alguna de acceso a personas
+      diferentes del personal de mantenimiento | 0.50 | 50
+      Nota-1 — La carga viva de la cubierta del caso (B) no debe ser menor que el máximo valor de las cargas vivas
+      usadas en el resto de la edificación, y cuando ésta tenga uso mixto, tal carga debe ser la mayor de las cargas
+      vivas correspondientes a los diferentes usos. Esta carga viva no puede ser menor que la correspondiente de la
+      Tabla B.4.2.1-1.
+      Nota-2 — Los elementos de jardinería, tales como materas, tierra para plantar elementos vegetales, elementos
+      decorativos en mampostería y otros materiales, enchapes, baldosas y acabados de piso y las correspondientes
+      impermeabilizaciones y sus pendientados, toldos (permanentes o móviles) y otros elementos similares no están
+      comprendidos dentro de la carga viva especificada y deben tenerse en cuenta independientemente en el cómputo de
+      las cargas muertas.
+      Nota-3 — En el caso que como parte de la cubierta se dispongan balcones interiores o exteriores, estos deben
+      diseñarse para la carga viva correspondiente, la cual no puede ser menor que la especificada para balcones en la
+      Tabla B.4.2.1-1.
+      Nota-4 — Si el acceso es a través de un corredor o una escalera, el diseño del corredor o la escalera, o ambos,
+      debe realizarse para la carga correspondiente de la Tabla B.4.2.1-1. La cubierta, azotea o terraza se debe
+      diseñar, como mínimo, para la misma carga viva del espacio que se encuentra hacia el interior inmediatamente
+      después del corredor o la escalera de acceso.
+    texto_original_2010: >-
+      Tabla B.4.2.1-2 Cargas vivas mínimas en cubiertas: "Cubiertas, Azoteas y Terrazas | la misma del resto de la
+      edificación (Nota-1)"; "Cubiertas usadas para jardines de cubierta o para reuniones | 5.00"; "Cubiertas inclinadas
+      con más de 15° de pendiente en estructura metálica o de madera con imposibilidad física de verse sometidas a
+      cargas superiores a la aquí estipulada | 0.35"; "Cubiertas inclinadas con pendiente de 15° o menos en estructura
+      metálica o de madera con imposibilidad física de verse sometidas a cargas superiores a la aquí estipulada | 0.50".
+      Nota-1 — "La carga viva de la cubierta no debe ser menor que el máximo valor de las cargas vivas usadas en el resto
+      de la edificación, y cuando esta tenga uso mixto, tal carga debe ser la mayor de las cargas vivas correspondientes
+      a los diferentes usos." (no tenía casos A, C ni Notas 2–4).
+    formula_lectura: "Lr = 0.35 if pendiente_grados > 15 else 0.50  # kN/m2 en planta; solo casos (E)/(F): cubierta inclinada en estructura metálica o de madera, sin posibilidad física de más carga; (F) además sin acceso salvo mantenimiento.  L_piso_residencial = 1.8; L_escalera = 3.0; L_balcon = 5.0"
+    variables:
+      pendiente_grados: "inclinación de la cubierta (grados sexagesimales)"
+      Lr: "carga viva mínima de cubierta (kN/m² de área en planta)"
+    nota_lectura: >-
+      El PDF del corpus trae la tabla de 2010; el texto vigente es el del D.092/2011 (pág. 13 del decreto, cambios en
+      rojo). Para la cubierta del caso (teja termoacústica sobre correas de tubo de acero, a dos aguas): casos (E) o
+      (F): Lr = 0.35 kN/m² si la pendiente es MAYOR de 15° (26.8 %), 0.50 kN/m² si es de 15° o menos. Ojo: aquí el
+      umbral sigue en GRADOS (15°), mientras que el D.092 cambió el del granizo (B.4.8.3.2) a 15 %; no son el mismo
+      umbral (15 % ≈ 8.5°). La condición "imposibilidad física de verse sometidas a cargas superiores" es una
+      calificación del diseñador; si no se cumple, la cubierta cae en (A), (B) o (C) (≥ 1.8 kN/m²). Fila Residencial
+      de la Tabla B.4.2.1-1 sin cambios por decreto (el D.092 la nombra solo en las notas de la Tabla B.4.2.1-2).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p021.png, 04_reglas/pasajes/revision/NSR10-TituloB_p022.png, 04_reglas/pasajes/revision/Decreto-092-2011_p013_TituloB.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloB#B.4.8.3"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.4.8.3 (B.4.8.3.1 y B.4.8.3.2, este último con el D.092/2011)"
+    tema: G
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: 24, pagina_impresa: "B-18"}
+    fuente_modificacion: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: 14, pagina_impresa: "11/97"}
+    texto: >-
+      B.4.8.3 — CARGA DE GRANIZO
+      B.4.8.3.1 — Las cargas de granizo, G, deben tenerse en cuenta en las regiones del país con más de 2 000 metros de
+      altura sobre el nivel del mar o en lugares de menor altura donde la autoridad municipal o distrital así lo exija.
+      B.4.8.3.2 — En los municipios y distritos donde la carga de granizo deba tenerse en cuenta, su valor es de 1.0
+      kN/m2 (100 kgf/m2). Para cubiertas con una inclinación mayor a 15% este valor puede reducirse a 0.5 kN/m2 (50
+      kgf/m2).
+    texto_original_2010: >-
+      B.4.8.3.2: "[...] Para cubiertas con una inclinación mayor a 15° este valor puede reducirse a 0.5 kN/m2 (50
+      kgf/m2)." El D.092/2011 dice: "En B.4.8.3.2 La pendiente de 15° debe cambiarse por 15%."
+    formula_lectura: "G = 0.0 if not (altitud_msnm > 2000 or exige_autoridad) else (0.5 if pendiente_pct > 15 else 1.0)  # kN/m2"
+    variables:
+      altitud_msnm: "altura del sitio sobre el nivel del mar (m)"
+      exige_autoridad: "True si la autoridad municipal o distrital exige granizo por debajo de 2000 m"
+      pendiente_pct: "inclinación de la cubierta (%)"
+      G: "carga de granizo (kN/m²)"
+    nota_lectura: >-
+      Texto vigente con el cambio del D.092/2011: el umbral es 15 % (≈ 8.53°), no 15°. La norma no dice si G es por m²
+      en planta o de superficie inclinada (lectura propuesta: en planta, como las demás cargas de cubierta; decisión
+      de Sergio). "Puede reducirse" es permisivo. B.4.8.1 (pág. B-18) exige además considerar el empozamiento: con
+      cubierta inclinada sin canal interior no se transcribe aquí. G entra en las combinaciones como alternativa a Lr
+      ("Lr ó G ó Le"), no sumada. Villavicencio (altitud ~470 msnm: dato NO verificado en el corpus, no usar para decidir G) no requeriría granizo salvo exigencia municipal; Huancayo no
+      aplica (Perú).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p024.png, 04_reglas/pasajes/revision/Decreto-092-2011_p014_TituloB.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloB#B.2.4.2~duplicado-cubierta"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.2.4.2, ecuaciones B.2.4-1 a B.2.4-7 y B.2.4.2.1 a B.2.4.2.6 (texto del D.092/2011)"
+    tema: K
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: "12-13", pagina_impresa: "B-6 a B-7"}
+    fuente_modificacion: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: "11-13", pagina_impresa: "8/97 a 10/97"}
+    texto: >-
+      B.2.4.2 — COMBINACIONES BÁSICAS — El diseño de las estructuras, sus componentes y cimentaciones debe hacerse de
+      tal forma que sus resistencias de diseño igualen o excedan los efectos producidos por las cargas mayoradas en las
+      siguientes combinaciones:
+      1.4D (B.2.4-1)
+      1.2D + 1.6L + 0.5(Lr ó G ó Le) (B.2.4-2)
+      1.2D + 1.6(Lr ó G ó Le) + (1.0L ó 0.5W) (B.2.4-3)
+      1.2D + 1.0W + 1.0L + 0.5(Lr ó G ó Le) (B.2.4-4)
+      1.2D + 1.0E + 1.0L (B.2.4-5)
+      0.9D + 1.0W (B.2.4-6)
+      0.9D + 1.0E (B.2.4-7)
+      B.2.4.2.1 — Carga viva
+      Se permite reducir a 0.5 el factor de carga de carga viva L en las ecuaciones (B.2.4-3) a (B.2.4-5), excepto para
+      estacionamientos, áreas ocupadas como lugares de reunión pública y en todas las áreas donde L0 sea superior a 4.8
+      kN/m2.
+      B.2.4.2.2 — Efectos sísmicos
+      Las fuerzas sísmicas reducidas de diseño, E, utilizadas en las combinaciones B.2.4-5 y B.2.4-7 corresponden al
+      efecto, expresado en términos de fuerza, Fs, de los movimientos sísmicos de diseño prescritos en el Título A,
+      divididos por R (E = Fs/R). Cuando se trata de diseñar los miembros, el valor del coeficiente de carga que afecta
+      las fuerzas sísmicas E, es 1.0, dado que estas están prescritas al nivel de resistencia. Para la verificación de
+      las derivas obtenidas de las deflexiones horizontales causadas por el sismo de diseño, deben utilizarse los
+      requisitos del Capítulo A.6, los cuales exigen que las derivas se verifiquen para las fuerzas sísmicas Fs, sin
+      haber sido divididas por R.
+      B.2.4.2.3 — Efectos de impacto
+      Si en el diseño se toma en cuenta la resistencia a los efectos de impacto, éstos deben incluirse en L.
+      B.2.4.2.4 — Efectos auto deformantes
+      Cuando sea aplicable, los efectos estructurales de T deben considerarse en combinación con otras cargas. El factor
+      de carga para T debe establecerse considerando la incertidumbre asociada con la magnitud esperada de T, la
+      probabilidad de que el máximo efecto ocurra simultáneamente con otras cargas aplicadas, y las consecuencias
+      potencialmente adversas en caso de que el efecto T sea mayor que el supuesto. El factor de carga de T no puede ser
+      menor que la unidad (1.0).
+      B.2.4.2.5 — Cargas de fluidos
+      Cuando F esté presente, debe incluirse con el mismo factor de carga de D en las ecuaciones (B.2.4-1) a (B.2.4-5) y
+      en la ecuación (B.2.4-7).
+      B.2.4.2.6 — Empuje lateral del suelo
+      Cuando H esté presente, se debe incluir en las combinaciones de carga los factores de carga que se ajusten a lo
+      indicado en (a), (b), o (c):
+      (a) cuando H actúe solo o incremente el efecto de otras cargas, debe incluirse con un factor de carga de 1.6,
+      (b) cuando el efecto de H es permanente y contrarresta el efecto de otras cargas, debe incluirse con un factor de
+      carga de 0.9,
+      (c) cuando el efecto de H no es permanente, pero cuando está presente contrarresta el efecto de otras cargas, no
+      se debe incluir H.
+    texto_original_2010: >-
+      1.4(D + F) (B.2.4-1); 1.2(D + F + T) + 1.6(L + H) + 0.5(Lr ó G ó Le) (B.2.4-2); 1.2D + 1.6(Lr ó G ó Le) + (L ó
+      0.8W) (B.2.4-3); 1.2D + 1.6W + 1.0L + 0.5(Lr ó G ó Le) (B.2.4-4); 1.2D + 1.0E + 1.0L (B.2.4-5); 0.9D + 1.6W + 1.6H
+      (B.2.4-6); 0.9D + 1.0E + 1.6H (B.2.4-7). B.2.4.2.1 trataba E; B.2.4.2.2 permitía 0.5L en B.2.4-3, -4 y -5 (mismas
+      excepciones); B.2.4.2.3 permitía 1.3W en lugar de 1.6W si no se reducía por direccionalidad; B.2.4.2.4 permitía
+      1.4E con sismo a nivel de servicio; B.2.4.2.5 H; B.2.4.2.6 impacto; B.2.4.2.7 asentamientos y temperatura.
+    formula_lectura: "U = max(1.4*D, 1.2*D + 1.6*L + 0.5*max(Lr, G, Le), 1.2*D + 1.6*max(Lr, G, Le) + max(fL*L, 0.5*W), 1.2*D + 1.0*W + fL*L + 0.5*max(Lr, G, Le), 1.2*D + 1.0*E + fL*L, 0.9*D + 1.0*W, 0.9*D + 1.0*E)  # fL = 0.5 permitido en B.2.4-3 a -5 si L0 <= 4.8 kN/m2 y no es estacionamiento ni reunión pública; W y E con su signo (succión: 0.9D + 1.0W con W hacia arriba)"
+    variables:
+      D: "carga muerta"
+      L: "carga viva"
+      Lr: "carga viva sobre la cubierta"
+      G: "carga de granizo"
+      Le: "carga de empozamiento de agua"
+      W: "carga de viento"
+      E: "fuerzas sísmicas reducidas de diseño (Fs/R)"
+      fL: "factor de carga viva en B.2.4-3 a B.2.4-5 (1.0, o 0.5 según B.2.4.2.1)"
+    nota_lectura: >-
+      El PDF del corpus trae el texto de 2010; el D.092/2011 reescribió "en su totalidad" B.2.4.2 (pág. 11–13 del
+      decreto) y es el texto vigente aquí transcrito. El D.340/2012 (pág. 5) no lo modifica: solo cita B.2.4 en la tabla
+      de velocidades de viento de la Figura B.6.4-1. Cambios decisivos para correas de cubierta: el viento pasó de
+      1.6W/0.8W a 1.0W/0.5W (velocidades de viento ahora a nivel de resistencia), y la combinación de levantamiento es
+      0.9D + 1.0W (sin H). "Lr ó G ó Le" = se toma la que produzca el efecto más desfavorable, no la suma. La
+      formula_lectura con max() vale para efectos del mismo signo; con viento de succión hay que evaluar cada
+      combinación con su signo. B.2.4.1 (pág. B-6, sin cambios) remite a B.2.3.1 solo cuando el Reglamento exige
+      esfuerzos de trabajo.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p012.png, 04_reglas/pasajes/revision/NSR10-TituloB_p013.png, 04_reglas/pasajes/revision/Decreto-092-2011_p011_TituloB.png, 04_reglas/pasajes/revision/Decreto-092-2011_p012_TituloB.png, 04_reglas/pasajes/revision/Decreto-092-2011_p013_TituloB.png, 04_reglas/pasajes/revision/Decreto-340-2012_p005_TituloB.png]
+    duplicado_de: "NSR10-TituloB#B.2.4.2"   # SISMO_COMBINACIONES_CO.yaml, aprobado por Sergio 4-dic-2026 (decisión C1); mismo texto normativo
+    estado: duplicado
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloB#B.2.3.1"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.2.3 y B.2.3.1, ecuaciones B.2.3-1 a B.2.3-4 (extracto)"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: 11, pagina_impresa: "B-5"}
+    texto: >-
+      B.2.3 — COMBINACIONES DE CARGA PARA SER UTILIZADAS CON EL MÉTODO DE ESFUERZOS DE TRABAJO O EN LAS VERIFICACIONES
+      DEL ESTADO LIMITE DE SERVICIO
+      B.2.3.1 — COMBINACIONES BÁSICAS — Excepto cuando así se indique en la parte correspondiente a cada uno de los
+      materiales que se regulan en este Reglamento, deben tenerse en cuenta todas las cargas indicadas a continuación
+      actuando en las combinaciones que se dan. El diseño debe hacerse para la combinación que produzca el efecto más
+      desfavorable en la edificación, en su cimentación, o en el elemento estructural bajo consideración. El efecto más
+      desfavorable puede ocurrir cuando una o varias de las cargas no actúen.
+      En el presente Reglamento NSR-10, todos los materiales estructurales, con la excepción de la madera y guadua en el
+      Título G, se diseñan por el método de la resistencia y por lo tanto las combinaciones básicas de carga de la
+      presente sección B.2.3.1 no son aplicables a los materiales estructurales prescritos en el Reglamento y no deben
+      utilizarse. Se incluyen para aquellos casos especiales en los cuales el diseño se realiza por el método de los
+      esfuerzos admisibles y solo deben emplearse cuando así lo indique explícitamente el Título o Capítulo o Sección
+      correspondiente del Reglamento.
+      D + F (B.2.3-1)
+      D + H + F + L + T (B.2.3-2)
+      D + H + F + (Lr ó G ó Le) (B.2.3-3)
+      D + H + F + 0.75(L + T) + 0.75(Lr ó G ó Le) (B.2.3-4)
+      [...]
+      Deben considerarse los efectos más desfavorables de viento y de sismo tomándolos independientemente.
+    formula_lectura: "S = max(D, D + L, D + max(Lr, G, Le), D + 0.75*L + 0.75*max(Lr, G, Le))  # sin F, H ni T; servicio"
+    variables:
+      D: "carga muerta"
+      L: "carga viva"
+      Lr: "carga viva sobre la cubierta"
+      G: "carga de granizo"
+      Le: "carga de empozamiento de agua"
+    nota_lectura: >-
+      Se transcriben solo B.2.3-1 a B.2.3-4 (las que tienen D, L, Lr, G sin viento ni sismo); B.2.3-5 a B.2.3-10 se
+      omiten. Ojo de lectura: el título de B.2.3 dice que sirven para esfuerzos de trabajo O verificaciones de estado
+      límite de servicio, pero el segundo párrafo de B.2.3.1 dice que "no deben utilizarse" salvo indicación explícita
+      del Título. El Título F (F.2.12.3) habla de "combinaciones de carga de servicio aplicables" sin numerarlas: usar
+      B.2.3 para deflexiones de las correas es una lectura (decisión de Sergio). Ningún decreto revisado modifica
+      B.2.3.1 (el D.092 cambia B.2.3.2.2, grupos de uso III y IV; el D.340 solo cita B.2.3 en la tabla de viento).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p011.png]
+    estado: pendiente
+    revisado_por: null

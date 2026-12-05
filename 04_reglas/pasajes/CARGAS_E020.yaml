@@ -1,0 +1,286 @@
+# Cargas, Perú: carga muerta, pesos unitarios (Anexo 1), tabiques, carga viva de piso y de techo, reducción de carga
+# viva y combinaciones de cargas de servicio. NT E.020 Cargas (DS 011-2006-VIVIENDA).
+# CANDIDATOS redactados por Claude el 29-nov-2026; falta revisión de Sergio contra la imagen de evidencia.
+# Texto de trabajo: copia en Word 02_corpus/25_E020-2006_Cargas.pdf (estado_version: pendiente_cotejo_oficial).
+# Cotejo de cada cifra contra la compilación MVCS (02_corpus/_cotejo_E070/MVCS_RNE.pdf, E.020 en págs. PDF 206-212;
+# página impresa = PDF − 2). Todas las cifras, fórmulas y tablas se leyeron de la imagen renderizada a 200 dpi.
+# El texto es el literal de la copia de trabajo; donde la copia difiere de la MVCS se dice en nota_lectura (la MVCS es
+# la compilación oficial: ante diferencia, prevalece su lectura hasta que Sergio decida).
+# formula_lectura: la misma fórmula en notación de Python.
+# No repite pasajes existentes (no había pasajes de la E.020).
+# tema: D carga muerta (definición, materiales, tabiques), P pesos unitarios (Anexo 1), L carga viva de piso,
+# R carga viva de techo, X reducción de carga viva, K combinaciones de cargas.
+
+pasajes:
+
+  - pasaje_id: "E020-2006#2-5"
+    doc_id: E020-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "2 (Carga, Carga Muerta, Carga Viva), 3, 4 y 5"
+    tema: D
+    fuente_trabajo: {archivo: 02_corpus/25_E020-2006_Cargas.pdf, pagina_pdf: "1-2"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 206, pagina_impresa: 204}
+    texto: >-
+      Artículo 2.- DEFINICIONES
+      Carga: Fuerza u otras acciones que resulten del peso de los materiales de construcción, ocupantes y sus
+      pertenencias, efectos del medio ambiente, movimientos diferenciales y cambios dimensionales restringidos.
+      Carga Muerta.- Es el peso de los materiales, dispositivos de servicio, equipos, tabiques y otros elementos
+      soportados por la edificación, incluyendo su peso propio, que se propone sean permanentes o con una variación en
+      su magnitud, pequeña en el tiempo.
+      Carga Viva.- Es el peso de todos los ocupantes, materiales, equipos, muebles y otros elementos movibles soportados
+      por la edificación.
+      CAPÍTULO 2 CARGA MUERTA
+      Artículo 3.- MATERIALES
+      Se considerará el peso real de los materiales que conforman y de los que deberán soporta la edificación
+      calculados en base a los pesos unitarios que aparecen en el Anexo 1, pudiéndose usar pesos unitarios menores
+      cuando se justifique debidamente.
+      El peso real se podrá determinar por medio de análisis o usando los datos indicados en los diseños y catálogos de
+      los fabricantes.
+      Artículo 4.- DISPOSITIVOS DE SERVICIO Y EQUIPOS
+      Se considerará el peso de todos los dispositivos de servicio de la edificación, inclusive las tuberías, ductos y
+      equipos de calefacción y aire acondicionado, instalaciones eléctricas, ascensores, maquinaria para ascensores y
+      otros dispositivos fijos similares. El peso de todo este material se incluirá en la carga muerta.
+      El peso de los equipos con el que se amueble una zona dada, será considerado como carga viva.
+      1.1 TABIQUES
+      Se considerará el peso de todos los tabiques, usando los pesos reales en las ubicaciones que indican los planos.
+      Cuando exista tabiquería móvil, se aplicará lo indicado en el Artículo 6 (6.3).
+    nota_lectura: >-
+      Diferencias con la MVCS (p. 204): (1) la copia numera el artículo de tabiques como "1.1 TABIQUES" (error de
+      autonumeración del Word); la MVCS lo titula "Articulo 5.- TABIQUES": citar como Artículo 5. (2) Art. 3: copia
+      "deberán soporta ... pudiéndose usar pesos unitarios menores cuando se justifique"; MVCS "deberán soportar ...
+      pudiéndose emplear pesos unitarios menores cuando se justifiquen". (3) Art. 4: copia "con el que", MVCS "con los
+      que". Sin diferencia de cifras (no hay cifras). La E.020 no da una carga repartida equivalente para tabiques
+      fijos: exige su peso real en la ubicación de los planos (Art. 5); la única carga equivalente es la de tabiquería
+      móvil (6.3, en E020-2006#6.1-6.4-Tabla1).
+    evidencia: [04_reglas/pasajes/revision/E020-2006_2-5_p01.png, 04_reglas/pasajes/revision/E020-2006_2-5_p02.png, 04_reglas/pasajes/revision/E020-2006_2-6.1_MVCS_p206.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E020-2006#Anexo1"
+    doc_id: E020-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "Anexo 1 Pesos unitarios (filas para vivienda de albañilería) y losas aligeradas en una dirección"
+    tema: [D, P]
+    fuente_trabajo: {archivo: 02_corpus/25_E020-2006_Cargas.pdf, pagina_pdf: "17, 19-20"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 212, pagina_impresa: 210}
+    texto: >-
+      ANEXO 1 PESOS UNITARIOS. MATERIALES | PESO kN/m³ (Kg/m3):
+      Albañilería de: Adobe | 16,0 (1600); Unidades de albañilería cocida sólidas | 18,0 (1800); Unidades de albañilería
+      cocida huecas | 13,5 (1350).
+      Concreto Simple de: Cascote de ladrillo | 18,0 (1800); Grava | 23,0 (2300); Pómez | 16,0 (1600).
+      Concreto Armado | Añadir 1,0 (100) al peso del concreto simple.
+      Enlucido o Revoque de: Mortero de cemento | 20,0 (2000); Mortero de cal y cemento | 18,5 (1850); Mortero de cal |
+      17,0 (1700); Yeso | 10,0 (1000).
+      Materiales amontonados: Tierra seca | 16,0 (1600); Tierra saturada | 18,0 (1800).
+      Otros: Concreto asfáltico | 24,0 (2400); Ladrillo pastelero | 16,0 (1600); Locetas | 24,0 (2400); Teja artesanal |
+      16,0 (1600); Teja industrial | 18,0 (1800); Vidrios | 25,0 (2500).
+      Losas aligeradas armadas en una sola dirección de Concreto Armado. Con vigueta 0,10 m de ancho y 0,40 m entre ejes.
+      Espesor del aligerado (m) | Espesor de losa superior en metros | Peso propio kPa (kgf/m²):
+      0,17 | 0,05 | 2,8 (280);
+      0,20 | 0,05 | 3,0 (300);
+      0,25 | 0,05 | 3,5 (350);
+      0,30 | 0,05 | 4,2 (420).
+    formula_lectura: "gamma_CA = gamma_CS + 1.0  # kN/m³ (o + 100 kgf/m³);  w_aligerado = {0.17: 2.8, 0.20: 3.0, 0.25: 3.5, 0.30: 4.2}[h]  # kPa"
+    variables:
+      gamma_CS: "peso unitario del concreto simple según el agregado (kN/m³): cascote 18,0, grava 23,0, pómez 16,0"
+      gamma_CA: "peso unitario del concreto armado (kN/m³); con grava: 23,0 + 1,0 = 24,0 (cálculo, no fila de la tabla)"
+      h: "espesor total del aligerado (m), solo 0,17 / 0,20 / 0,25 / 0,30 con losa superior de 0,05 m"
+      w_aligerado: "peso propio del aligerado por m² de planta (kPa; entre paréntesis kgf/m²)"
+    nota_lectura: >-
+      Extracto: solo las filas útiles para una vivienda de albañilería (se omiten aislamientos, líquidos, maderas,
+      mampostería de piedra, materiales almacenados, metales y el resto de "Otros"). Unidades de la tabla de pesos:
+      kN/m³ y, entre paréntesis, kgf/m³ (la copia dice "Kg/m3"; la MVCS "Kgf/m³"). Las cifras de las filas extraídas
+      coinciden con la MVCS (p. 210). Diferencias de texto: copia "Unidades de albañilería cocida sólidas/huecas",
+      MVCS "Unidades de arcilla cocida sólidas/huecas"; copia "Locetas", MVCS "Losetas". No hay fila de "pisos" o
+      acabados por m²: el piso terminado se calcula con el peso unitario del material (p. ej. mortero de cemento
+      20,0 kN/m³, locetas 24,0 kN/m³, ladrillo pastelero 16,0 kN/m³) por su espesor; la norma no fija un valor de piso
+      terminado. La tabla de aligerados no trae espesores intermedios ni otro ancho o espaciamiento de vigueta: fuera
+      de esas cuatro filas la norma no lo fija (no interpolar como valor normativo). Fuera del extracto, la copia tiene
+      un error de cifra: Bronce 85,0 (5000) frente a 85,0 (8500) en la MVCS.
+    evidencia: [04_reglas/pasajes/revision/E020-2006_Anexo1_p17.png, 04_reglas/pasajes/revision/E020-2006_Anexo1_p19.png, 04_reglas/pasajes/revision/E020-2006_Anexo1_p20.png, 04_reglas/pasajes/revision/E020-2006_Anexo1_MVCS_p212.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E020-2006#6.1-6.4-Tabla1"
+    doc_id: E020-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "6.1 (con fila Viviendas de la Tabla 1 y su nota), 6.3 y 6.4"
+    tema: L
+    fuente_trabajo: {archivo: 02_corpus/25_E020-2006_Cargas.pdf, pagina_pdf: "2-4"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "206-207", pagina_impresa: "204-205"}
+    texto: >-
+      Artículo 6.- CARGA VIVA DEL PISO
+      6.1 Carga Viva Mínima Repartida. Se usará como mínimo los valores que se establecen en la Tabla 1 para los
+      diferentes tipos de ocupación o uso, valores que incluyen un margen para condiciones ordinarias de impacto. Su
+      conformidad se verificará de acuerdo a las disposiciones en Artículo 6 (6.4).
+      a) Cuando la ocupación o uso de un espacio no sea conforme con ninguno de los que figuran en la Tabla 1, el
+      proyectista determinará la carga viva justificándola ante las autoridades competentes.
+      b) Las cargas vivas de diseño deberán estar claramente indicadas en los planos del proyecto.
+      TABLA 1 CARGAS VIVAS MÍNIMAS REPARTIDAS. OCUPACIÓN O USO | CARGAS REPARTIDAS kPa (Kgf/m2): [...]
+      Baños | Igual a la carga principal del resto del área, sin que sea necesario que exceda de 3,0 (300). [...]
+      Garajes: Para parqueo exclusivo de vehículos de pasajeros, con altura de entrada menor que 2,40 m | 2,5 (250). [...]
+      Viviendas | 2,0 (200); Corredores y escaleras | 2,0 (200).
+      (*) Estas cargas no incluyen la posible tabiquería móvil
+      6.3 Tabiquería Móvil. El piso de los tabiques móviles se incluirá como carga viva equivalente uniformemente
+      repartida por metro cuadrado, con un mínimo de 0,50 kPa (50 Kgf/m²), para divisiones livianas móviles de media
+      altura y de 1,0 kPa (100 kgf/m²) para divisiones móviles de altura completa.
+      Cuando en el diseño se contemple tabiquerías móviles, deberá colocarse una nota al respecto, tanto en los planos
+      de arquitectura como en los de estructuras.
+      6.4 Conformidad. Para determinar si la magnitud de la carga viva real es conforme con la carga viva mínima
+      repartida, se hará una aproximación de la carga viva repartida real promediando la carga total que en efecto se
+      aplica sobre una región rectangular representativa de 15 m² que no tenga ningún lado menor que 3,00 m.
+    formula_lectura: "L_piso = 2.0  # kPa, Viviendas y sus corredores y escaleras;  L_baño = L_resto  # sin necesidad de exceder 3.0 kPa;  L_cochera = 2.5  # kPa, si la entrada mide < 2.40 m"
+    variables:
+      L_piso: "carga viva mínima repartida de vivienda (kPa; 2,0 kPa = 200 kgf/m²)"
+      L_resto: "carga principal del resto del área (para baños)"
+    nota_lectura: >-
+      Filas extraídas de la Tabla 1: Viviendas, su fila de corredores y escaleras, Baños y Garajes de vehículos de
+      pasajeros (cochera de la vivienda de demo). Cifras idénticas en la MVCS (p. 205). La nota (*) de la Tabla 1 va
+      ligada a "Oficinas (*)" en ambas versiones; no se refiere a Viviendas. 6.2 (carga concentrada > 5,0 kN) no se
+      extrae. Diferencias de texto en 6.3: la copia dice "El piso de los tabiques" y "divisiones móviles de altura
+      completa"; la MVCS dice "El peso de los tabiques" y "divisiones livianas móviles de altura completa". Las cifras
+      0,50 kPa (50) y 1,0 kPa (100) coinciden. La E.020 no fija una carga equivalente para tabiques fijos de
+      albañilería (Art. 5: peso real en su ubicación).
+    evidencia: [04_reglas/pasajes/revision/E020-2006_6.1-Tabla1_p02.png, 04_reglas/pasajes/revision/E020-2006_6.1-Tabla1_p03.png, 04_reglas/pasajes/revision/E020-2006_6.1-7.1_p04.png, 04_reglas/pasajes/revision/E020-2006_2-6.1_MVCS_p206.png, 04_reglas/pasajes/revision/E020-2006_Tabla1-7.1_MVCS_p207.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E020-2006#7"
+    doc_id: E020-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "7 y 7.1 a)-g)"
+    tema: R
+    fuente_trabajo: {archivo: 02_corpus/25_E020-2006_Cargas.pdf, pagina_pdf: "4-5"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 207, pagina_impresa: 205}
+    texto: >-
+      Artículo 7.- CARGA VIVA DEL TECHO. Se diseñarán los techos y las marquesinas tomando en cuenta las cargas vivas,
+      las de sismo, viento y otras prescritas a continuación.
+      7.1 Carga Viva.- Las cargas vivas mínimas serán las siguientes:
+      a) Para los techos con una inclinación hasta de 3° con respecto a al horizontal, 1,0 kPa (100 kgf/m²).
+      b) Para techos con inclinación mayor de 3°, con respecto a la horizontal 1,0 kPa (100 kgf/m²) reducida en
+      0,05 kPa (5 kgf/m²), por cada grado de pendiente por encima de 3°, hasta un mínimo de 0,50 kPa (59 kgf/m²).
+      c) Para techos curvos, 0,50 kPa (50 kgf/m²).
+      d) Para techos con coberturas livianas de planchas onduladas o plegadas, calaminas, fibrocemento, material
+      plástico, etc., cualquiera sea su pendiente, 0,30 kPa (30 kgf/m²), excepto cuando en el techo pueda haber
+      acumulación de nieve, en cuyo caso se aplicará lo indicado en el Artículo 11.
+      e) Cuando se trate de malecones o terrazas, se aplicará la carga viva correspondiente a su uso particular, según
+      se indica en la Tabla 1.
+      f) Cuando los techos tengan jardines, la carga viva mínima de diseño de las porciones con jardín será de 1,0 kPa
+      (100 kgf/m²). Excepto cuando los jardines puedan ser de uso común o público, en cuyo caso la carga viva de diseño
+      será de 4,0 kPa (400 kgf/m²).
+      El peso de los materiales del jaqrdín será considerado como carga muerta y se hará este cómputo sobre la base de
+      tierra saturada.
+      Las zonas adyacentes a las porciones con jardín serán consideradas como áreas de asamblea, a no ser que haya
+      disposiciones específicas permanentes que impidan su uso.
+      g) Cuando se coloque algún anuncio o equipo en un techo, el diseño tomará en cuenta todas las acciones que dicho
+      anuncio o equipo ocasione.
+    formula_lectura: "L_techo = 1.0 if theta <= 3 else max(1.0 - 0.05 * (theta - 3), 0.50)  # kPa, 7.1 a)-b);  L_techo = 0.50 if curvo;  L_techo = 0.30 if cobertura_liviana  # sin nieve"
+    variables:
+      theta: "inclinación del techo respecto a la horizontal (grados sexagesimales)"
+      L_techo: "carga viva mínima de techo (kPa; entre paréntesis kgf/m²)"
+    nota_lectura: >-
+      Diferencia de cifra: en 7.1 b) la copia dice "0,50 kPa (59 kgf/m²)"; la MVCS (p. 205) dice "0,50 kPa (50
+      kgf/m²)". 59 es error de la copia: 0,50 kPa = 50 kgf/m² y la MVCS es la oficial; usar 50. Resto de cifras
+      idénticas (1,0/100; 0,05/5; 0,50/50; 0,30/30; 1,0/100; 4,0/400). Errores de texto de la copia sin efecto: "a al
+      horizontal", "jaqrdín" (MVCS: "jardín"). Una azotea o terraza usada como piso toma la carga de su uso según la
+      Tabla 1 (7.1 e), p. ej. 2,0 kPa si es de vivienda; la norma no define "terraza". La reducción de Lr para techo
+      tiene piso 0,50 Lo (Art. 10 g).
+    evidencia: [04_reglas/pasajes/revision/E020-2006_6.1-7.1_p04.png, 04_reglas/pasajes/revision/E020-2006_7.1_p05.png, 04_reglas/pasajes/revision/E020-2006_Tabla1-7.1_MVCS_p207.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E020-2006#10-Tabla3"
+    doc_id: E020-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "10 y Tabla 3, limitaciones a)-h)"
+    tema: X
+    fuente_trabajo: {archivo: 02_corpus/25_E020-2006_Cargas.pdf, pagina_pdf: "7-8"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "208-209", pagina_impresa: "206-207"}
+    texto: >-
+      Artículo 10.- REDUCCION DE CARGA VIVA. Las cargas vivas mínimas repartidas indicadas en la Tabla 1 podrán
+      reducirse para el diseño, de acuerdo a la siguiente expresión:
+      Lr = Lo (0,25 + 4,6/√Ai)
+      Donde: Lr = Intensidad de la carga viva reducida. Lo = Intensidad de la carga viva sin reducir (Tabla 1).
+      Ai = Área de influencia del elemento estructural en m², que se calculará mediante: Ai = k At
+      At = Área tributaria del elemento en m². k = Factor de carga viva sorbe el elemento (ver Tabla 3).
+      TABLA 3 Factor de Carga Viva sobre el Elemento. ELEMENTO | FACTOR k:
+      Columnas y muros | 2; Vigas interiores | 2; Viga de borde | 2; Vigas en volado | 1; Vigas de borde que soportan
+      volados | 1; Tijerales principales que soportan techos livianos | 1; Losas macizas o nervadas en dos direcciones
+      | 1; Losas macizas o nervadas en una dirección | 1; Vigas prefabricadas aisladas o no conectadas monolíticamente a
+      otros elementos paralelos | 1; Vigas de acero o de madera no conectadas por corte al diafragma de piso | 1; Vigas
+      isostáticas | 1.
+      Las reducciones en la carga viva estarán sujetas a las siguientes limitaciones:
+      a) El área de influencia (Ai) deberá ser mayor que 40 m², en caso contrario no se aplicará ninguna reducción.
+      b) El valor de la carga viva reducida (Lr) no deberá ser menor que 0,5 Lo.
+      c) Para columnas o muros que soporten más de un piso deberán sumarse las áreas de influencia de los diferentes
+      pisos.
+      d) No se permitirá reducción alguna de carga viva para cálculo del esfuerzo de corte (punzonamiento) en el
+      perímetro de las columnas en estructuras de losas sin vigas.
+      e) En estacionamientos de vehículos de pasajeros no se permitirá reducir la carga viva, salvo para los elementos
+      (columnas, muros) que soporten dos o más pisos, para los cuales la reducción máxima será del 20%.
+      f) En los lugares de asamblea, bibliotecas, archivos, depósitos y almacenes, industrias, tiendas, teatros, cines y
+      en todos aquellos en los cuales la sobrecarga sea de 5 kPa (500 kgf/m²) o más, no se permitirá reducir la carga
+      viva, salvo para los elementos (columnas, muros) que soporten dos o más pisos para los cuales la reducción máxima
+      será del 20%.
+      g) El valor de la carga viva reducida (Lr), para la carga viva del techo especificada en el capítulo 7, no será
+      menos que 0,50 Lo.
+      h) Para losas en una dirección, el área tributaria (At) que se emplee en la determinación de Ai no deberá exceder
+      del producto del claro libre por un ancho de 1,5 veces el claro libre.
+    formula_lectura: "Ai = k * At  # c): sumar Ai de todos los pisos que soporta el muro;  Lr = Lo if Ai <= 40 else max(Lo * (0.25 + 4.6 / Ai**0.5), 0.5 * Lo)"
+    variables:
+      Lo: "carga viva sin reducir de la Tabla 1 (kPa)"
+      Lr: "carga viva reducida (mismas unidades que Lo)"
+      Ai: "área de influencia (m²)"
+      At: "área tributaria (m²)"
+      k: "factor de la Tabla 3 (2 para columnas y muros)"
+    nota_lectura: >-
+      La fórmula es imagen en la copia; leída de la imagen y cotejada con la MVCS (p. 206): Lr = Lo (0,25 + 4,6/√Ai),
+      la raíz afecta solo a Ai. Tabla 3 y cifras 40 m², 0,5 Lo, 20 %, 5 kPa (500), 0,50 Lo y 1,5 idénticas en la MVCS
+      (pp. 206-207). Diferencias de texto: c) copia "deberán sumarse", MVCS "deben sumarse"; g) copia "en el capítulo 7,
+      no será menos que", MVCS "en el Artículo 7, no será menor que" (la carga de techo está en el Artículo 7 del
+      Capítulo 3). "sorbe" es errata de la copia: la MVCS (pág. 208) dice "sobre". Para una vivienda de 1-2 pisos: con k = 2 un muro necesita
+      At > 20 m² acumulada entre pisos para que haya reducción; la reducción es optativa ("podrán"). Ojo: E.070 19.1b
+      pide Pm "incluyendo el 100% de sobrecarga" (E070-2006#19.1b): esa verificación no usa Lr.
+    evidencia: [04_reglas/pasajes/revision/E020-2006_10_p07.png, 04_reglas/pasajes/revision/E020-2006_10_p08.png, 04_reglas/pasajes/revision/E020-2006_10_MVCS_p208.png, 04_reglas/pasajes/revision/E020-2006_10_MVCS_p209.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E020-2006#19"
+    doc_id: E020-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "19"
+    tema: K
+    fuente_trabajo: {archivo: 02_corpus/25_E020-2006_Cargas.pdf, pagina_pdf: "14-15"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 211, pagina_impresa: 209}
+    texto: >-
+      Artículo 19.- COMBINACIÓN DE CARGAS. Excepto en los casos indicados en las normas propias de los diversos
+      materiales estructurales, todas las cargas consideradas en la presente Norma se considerará que actúan en las
+      siguientes combinaciones, la que produzca los efectos más desfavorables en el elemento estructural considerando
+      , con las reducciones, cuando sean aplicables, indicadas en el Artículo 10.
+      (1) D (2) D + L (3) D + (W o 0,70 E) (4) D + T (5) α [D + L + (W o 0,70 E)] (6) α [D + L +T]
+      (7) α [D + (W o 0,70 E) + T] (8) α [D + L + (W o 0,70 E) + T]
+      Donde: D = Carga muerta, según Capítulo 2. L = Carga viva, Capítulo 3. W = Carga de viento, según Artículo 12.
+      E = Carga de sismo, según NTE E.030 Diseño de Sismorresistente. T = Acciones por cambios de temperatura,
+      contracciones y/o deformaciones diferidas en los materiales componentes, asentamientos de apoyos o combinaciones
+      de todos ellos.
+      α = Factor que tendrá un valor mínimo de 0.75 para las combinaciones (5), (6) y (7); y de 0.67 para la
+      combinación (8). En estos casos no se permitirá un aumento de los esfuerzos admisibles.
+    formula_lectura: "combos = [D, D + L, D + 0.70*E, D + T, a1*(D + L + 0.70*E), a1*(D + L + T), a1*(D + 0.70*E + T), a2*(D + L + 0.70*E + T)]  # a1 >= 0.75, a2 >= 0.67; W en lugar de 0.70*E donde la norma dice 'W o 0,70 E'"
+    variables:
+      D: "carga muerta (Capítulo 2)"
+      L: "carga viva (Capítulo 3), con reducción del Art. 10 cuando sea aplicable"
+      E: "carga de sismo según la NTE E.030"
+      W: "carga de viento (Art. 12)"
+      T: "temperatura, contracción, deformaciones diferidas, asentamientos"
+      alfa: "factor mínimo 0,75 en (5)-(7) y 0,67 en (8)"
+    nota_lectura: >-
+      Son combinaciones de servicio para diseño por esfuerzos admisibles: la MVCS (p. 209) titula el artículo
+      "COMBINACIÓN DE CARGAS PARA DISEÑOS POR ESFUERZOS ADMISIBLES"; la copia solo "COMBINACIÓN DE CARGAS". Cifras
+      idénticas (0,70; 0,75; 0,67); la copia escribe "0.75"/"0.67" con punto y la MVCS "0,75"/"0,67". El factor 0,70
+      de E convierte el sismo de la E.030 a nivel de servicio (lectura de Claude, la norma no lo explica). Prevalecen
+      las combinaciones de la norma propia del material ("Excepto en los casos indicados en las normas propias"): para
+      albañilería, E.070 usa sus propias cargas (Pm, Pg) y no estas combinaciones; para concreto armado, la E.060 usa
+      combinaciones mayoradas (no está en el corpus).
+    evidencia: [04_reglas/pasajes/revision/E020-2006_19_p14.png, 04_reglas/pasajes/revision/E020-2006_19_p15.png, 04_reglas/pasajes/revision/E020-2006_19_MVCS_p211.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

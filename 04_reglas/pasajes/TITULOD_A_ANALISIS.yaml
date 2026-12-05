@@ -1,0 +1,400 @@
+# Análisis de mampostería confinada, Colombia: lo que haría falta del Título D (mampostería estructural,
+# Capítulo D.10 muros confinados) y del Título A (torsión accidental e irregularidades en planta) para un chequeo
+# por análisis (fuerza cortante por muro), más allá del método empírico del Título E.
+# Documentos:
+#   - Título D: G:\My Drive\03_CORPUS\01_Normas\01-NSR-10\01-Titulos\Titulo-D.pdf (74 págs., sha256 471db34074a6c61c…,
+#     metadatos: creado 20-oct-2010, Acrobat Distiller 7.0.5). En el inventario como doc 35 NSR10-TituloD desde el 4-dic-2026.
+#   - Título A: G:\My Drive\03_CORPUS\01_Normas\01-NSR-10\01-Titulos\Titulo-A.pdf (175 págs., sha256 f34bfd189e4df7a9…,
+#     el mismo archivo que el doc NSR10-TituloA del inventario, 02_corpus/09_NSR-10_Titulo-A_…pdf; texto original
+#     2010, SIN las correcciones del D.092/2011).
+#   - Decreto 092 de 2011: G:\…\02-Ley-y-Decretos\Decreto-092-del-17_01_2011.pdf (sha256 871631280fa60672…).
+# Página impresa = página PDF en ambos Títulos (verificado: D-2, D-35, D-53, D-55, D-57, D-60; A-39, A-47, A-59).
+# Ojo: el .md del Título A dice "impreso A-46" para la pág. 47; la imagen dice A-47.
+# LICENCIA: el Título D y el Título A de estos PDF no traen columna de Comentario © AIS en las páginas usadas
+# (búsqueda de "C-D." y "COMENTARIO" en el Título D: sin resultados). Todo lo transcrito es Reglamento (Decreto 926
+# de 2010) o texto de decreto, publicable.
+# VERSIÓN: Decreto 926 de 2010. Revisión de decretos (búsqueda en los .md de 02-Ley-y-Decretos de D.1.4.2, D.5.3.2,
+# D.10.3.4, D.10.7.2, D.10.7.7, D.10.3-1, D.10.7-17/18, D.5.4.x, A.3.6.7, A.3.6-2, "A.3-6", 1aP, 1bP):
+#   - D.092/2011 (pág. PDF 6, impresa 3/97) MODIFICA la Tabla A.3-6, filas 1aP y 1bP: agrega "evaluada con Ax = 1.0".
+#     Texto vigente en el pasaje; el de 2010 queda en texto_original_2010. No toca A.3.6.7.1 ni el Título D citado.
+#   - D.340/2012 modifica D.10.7.4 (ecuación D.10.7-1) y A.3.6.3/A.3.6.3.1; no toca los numerales de este archivo.
+#   - D.945/2017 toca D.1.3.1, D.2.1, D.7.2.1, D.11.4.3; no estos.
+#   - 2525/2010 (solo plazo de transitoriedad), 2113/2019, 1711/2021, 1401/2023 y 1580/2023 (y sus anexos): sin
+#     menciones de estos numerales; los anexos de 1401 y 1580 solo remiten a la "tabla A.3-6" sin cambiarla.
+#   - decreto-modificacion-nsr-10.pdf es un PROYECTO de decreto de 2021 (no vigente); no menciona estos numerales.
+#   Limitación: la búsqueda se hizo en los .md (algunos OCR); no se releyó cada decreto contra imagen.
+# Redactados por Claude el 4-dic-2026 desde las imágenes a 200 dpi (no desde la capa de texto ni los .md).
+# APROBADOS por Sergio el 4-dic-2026 (los 8). Verificación: 04_reglas/pasajes/revision/VERIFICACION_TITULOD_A.md.
+# Dudas de aplicación (N, Amv, Pu) investigadas en corpus y web el 4-dic: 03_diseno/diagonales_fem/DUDAS_TITULOD.md.
+# formula_lectura: notación de Python. Título D: N, mm, mm², MPa (salvo D.10.3-1, que la norma da en m²).
+# tema: M modelo y distribución, A área mínima de muros, R resistencia (φ, cortante), T torsión e irregularidad.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloD#D.1.4.2"
+    doc_id: NSR10-TituloD
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "D.1.4.2"
+    tema: M
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-D.pdf", pagina_pdf: 2, pagina_impresa: "D-2"}
+    texto: >-
+      D.1.4.2 — MODELO MATEMÁTICO PARA REALIZAR EL ANÁLISIS — Se puede utilizar para el análisis estructural el
+      modelo de muros en voladizo empotrados en la base y arriostrados lateralmente por los diafragmas de piso. En su
+      defecto, puede utilizarse cualquier modelo estructural alternativo compatible con el funcionamiento real de la
+      construcción ante la solicitación analizada, siempre que se garantice por evidencia experimental o teórica la
+      mejor precisión de la respuesta determinada con el modelo alternativo.
+    formula_lectura: null
+    variables: {}
+    nota_lectura: >-
+      Texto sin dificultades de lectura; ningún decreto revisado lo modifica. Es permisivo ("se puede utilizar"): no
+      fija la rigidez de cada voladizo (flexión + cortante, sección agrietada o no); eso no está en este numeral.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloD_D.1.4.2_p02.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloD#D.5.3.2"
+    doc_id: NSR10-TituloD
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "D.5.3.2, D.5.3.2.1 y D.5.3.2.2"
+    tema: M
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-D.pdf", pagina_pdf: 35, pagina_impresa: "D-35"}
+    texto: >-
+      D.5.3.2 — DISTRIBUCIÓN DE FUERZA LATERAL — Las fuerzas laterales deben distribuirse al sistema estructural de
+      acuerdo con la rigidez de los elementos y del diafragma de acuerdo con lo prescrito en el Título A del
+      Reglamento.
+      D.5.3.2.1 — Efecto de las aletas de la sección — Puede considerarse el incremento en la rigidez de los
+      elementos por el efecto de aleta en muros que se intersectan monolíticamente. El ancho efectivo de aleta a cada
+      lado (tipo T, I) no debe exceder 6 veces el espesor del muro intersectado. El ancho efectivo de aleta a un solo
+      lado (tipo L, Z, C), no debe exceder 6 veces el espesor del muro intersectado. La aleta no se deben considerar
+      en la resistencia a cortante.
+      D.5.3.2.2 — Efectos torsionales — Las cargas laterales distribuidas deben tener en cuenta los efectos
+      torsionales horizontales de asimetría en las cargas, las masas o la estructura, tal como lo establece el Título
+      A del Reglamento.
+    formula_lectura: "b_aleta_cada_lado_max = 6 * t_muro_intersectado  # T, I, L, Z, C; la aleta solo suma rigidez, no resistencia a cortante"
+    variables:
+      t_muro_intersectado: "espesor del muro intersectado (mm)"
+      b_aleta_cada_lado_max: "ancho efectivo máximo de aleta a cada lado (o a un lado en L, Z, C) (mm)"
+    nota_lectura: >-
+      Texto sin dificultades de lectura; ningún decreto revisado lo modifica. "La aleta no se deben considerar" está
+      así en el original (concordancia). El "de acuerdo con lo prescrito en el Título A" remite a A.3.6.6 y A.3.6.7
+      (ver pasaje A.3.6.7.1). La frase de aleta "a cada lado" y "a un solo lado" da el mismo límite (6 t); se copia tal
+      cual.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloD_D.5.3.2_p35.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloD#D.5.4.1-D.5.4.5"
+    doc_id: NSR10-TituloD
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "D.5.4.1, D.5.4.4.2, D.5.4.5 (D.5.4.5.1 y D.5.4.5.2)"
+    tema: R
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-D.pdf", pagina_pdf: "35-37", pagina_impresa: "D-35 a D-37"}
+    texto: >-
+      D.5.4.1 — ÁREA EFECTIVA (Ae) — El área efectiva a utilizar para el cálculo de los esfuerzos axiales debe ser la
+      suma del área mínima de contacto entre el mortero de pega y la unidad de mampostería y el área inyectada. Cuando
+      la junta de mortero sea ranurada el área efectiva debe reducirse proporcionalmente. En la mampostería confinada
+      incluye el área de los elementos de confinamiento.
+      [...]
+      D.5.4.4.2 — Ancho efectivo b para flexión paralela al plano del muro — Cuando la dirección de las fuerzas
+      horizontales es paralela al plano del muro, e inducen flexión o flexo-compresión con respecto a un eje
+      perpendicular al plano del muro, el ancho efectivo b que se debe tomar para efectos de diseñar la sección es
+      igual al ancho sólido promedio del muro. El ancho efectivo b, corresponde al área efectiva dividida por la
+      longitud horizontal del muro b = Ae/ℓw.
+      D.5.4.5 — ÁREA EFECTIVA PARA DETERMINAR ESFUERZOS CORTANTES (Amv) — El área efectiva para calcular esfuerzos
+      cortantes en muros de mampostería construidos con unidades de perforación vertical, debe tomarse de la
+      siguiente manera:
+      D.5.4.5.1 — Área efectiva Amv para cortante en la dirección perpendicular al plano del muro — Cuando la
+      dirección de la fuerza horizontal es perpendicular al plano del muro, e induce esfuerzos cortantes en esa
+      dirección, el área efectiva para cortante es igual a Ae (Amv = Ae), excepto cuando se emplea mortero de pega
+      sólo en las paredes laterales de la unidad de perforación vertical, véase D.4.5.10.1(b), caso en el cual Amv
+      corresponde a la suma de las porciones del muro inyectadas con mortero de relleno, incluyendo las paredes de las
+      unidades de mampostería que las circundan y que tienen mortero de pega.
+      D.5.4.5.2 — Área efectiva Amv para cortante en la dirección paralela al plano del muro — Cuando la dirección de
+      las fuerzas horizontales es paralela al plano del muro, e induce esfuerzos cortantes en esa dirección, sólo el
+      alma de la sección resiste esfuerzos cortantes y Amv es el área neta del alma de la sección. Generalmente
+      Amv = bℓw, siendo b el ancho efectivo del alma. No obstante, cuando hay concentraciones de celdas inyectadas con
+      mortero de relleno en los extremos del muro, el ancho efectivo para este propósito debe calcularse en la zona
+      central del alma.
+    formula_lectura: "b = Ae / lw;  Amv_paralelo = b * lw  # 'generalmente'; mm, mm²"
+    variables:
+      Ae: "área efectiva de la sección de mampostería (mm²); en confinada incluye los elementos de confinamiento"
+      b: "ancho efectivo de la sección para efectos en el plano del muro (mm)"
+      lw: "ℓw, longitud horizontal total del muro, centro a centro entre columnas de confinamiento de borde (mm), D.10.0"
+      Amv: "área efectiva para esfuerzos cortantes (mm²)"
+    nota_lectura: >-
+      Auxiliar de D.10.7-18 (la nomenclatura D.10.0 remite a D.5.4.5 para Amv). D.5.4.5 está escrito para unidades de
+      perforación vertical; para confinada, D.10.7.3 (c) dice que los elementos de confinamiento equivalen a celdas
+      inyectadas. No hay frase explícita que diga qué Amv usar con unidad de perforación HORIZONTAL (la típica de
+      vivienda): queda como duda de aplicación. Si Ae incluye las columnas (D.5.4.1) y Amv = (Ae/ℓw)·ℓw, Amv = Ae;
+      la frase "en la zona central del alma" sugiere descontar las columnas: decisión de Sergio. D.5.4.5.1 empieza al
+      pie de D-36 y sigue en D-37. Ningún decreto revisado modifica estos numerales.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.5.3.2_p35.png
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.5.4.4-D.5.4.5_p36.png
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.5.4.5.2_p37.png
+    decision_aplicacion: "Con unidad de perforación horizontal, Amv = espesor real × longitud de los paños sin columnas de confinamiento (área bruta, lado seguro); se muestra la longitud total ℓw como sensibilidad. Además se controla Pu/Ae ≤ 0,15 f'm (D.10.3.2.2). DUDAS_TITULOD.md §2. Decisión de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloD#D.10.3.4"
+    doc_id: NSR10-TituloD
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "D.10.3.4, ecuación D.10.3-1 (variables de D.10.0)"
+    tema: A
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-D.pdf", pagina_pdf: "55 (variables en 53)", pagina_impresa: "D-55 (D-53)"}
+    texto: >-
+      D.10.3.4 — ÁREA MÍNIMA DE MUROS CONFINADOS POR NIVEL — El área mínima de muros confinados por nivel en cada
+      dirección principal, esta limitada por la siguiente expresión:
+      Am ≥ N Aa Ap / 20   (D.10.3-1)
+      [D.10.0 — NOMENCLATURA:]
+      Aa = coeficiente de aceleración pico efectiva, véase el Título A.
+      Am = área mínima de los muros del piso, que actúan en la misma dirección en planta. Dentro del área de los muros
+      se incluyen las columnas de confinamiento, en m².
+      Ap = área del piso en el nivel considerado, en m².
+      N = número de niveles por encima del nivel considerado
+    formula_lectura: "Am_min = N * Aa * Ap / 20  # m²; Am = suma de (longitud × espesor) de los muros confinados del nivel en esa dirección, columnas incluidas"
+    variables:
+      Am: "área de los muros confinados del piso en una dirección, incluidas las columnas de confinamiento (m²)"
+      N: "número de niveles por encima del nivel considerado (literal de D.10.0)"
+      Aa: "coeficiente de aceleración pico efectiva (Título A, A.2.2)"
+      Ap: "área del piso en el nivel considerado (m²)"
+    nota_lectura: >-
+      Cifras leídas de la imagen: numerador "N Aa Ap", denominador 20, signo ≥. "esta limitada" sin tilde, así en el
+      original. Ningún decreto revisado modifica D.10.3.4 ni la definición de N del D.10.0 (el D.092/2011 cambia la N
+      de A.4.0 y A.13.2, no la de D.10.0). OJO numeración: el Título D usa "D.10.3-1" para esta ecuación Y para la
+      Tabla D.10.3-1 (resistencia mínima de unidades, pág. D-54): citar siempre "ecuación D.10.3-1". DUDA ABIERTA: N
+      "por encima del nivel considerado" leído al pie de la letra daría N = 1 en el 1.er piso de una casa de 2 pisos y
+      N = 0 en el último (Am ≥ 0); la lectura usual es que cuenta el nivel considerado y los de arriba (N = 2 en el
+      1.º, N = 1 en el 2.º). No se encontró aclaración en el Título D; buscar en las actas antes de decidir. Este
+      requisito es para el Título D (diseño); el de casas del Título E es E.3.6.4 (Mo), ya aprobado.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.10.3.4_p55.png
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.10.0_p53.png
+    decision_aplicacion: "N = número de pisos − piso considerado + 1 (2 en el 1.er piso y 1 en el 2.º de una casa de 2 pisos), como cuenta el Título E (E.3.6.4); lectura de la app, sin aclaración oficial (03_diseno/diagonales_fem/DUDAS_TITULOD.md §1). Decisión de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloD#D.10.7.2"
+    doc_id: NSR10-TituloD
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "D.10.7.2"
+    tema: R
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-D.pdf", pagina_pdf: 57, pagina_impresa: "D-57"}
+    texto: >-
+      D.10.7.2 — VALORES DE φ — En vez de los valores de φ dados en D.5.1.5, deben emplearse los siguientes:
+      (a) Carga axial de compresión, con o sin flexión .... φ = 0.65
+      (b) Carga axial de tracción .... φ = 0.85
+      (c) Flexión sin carga axial .... φ = 0.85
+      (d) Cortante .... φ = 0.50
+    formula_lectura: "PHI_D1072 = {'compresion': 0.65, 'traccion': 0.85, 'flexion': 0.85, 'cortante': 0.50}"
+    variables:
+      phi: "coeficiente de reducción de resistencia para mampostería de muros confinados"
+    nota_lectura: >-
+      Cifras leídas de la imagen: 0.65, 0.85, 0.85, 0.50. Ningún decreto revisado modifica D.10.7.2 (el D.340/2012
+      cambia D.10.7.4, no este). Para el cortante del muro (D.10.7.7) se usa φ = 0.50.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloD_D.10.7.2_p57.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloD#D.10.7.7"
+    doc_id: NSR10-TituloD
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "D.10.7.7, ecuaciones D.10.7-17 y D.10.7-18 (variables de D.10.0)"
+    tema: R
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-D.pdf", pagina_pdf: "60 (variables en 53)", pagina_impresa: "D-60 (D-53)"}
+    texto: >-
+      D.10.7.7 — DISEÑO A CORTANTE DEL MURO EN LA DIRECCIÓN PARALELA A SU PLANO — En la mampostería de muros
+      confinados toda la fuerza cortante sobre el muro debe ser resistida por la mampostería, y se supone que no hay
+      contribución a la resistencia a cortante por parte de los elementos de confinamiento. La resistencia de diseño
+      solicitada, Vu, debe cumplir la siguiente condición:
+      Vu ≤ φ Vn   (D.10.7-17)
+      y la resistencia nominal a cortante por tracción diagonal, se obtiene de:
+      Vn = ( (1/12) √f'm + Pu / (3Ae) ) Amv ≤ (1/6) √f'm Amv   (D.10.7-18)
+      donde Pu, en este caso, es la carga axial mayorada que actúa simultáneamente con la máxima fuerza cortante
+      mayorada solicitada, Vu, para la cual se realiza el diseño.
+      [D.10.0 — NOMENCLATURA:]
+      Ae = área efectiva de la sección de mampostería, en mm².
+      Amv = área efectiva para determinar esfuerzos cortantes, véase D.5.4.5, en mm².
+      f'm = resistencia a la compresión de la mampostería, en MPa.
+      √f'm = raíz cuadrada de la resistencia a la compresión de la mampostería, en MPa.
+      Pu = fuerza axial de diseño solicitada en compresión sobre el muro, en N.
+      Vn = fuerza cortante resistente nominal del muro, en N.
+      Vu = fuerza cortante mayorada solicitada de diseño del muro, en N.
+    formula_lectura: "Vn = min((math.sqrt(fm) / 12 + Pu / (3 * Ae)) * Amv, math.sqrt(fm) / 6 * Amv);  cumple = Vu <= 0.50 * Vn  # N, MPa, mm²; phi de D.10.7.2 (d)"
+    variables:
+      Vu: "fuerza cortante mayorada solicitada de diseño del muro (N)"
+      Vn: "fuerza cortante resistente nominal del muro (N)"
+      phi: "0.50 para cortante (D.10.7.2 d)"
+      fm: "f'm, resistencia a la compresión de la mampostería (MPa)"
+      Pu: "carga axial mayorada en compresión que actúa a la vez con la máxima Vu (N)"
+      Ae: "área efectiva de la sección de mampostería (mm²); D.5.4.1: en confinada incluye los elementos de confinamiento"
+      Amv: "área efectiva para esfuerzos cortantes (mm²), D.5.4.5"
+    nota_lectura: >-
+      Fórmulas leídas de la imagen (la capa de texto pierde la raíz): coeficientes 1/12 y 1/6 de √f'm, 3 en el
+      denominador de Pu/(3Ae), y el término entre paréntesis multiplica a Amv; el tope (1/6)√f'm Amv no lleva el
+      término de Pu. φ no se define en D.10.7.7: es el de D.10.7.2 (d), 0.50. Ningún decreto revisado modifica
+      D.10.7.7 ni las ecuaciones D.10.7-17/18. Dudas: (1) qué Amv usar con unidad de perforación horizontal y si
+      descontar las columnas (ver pasaje D.5.4.1-D.5.4.5); (2) el texto dice "La resistencia de diseño solicitada, Vu"
+      (mezcla de términos del original); se copia tal cual; (3) en análisis sísmico Pu debería ser la carga mínima
+      concurrente (lado seguro), pero la norma solo dice "que actúa simultáneamente con la máxima" Vu.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.10.7.7_p60.png
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.10.0_p53.png
+    decision_aplicacion: "Pu = 0,9·D por área tributaria, sin carga viva (combinación B.2.4-7, la de menor compresión); 0 si sale tensión. DUDAS_TITULOD.md §3. Decisión de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#A.3.6.7.1"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.3.6.7.1, ecuación A.3.6-2 (variables de A.3.0)"
+    tema: T
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "47 (variables en 39)", pagina_impresa: "A-47 (A-39)"}
+    texto: >-
+      A.3.6.7.1 — Torsión accidental — Debe suponerse que la masa de todos los pisos está desplazada
+      transversalmente, hacia cualquiera de los dos lados, del centro de masa calculado de cada piso, una distancia
+      igual al 5 por ciento (0.05) de la dimensión de la edificación en ese piso, medida en la dirección
+      perpendicular a la dirección en estudio. El efecto de la torsión que se genera debe tenerse en cuenta en la
+      distribución del cortante del piso a los elementos verticales del sistema de resistencia sísmica. Cuando
+      existan irregularidades en planta del tipo 1aP o 1bP, tal como las define A.3.3.4.1 (tabla A.3-6), debe
+      aumentarse la torsión accidental en cada nivel x, multiplicándola por un coeficiente de amplificación, Ax,
+      determinado de acuerdo con la siguiente ecuación:
+      Ax = [ δmax / (1.2 δprom) ]² ≤ 3.0   (A.3.6-2)
+      [A.3.0 — NOMENCLATURA:]
+      Ax = coeficiente de amplificación de la torsión accidental en el nivel x, definido en A.3.6.7.
+      δmax = desplazamiento horizontal máximo en el nivel x. Véase ecuación A.3.6-2.
+      δprom = promedio de los desplazamientos horizontales en puntos extremos de la estructura en el nivel x. Véase
+      ecuación A.3.6-2.
+    formula_lectura: "e_acc = 0.05 * B_perp;  Ax = min((d_max / (1.2 * d_prom)) ** 2, 3.0) if irregular_1aP_o_1bP else 1.0;  M_acc = Ax * Vx * e_acc  # B_perp: dimensión del piso perpendicular a la dirección en estudio"
+    variables:
+      B_perp: "dimensión de la edificación en ese piso, perpendicular a la dirección en estudio (m o mm)"
+      e_acc: "desplazamiento supuesto de la masa respecto al centro de masa, a cualquiera de los dos lados"
+      Ax: "coeficiente de amplificación de la torsión accidental en el nivel x (≤ 3.0)"
+      d_max: "δmax, desplazamiento horizontal máximo en el nivel x"
+      d_prom: "δprom, promedio de los desplazamientos horizontales en los puntos extremos en el nivel x"
+    nota_lectura: >-
+      Cifras leídas de la imagen: 5 por ciento (0.05), 1.2 en el denominador, exponente 2, tope 3.0. Ningún decreto
+      revisado modifica A.3.6.7.1 (el D.092/2011 sí cambia la Tabla A.3-6: la irregularidad 1aP/1bP se evalúa con
+      Ax = 1.0, lo que evita la circularidad con esta ecuación). El texto remite a "A.3.3.4.1 (tabla A.3-6)"; en la
+      Título A no existe un numeral A.3.3.4.1 (búsqueda en el .md: solo aparece en esta cita); la tabla la define
+      A.3.3.4 (remisión desactualizada del original, sin efecto en la regla). M_acc = Ax·Vx·e_acc
+      es lectura de Claude (la norma dice "el efecto de la torsión que se genera"); la norma no da la fórmula del
+      momento. A.3.6.7 (encabezado, pág. A-47) limita A.3.6.7.1 a A.3.6.7.3 al método de la fuerza horizontal
+      equivalente.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.3.6.7.1_p47.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.3.0_p39.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#TablaA.3-6"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010+Decreto-092-2011
+    numeral: "Tabla A.3-6 (filas 1aP a 5P y notas)"
+    tema: T
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: 59, pagina_impresa: "A-59"}
+    fuente_modificacion: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: 6, pagina_impresa: "3/97"}
+    texto: >-
+      Tabla A.3-6 — Irregularidades en planta. Tipo | Descripción de la irregularidad en planta | φp | Referencias:
+      1aP | Irregularidad torsional — La irregularidad torsional existe cuando en una edificación con diafragma
+      rígido, la máxima deriva de piso de un extremo de la estructura, calculada incluyendo la torsión accidental
+      evaluada con Ax =1.0 y medida perpendicularmente a un eje determinado, es más de 1.2 y menor o igual a 1.4 veces
+      la deriva promedio de los dos extremos de la estructura, con respecto al mismo eje de referencia. | 0.9 |
+      A.3.3.6, A.3.4.2, A.3.6.3.1, A.3.6.7.1, A.3.6.8.4, A.5.2.1.
+      1bP | Irregularidad torsional extrema — La irregularidad torsional extrema existe cuando en una edificación con
+      diafragma rígido, la máxima deriva de piso de un extremo de la estructura, calculada incluyendo la torsión
+      accidental evaluada con Ax =1.0 y medida perpendicularmente a un eje determinado, es más de 1.4 veces la deriva
+      promedio de los dos extremos de la estructura, con respecto al mismo eje de referencia. | 0.8 | A.3.3.6,
+      A.3.4.2, A.3.6.3.1, A.3.6.7.1, A.3.6.8.4, A.5.2.1.
+      2P | Retrocesos excesivos en las esquinas — La configuración de una estructura se considera irregular cuando
+      ésta tiene retrocesos excesivos en sus esquinas. Un retroceso en una esquina se considera excesivo cuando las
+      proyecciones de la estructura, a ambos lados del retroceso, son mayores que el 15 por ciento de la dimensión de
+      la planta de la estructura en la dirección del retroceso. | 0.9 | A.3.4.2, A.3.6.8.4, A.3.6.8.5, A.5.2.1,
+      3P | Discontinuidades en el diafragma — Cuando el diafragma tiene discontinuidades apreciables o variaciones en
+      su rigidez, incluyendo las causadas por aberturas, entradas, retrocesos o huecos con áreas mayores al 50 por
+      ciento del área bruta del diafragma o existen cambios en la rigidez efectiva del diafragma de más del 50 por
+      ciento, entre niveles consecutivos, la estructura se considera irregular. | 0.9 | A.3.3.7, A.3.4.2, A.3.6.8.4,
+      A.5.2.1.
+      4P | Desplazamientos del plano de acción de elementos verticales — La estructura se considera irregular cuando
+      existen discontinuidades en las trayectorias de las fuerzas inducidas por los efectos sísmicos, tales como
+      cuando se traslada el plano que contiene a un grupo de elementos verticales del sistema de resistencia sísmica,
+      en una dirección perpendicular a él, generando un nuevo plano. Los altillos o manzardas de un solo piso se
+      eximen de este requisito en la consideración de irregularidad. | 0.8 | A.3.3.7, A.3.4.2, A.3.6.8.4, A.3.6.12,
+      A.5.2.1.
+      5P | Sistemas no paralelos — Cuando las direcciones de acción horizontal de los elementos verticales del sistema
+      de resistencia sísmica no son paralelas o simétricas con respecto a los ejes ortogonales horizontales
+      principales del sistema de resistencia sísmica, la estructura se considera irregular. | 0.9 | A.3.4.2,
+      A.3.6.3.1, A.5.2.1.
+      Notas: 1. En zonas de amenaza sísmica intermedia para edificaciones pertenecientes al grupo de uso I, la
+      evaluación de irregularidad se puede limitar a las irregularidades de los tipos 1aP, 1bP, 3P y 4P (Véase
+      A.3.3.7). 2. En zonas de amenaza sísmica baja para edificaciones pertenecientes a los grupos de uso I y II, la
+      evaluación de irregularidad se puede limitar a las irregularidades tipo 1aP e 1bP (Véase A.3.3.6).
+    texto_original_2010: >-
+      Filas 1aP y 1bP iguales al texto vigente pero SIN "evaluada con Ax =1.0": "...calculada incluyendo la torsión
+      accidental y medida perpendicularmente a un eje determinado, ..." (Título A, pág. A-59). Las filas 2P a 5P y las
+      notas no cambian.
+    formula_lectura: "r = delta_max_extremo / delta_prom_extremos  # derivas con torsión accidental y Ax = 1.0;  tipo = '1bP' if r > 1.4 else ('1aP' if r > 1.2 else None);  phi_p = {'1aP': 0.9, '1bP': 0.8, '2P': 0.9, '3P': 0.9, '4P': 0.8, '5P': 0.9};  retroceso_2P = (proy_a > 0.15 * L_dir) and (proy_b > 0.15 * L_dir);  hueco_3P = A_huecos > 0.50 * A_bruta_diafragma"
+    variables:
+      delta_max_extremo: "máxima deriva de piso de un extremo, con torsión accidental evaluada con Ax = 1.0"
+      delta_prom_extremos: "deriva promedio de los dos extremos, mismo eje de referencia"
+      phi_p: "coeficiente de reducción por irregularidad en planta (R = φa φp φr R0, A.3.0)"
+      L_dir: "dimensión de la planta en la dirección del retroceso (2P)"
+    nota_lectura: >-
+      Cifras leídas de las imágenes: 1aP 1.2 < r ≤ 1.4, φp 0.9; 1bP r > 1.4, φp 0.8; 2P 15 por ciento, 0.9; 3P 50 por
+      ciento y 50 por ciento, 0.9; 4P 0.8; 5P 0.9. El D.092/2011 (pág. 6, impresa 3/97) inserta "evaluada con Ax =
+      1.0" en 1aP y 1bP; se transcribió desde la imagen del decreto (en rojo en el original). Las referencias de 2P
+      terminan en "A.5.2.1," (coma, así en el original). La tabla aplica solo a edificaciones con diafragma rígido en
+      1aP/1bP. El "φp" de la tabla se usa con R (A.3.3.3); para el método empírico del Título E no se usa R. Duda: la
+      nota 2 de la tabla dice "tipo 1aP e 1bP" (así en el original). Figura A.3-1 (pág. A-61) revisada
+      contra la imagen el 4-dic-2026: coincide con la tabla (1aP 1,4(Δ1+Δ2)/2 ≥ Δ1 > 1,2(Δ1+Δ2)/2, φp 0,9; 1bP
+      Δ1 > 1,4(Δ1+Δ2)/2, φp 0,8; 2P A > 0,15B y C > 0,15D, 0,9; 3P C×D > 0,5A×B o (C×D + C×E) > 0,5A×B, 0,9; 4P 0,8;
+      5P 0,9). Para 5P la figura solo dibuja una planta trapezoidal con muros no paralelos: el NSR-10 no fija ángulo
+      ni porcentaje de cortante (a diferencia de la E.030 Tabla 12: 30° y 10 %). La figura es del texto de 2010: no
+      lleva el "evaluada con Ax = 1.0" del D.092/2011.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_TablaA.3-6_p59.png
+      - 04_reglas/pasajes/revision/Decreto-092-2011_TablaA.3-6_p06.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_FiguraA.3-1_p61.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloD#D.10.3.1-D.10.3.2"
+    doc_id: NSR10-TituloD
+    numeral: "D.10.3.1, D.10.3.2, D.10.3.2.1 (Tabla D.10.3-1) y D.10.3.2.2"
+    tema: R
+    fuente_trabajo: {archivo: "02_corpus/35_NSR-10_Titulo-D_Mamposteria-estructural.pdf", pagina_pdf: "54-55", pagina_impresa: "D-54 a D-55"}
+    texto: >-
+      D.10.3.1 — GENERAL — Los muros estructurales de mampostería confinada deben cumplir los requisitos de esta
+      sección. La resistencia ante todas las cargas se obtiene por medio de los muros estructurales, los cuales deben ser
+      confinados. Para que un muro confinado se considere como muro estructural debe ser continuo desde la cimentación
+      hasta su nivel superior y no puede tener ningún tipo de aberturas. Los muros que no cumplan los requisitos
+      anteriores, se consideran como muros no estructurales y deben cumplir los requisitos del Capítulo A.9.
+      D.10.3.2 — UNIDADES DE MAMPOSTERÍA PERMITIDAS — La mampostería de muros confinados se debe construir utilizando
+      unidades de concreto, de arcilla cocida o sílico-calcáreas. Las unidades de mampostería pueden ser de perforación
+      vertical, de perforación horizontal o macizas y deben cumplir las especificaciones establecidas en D.3.6.
+      D.10.3.2.1 — Valores mínimos para la resistencia de las unidades, f'cu — Las unidades de mampostería que se
+      empleen en la construcción de muros de mampostería confinada deben tener al menos las resistencias mínimas que se
+      dan en la tabla D.10.3-1.
+      Tabla D.10.3-1 — Resistencia mínima de las unidades para muros de mampostería confinada — Tipo de unidad | f'cu
+      (MPa): Tolete de arcilla | 15; Bloque de perforación horizontal de arcilla | 3; Bloque de perforación vertical de
+      concreto o de arcilla (sobre área neta) | 5.
+      D.10.3.2.2 — Restricción al uso del bloque de perforación horizontal de arcilla — Sólo se permite el uso del
+      bloque de perforación horizontal de arcilla en edificaciones de uno y dos pisos y en los dos pisos superiores de
+      edificaciones de más de dos pisos, cuando se permita su empleo, éste se limitará a muros donde se cumpla
+      Pu/Ae ≤ 0.15f'm .
+    formula_lectura: "permitido_PH = pisos <= 2 or piso > pisos - 2;  cumple_axial = Pu / Ae <= 0.15 * fm  # N, mm², MPa"
+    variables:
+      Pu: "carga axial mayorada (N); decisión de Sergio 4-dic: 0,9·D por área tributaria, sin viva"
+      Ae: "área efectiva de la sección de mampostería (mm²), D.5.4.1"
+      fm: "f'm, resistencia a la compresión de la mampostería (MPa)"
+    nota_lectura: >-
+      Transcrito por Claude el 4-dic-2026 desde la imagen a 200 dpi (págs. D-54 y la parte alta de D-55); cifras: 15, 3,
+      5 MPa y 0.15 f'm. D.10.3.1 explica por qué cada paño entre aberturas es un muro aparte en D.10.7-18 ("no puede
+      tener ningún tipo de aberturas"). Revisión de decretos (informe de corpus del 4-dic): ningún decreto modifica
+      D.10.3.1-D.10.3.2.2; el anexo del D.1580/2023 solo cita D.10.3.3. Sin verificación independiente.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.10.3.2_p54.png
+      - 04_reglas/pasajes/revision/NSR10-TituloD_D.10.3.2.2_p55.png
+    decision_aplicacion: "Pu del tope Pu/Ae ≤ 0,15 f'm (D.10.3.2.2): combinación de mayor compresión, B.2.4-5 (1,2D + 1,0E + 0,5L en vivienda). Decisión C3 de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"

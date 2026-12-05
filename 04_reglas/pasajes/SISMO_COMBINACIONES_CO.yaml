@@ -1,0 +1,286 @@
+# Sismo, Colombia: del cortante elástico Vs (A.4.3) a la fuerza de diseño E = Fs/R y a las combinaciones mayoradas,
+# más el grado de disipación de energía de la mampostería confinada. Complementa SISMO_TITULOA_CO.yaml (aprobado).
+# Documentos:
+#   - Título A: 02_corpus/09_NSR-10_Titulo-A_Requisitos-sismo-resistencia.pdf (= G:\…\01-Titulos\Titulo-A.pdf; doc
+#     NSR10-TituloA; texto original 2010). Página impresa = página PDF (A-6, A-39, A-40, A-65, A-66 verificadas en la imagen).
+#   - Título B: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf (= G:\…\01-Titulos\Titulo-B.pdf; doc NSR10-TituloB; texto 2010).
+#     Página impresa B-n = página PDF n + 6 (confirmado: PDF 12 = B-6, PDF 13 = B-7).
+#   - Título D: 02_corpus/35_NSR-10_Titulo-D_Mamposteria-estructural.pdf (= G:\…\01-Titulos\Titulo-D.pdf; doc
+#     NSR10-TituloD). Página impresa = página PDF (D-54).
+#   - Decreto 092 de 2011: G:\…\02-Ley-y-Decretos\Decreto-092-del-17_01_2011.pdf (págs. PDF 11–13, impresas 8/97–10/97).
+# LICENCIA: las páginas usadas no traen columna de Comentario © AIS (se revisó cada imagen: B-6 y B-7 son Reglamento a
+# una columna; la "Nota Importante" de B.2.4.1 es parte del Reglamento, no comentario). Todo lo transcrito es Reglamento
+# (Decreto 926 de 2010) o texto de decreto, publicable.
+# VERSIÓN. Revisión de decretos: grep en los .md de 02-Ley-y-Decretos de "B.2.4", "B.2.3.2", "A.4.4", "A.3.1.1",
+# "D.10.1", "D.10.2", "Tabla A.1.3-1", "A.1.3.4"; luego lectura de la imagen de la página del decreto:
+#   - D.092/2011 (págs. PDF 11–13, 8/97–10/97): "El literal B.2.4.2 debe quedar en su totalidad así" → texto vigente en
+#     el pasaje B.2.4; el de 2010 queda en texto_original_2010. También reescribe B.2.3.2.2 (grupos III y IV; no se
+#     transcribe aquí).
+#   - D.340/2012: solo cita B.2.3/B.2.4 en la tabla de velocidades de viento (Figura B.6.4-1); no toca las combinaciones.
+#   - D.945/2017: solo cita "Paso 11 de A.1.3.4" al reescribir H.2.4.3 (cimentaciones); no cambia la Tabla A.1.3-1.
+#   - 2525/2010, 2113/2019, 1711/2021, 1401/2023 y 1580/2023 (y anexos): sin menciones de estos numerales.
+#   - Ningún decreto menciona A.3.1.1, A.4.4 ni D.10.2.1. decreto-modificacion-nsr-10.pdf es un PROYECTO (no vigente).
+#   Limitación: búsqueda en los .md (algunos OCR); solo se leyeron contra imagen las páginas de decreto citadas.
+# SOLAPE: CARGAS_CUBIERTA_CO.yaml ya tiene el candidato "NSR10-TituloB#B.2.4.2" (estado pendiente, 2-dic). Para no
+# duplicar el id, aquí va "NSR10-TituloB#B.2.4.1-B.2.4.2" (agrega B.2.4.1 y la lectura sísmica). Se transcribió de nuevo
+# desde la imagen sin copiar aquel: coincide cifra por cifra (sirve como segunda lectura). Sergio decide cuál queda.
+# Redactados por Claude el 4-dic-2026 desde las imágenes a 200 dpi (no desde la capa de texto ni los .md).
+# ESTADO: APROBADOS por Sergio el 4-dic-2026 (verificación independiente 4/4, revision/VERIFICACION_SISMO_COMBINACIONES.md; decisiones C1–C3).
+# Unidades del motor: kN, m. tema: E fuerza sísmica de diseño, K combinaciones mayoradas, R capacidad de disipación.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloA#A.3.1.1"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.3.1.1 (párrafo inicial y literales (e) y (f)); nomenclatura E y Fs de A.3.0; Tabla A.1.3-1, Paso 11"
+    tema: E
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "39-40 y 6", pagina_impresa: "A-39, A-40 y A-6"}
+    texto: >-
+      [A.3.0 — NOMENCLATURA:] E = fuerzas sísmicas reducidas de diseño (E = Fs/R). Fs = fuerzas sísmicas, véase A.3.1.1.
+      A.3.1.1 — PROCEDIMIENTO DE DISEÑO — En A.1.3 se establecen los pasos que se deben seguir en el diseño sismo
+      resistente de una edificación. En el Capítulo A.2 se establecen los movimientos sísmicos de diseño. En el presente
+      Capítulo se establecen: [(a) a (d) omitidos.]
+      (e) Se efectúa el diseño de los elementos y sus conexiones utilizando todas las solicitaciones requeridas por el
+      Título B del Reglamento, debidamente combinadas según se exige allí. Las fuerzas sísmicas obtenidas del análisis
+      Fs, se reducen, dividiéndolas por el coeficiente de capacidad de disipación de energía, R, correspondiente al
+      sistema estructural de resistencia sísmica, para obtener las fuerzas sísmicas reducidas de diseño (E = Fs/R) que se
+      emplean en las combinaciones de carga prescritas en el Título B.
+      (f) El valor del coeficiente de capacidad de disipación de energía para ser empleado en el diseño, corresponde al
+      coeficiente de disipación de energía básico, R0, multiplicado por los coeficientes de reducción de capacidad de
+      disipación de energía por irregularidades en altura, en planta, y por ausencia de redundancia en el sistema
+      estructural de resistencia sísmica (R = φa φp φr R0).
+      [(g) a (i) omitidos.]
+      [Tabla A.1.3-1, Paso 11 — Combinación de las diferentes solicitaciones, columna "Diseño de edificaciones nuevas":]
+      Las diferentes solicitaciones que deben ser tenidas en cuenta, se combinan para obtener las fuerzas internas de
+      diseño de la estructura, de acuerdo con los requisitos del Capítulo B.2 del Reglamento, por el método de diseño
+      propio de cada material estructural. En cada una de las combinaciones de carga requeridas, las solicitaciones se
+      multiplican por el coeficiente de carga prescrito para esa combinación en el Capítulo B.2 del Reglamento. En los
+      efectos causados por el sismo de diseño se tiene en cuenta la capacidad de disipación de energía del sistema
+      estructural, lo cual se logra empleando unos efectos sísmicos reducidos de diseño, E, obtenidos dividiendo las
+      fuerzas sísmicas Fs, determinadas en el paso 7, por el coeficiente de capacidad de disipación de energía R
+      (E = Fs/R). El coeficiente de capacidad de disipación de energía, R, es función de: (a) El sistema de resistencia
+      sísmica de acuerdo con la clasificación dada en el Capítulo A.3, (b) Del grado de irregularidad de la edificación,
+      (c) Del grado de redundancia o de ausencia de ella en el sistema estructural de resistencia sísmica, y (d) De los
+      requisitos de diseño y detallado de cada material, para el grado de capacidad de disipación de energía
+      correspondiente (DMI, DMO, o DES), tal como se especifica en el Capítulo A.3.
+    formula_lectura: "E = Fs / R  # R = phi_a * phi_p * phi_r * R0 (pasaje NSR10-TituloA#A.3.3.3); Fs = fuerzas de A.4.3 (Fx = Cvx * Vs)"
+    variables:
+      Fs: "fuerzas sísmicas del análisis, sin reducir (kN): Vs y Fx de A.4.3"
+      R: "coeficiente de capacidad de disipación de energía de diseño"
+      E: "fuerzas sísmicas reducidas de diseño (kN), las que entran en B.2.4-5 y B.2.4-7"
+    nota_lectura: >-
+      Leído de la imagen. E = Fs/R NO está en A.4.4: aparece en A.3.0 (nomenclatura, A-39), A.3.1.1 (e) (A-40), Tabla
+      A.1.3-1 Paso 11 (A-6) y B.2.4.2.2 del Título B. Ningún decreto revisado modifica estos textos. Las derivas se
+      verifican con Fs sin dividir por R (B.2.4.2.2, A.6). El "paso 7" de la Tabla A.1.3-1 es el cálculo de Fs (no
+      transcrito). Para la mampostería confinada R0 = 2.0 (Tabla A.3-1, fila 2.g, pasaje aprobado).
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.3.0_p39.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.3.1.1_p40.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_TablaA.1.3-1_Paso11_p06.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#A.4.4"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.4.4 (A.4.4.1 literales (a) a (g) y A.4.4.2 literales (a) a (d))"
+    tema: E
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "65-66", pagina_impresa: "A-65 y A-66"}
+    texto: >-
+      A.4.4 — ANÁLISIS DE LA ESTRUCTURA
+      A.4.4.1 — El efecto de las fuerzas sísmicas, obtenidas de acuerdo con los requisitos de A.4.3, correspondientes a
+      cada nivel, debe evaluarse por medio de un análisis realizado utilizando un modelo matemático linealmente elástico
+      de la estructura, que represente adecuadamente las características del sistema estructural. El análisis, realizado
+      de acuerdo con los principios de la mecánica estructural, debe tenerse en cuenta, como mínimo:
+      (a) Las condiciones de apoyo de la estructura, especialmente cuando se combinen elementos verticales de resistencia
+      sísmica con diferencias apreciables en su rigidez,
+      (b) El efecto de diafragma, rígido o flexible, de los entrepisos de la edificación, en la distribución del cortante
+      sísmico del piso a los elementos verticales del sistema estructural de resistencia sísmica,
+      (c) Las variaciones en las fuerzas axiales de los elementos verticales del sistema de resistencia sísmica causadas
+      por los momentos de vuelco que inducen las fuerzas sísmicas,
+      (d) Los efectos torsionales prescritos en A.3.6.7,
+      (e) Los efectos de la dirección de aplicación de la fuerza sísmica prescritos en A.3.6.3,
+      (f) En estructuras de concreto reforzado y mampostería estructural, a juicio del ingeniero diseñador,
+      consideraciones acerca del grado de fisuración de los elementos, compatibles con las fuerzas sísmicas y el grado de
+      capacidad de disipación de energía prescrito para el material estructural, y
+      (g) Deben consultarse lo requisitos de A.3.4.3.
+      A.4.4.2 — Como resultados del análisis se deben obtener, como mínimo:
+      (a) Los desplazamientos horizontales de la estructura, incluyendo los efectos torsionales, que se emplean para
+      evaluar si las derivas de la estructura cumplen los requisitos dados en el Capítulo A.6,
+      (b) La distribución del cortante de piso, incluyendo los efectos torsionales, a todos los elementos verticales del
+      sistema de resistencia sísmica,
+      (c) Los efectos de las fuerzas sísmicas en la cimentación de la edificación, y
+      (d) Las fuerzas internas (momentos flectores, fuerzas cortantes, fuerzas axiales y momentos de torsión)
+      correspondientes a cada elemento que haga parte del sistema de resistencia sísmica.
+    formula_lectura: "# sin fórmula: requisitos del análisis elástico con las Fx de A.4.3 (sin dividir por R); E = Fs/R se aplica después (A.3.1.1 e)"
+    variables: {}
+    nota_lectura: >-
+      Leído de la imagen. "lo requisitos" (literal g) está así en el original (errata de "los"). A.4.4 no contiene la
+      regla E = Fs/R ni ningún uso de R: el análisis se hace con las fuerzas Fs de A.4.3; la reducción está en el pasaje
+      NSR10-TituloA#A.3.1.1. Ningún decreto revisado modifica A.4.4. A.4.5 (A-66, uso del SI: con M en Mg, Vs sale en kN)
+      no se transcribe. (d) y (e) remiten a A.3.6.7 (torsión accidental, ya aprobado en TITULOD_A_ANALISIS.yaml) y A.3.6.3
+      (dirección de la fuerza; el D.340/2012 modifica A.3.6.3, no transcrito). Para el motor: A.4.4.2 (b) es lo que hace
+      el reparto por rigidez con torsión.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.4.2-4_A.4.3_p65.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.4.4_p66.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloB#B.2.4.2"   # numeral B.2.4.1 y B.2.4.2; id que ya citan memoria.py y correas.py
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010+Decreto-092-2011
+    numeral: "B.2.4.1, B.2.4.2 (ecuaciones B.2.4-1 a B.2.4-7) y B.2.4.2.1 a B.2.4.2.6 (B.2.4.2 con el texto del D.092/2011)"
+    tema: K
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-B.pdf", pagina_pdf: "12-13", pagina_impresa: "B-6 y B-7"}
+    fuente_modificacion:
+      - {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: "11-13", pagina_impresa: "8/97 a 10/97"}
+    texto: >-
+      B.2.4 — COMBINACIONES DE CARGAS MAYORADAS USANDO EL MÉTODO DE RESISTENCIA
+      B.2.4.1 — APLICABILIDAD — Las combinaciones de carga y factores de carga dados en la sección B.2.4.2 deben ser
+      usados en todos los materiales estructurales permitidos por el Reglamento de diseño del material, con la excepción
+      de aquellos casos en que el Reglamento indique explícitamente que deba realizarse el diseño utilizando el método de
+      los esfuerzos de trabajo. caso en el cual se deben utilizar las combinaciones de la sección B.2.3.1.
+      Nota Importante: Las combinaciones de carga dadas en B.2.4.2 contienen factores de carga menores que los que
+      prescribía el Reglamento NSR-98, pero al mismo tiempo para cada uno de los materiales estructurales en esta nueva
+      versión del Reglamento (NSR-10) se han prescrito valores de los coeficientes de reducción de resistencia, φ,
+      menores que los que contenía el Reglamento NSR-98, siendo los nuevos valores concordantes con la probabilidad de
+      falla estructural que limita el Reglamento. Por lo tanto es incorrecto, e inseguro, utilizar las nuevas ecuaciones
+      de combinación de carga de B.2.4.2 con los valores de los coeficientes de reducción de resistencia, φ, que contenía
+      la NSR-98.
+      [B.2.4.2 según el D.092/2011, que lo reescribe "en su totalidad":]
+      B.2.4.2 — COMBINACIONES BÁSICAS — El diseño de las estructuras, sus componentes y cimentaciones debe hacerse de
+      tal forma que sus resistencias de diseño igualen o excedan los efectos producidos por las cargas mayoradas en las
+      siguientes combinaciones:
+      1.4D   (B.2.4-1)
+      1.2D + 1.6L + 0.5(Lr ó G ó Le)   (B.2.4-2)
+      1.2D + 1.6(Lr ó G ó Le) + (1.0L ó 0.5W)   (B.2.4-3)
+      1.2D + 1.0W + 1.0L + 0.5(Lr ó G ó Le)   (B.2.4-4)
+      1.2D + 1.0E + 1.0L   (B.2.4-5)
+      0.9D + 1.0W   (B.2.4-6)
+      0.9D + 1.0E   (B.2.4-7)
+      B.2.4.2.1 — Carga viva — Se permite reducir a 0.5 el factor de carga de carga viva L en las ecuaciones (B.2.4-3)
+      a (B.2.4-5), excepto para estacionamientos, áreas ocupadas como lugares de reunión pública y en todas las áreas
+      donde L0 sea superior a 4.8 kN/m².
+      B.2.4.2.2 — Efectos sísmicos — Las fuerzas sísmicas reducidas de diseño, E, utilizadas en las combinaciones
+      B.2.4-5 y B.2.4-7 corresponden al efecto, expresado en términos de fuerza, Fs, de los movimientos sísmicos de
+      diseño prescritos en el Título A, divididos por R (E = Fs/R). Cuando se trata de diseñar los miembros, el valor del
+      coeficiente de carga que afecta las fuerzas sísmicas E, es 1.0, dado que estas están prescritas al nivel de
+      resistencia. Para la verificación de las derivas obtenidas de las deflexiones horizontales causadas por el sismo de
+      diseño, deben utilizarse los requisitos del Capítulo A.6, los cuales exigen que las derivas se verifiquen para las
+      fuerzas sísmicas Fs, sin haber sido divididas por R.
+      B.2.4.2.3 — Efectos de impacto — Si en el diseño se toma en cuenta la resistencia a los efectos de impacto, éstos
+      deben incluirse en L.
+      B.2.4.2.4 — Efectos auto deformantes — Cuando sea aplicable, los efectos estructurales de T deben considerarse en
+      combinación con otras cargas. El factor de carga para T debe establecerse considerando la incertidumbre asociada
+      con la magnitud esperada de T, la probabilidad de que el máximo efecto ocurra simultáneamente con otras cargas
+      aplicadas, y las consecuencias potencialmente adversas en caso de que el efecto T sea mayor que el supuesto. El
+      factor de carga de T no puede ser menor que la unidad (1.0).
+      B.2.4.2.5 — Cargas de fluidos — Cuando F esté presente, debe incluirse con el mismo factor de carga de D en las
+      ecuaciones (B.2.4-1) a (B.2.4-5) y en la ecuación (B.2.4-7).
+      B.2.4.2.6 — Empuje lateral del suelo — Cuando H esté presente, se debe incluir en las combinaciones de carga los
+      factores de carga que se ajusten a lo indicado en (a), (b), o (c):
+      (a) cuando H actúe solo o incremente el efecto de otras cargas, debe incluirse con un factor de carga de 1.6,
+      (b) cuando el efecto de H es permanente y contrarresta el efecto de otras cargas, debe incluirse con un factor de
+      carga de 0.9,
+      (c) cuando el efecto de H no es permanente, pero cuando está presente contrarresta el efecto de otras cargas, no se
+      debe incluir H.
+    texto_original_2010: >-
+      B.2.4.2 (B-6 y B-7, texto de 2010): 1.4(D + F) (B.2.4-1); 1.2(D + F + T) + 1.6(L + H) + 0.5(Lr ó G ó Le)
+      (B.2.4-2); 1.2D + 1.6(Lr ó G ó Le) + (L ó 0.8W) (B.2.4-3); 1.2D + 1.6W + 1.0L + 0.5(Lr ó G ó Le) (B.2.4-4);
+      1.2D + 1.0E + 1.0L (B.2.4-5); 0.9D + 1.6W + 1.6H (B.2.4-6); 0.9D + 1.0E + 1.6H (B.2.4-7).
+      B.2.4.2.1 — Las fuerzas sísmicas reducidas de diseño, E, utilizadas en las combinaciones B.2.4-5 y B.2.4-7
+      corresponden al efecto, expresado en términos de fuerza, Fs, de los movimientos sísmicos de diseño prescritos en el
+      Título A, divididos por R (E = Fs/R). Cuando se trata de diseñar los miembros, el valor del coeficiente de carga que
+      afecta las fuerzas sísmicas E, es 1.0, dado que estas están prescritas al nivel de resistencia. Para la verificación
+      de las derivas [...] sin haber sido divididas por R.
+      B.2.4.2.2 — Se permite reducir a 0.5 el factor de carga de carga viva, L, en las combinaciones B.2.4-3, B.2.4-4 y
+      B.2.4-5, excepto para estacionamientos, áreas ocupadas como lugares de reunión pública y en todas las áreas donde L0
+      sea superior a 4.8 kN/m².
+      B.2.4.2.3 — Cuando las cargas de viento prescritas en el capítulo B.6 del Reglamento NSR-10 no se reducen por el
+      factor de direccionalidad prescrito allí se permite utilizar 1.3W en lugar de 1.6W en las combinaciones B.2.4-4 y
+      B.2.4-6.
+      B.2.4.2.4 — El Título A del Reglamento NSR-10 define las fuerzas por sismo al nivel de resistencia por lo tanto en
+      las combinaciones B.2.4-5 y B.2.4-7 se debe usar 1.0E. En las ecuaciones B.2.4-5 y B.2.4-7 se puede usar 1.4E en
+      lugar de 1.0E, cuando los efectos de carga por sismo E se basen en los niveles de servicio de las fuerzas sísmicas.
+      B.2.4.2.5 — [H se fija en cero en B.2.4-6 y B.2.4-7 si neutraliza W o E; empuje que resiste va a la resistencia.]
+      B.2.4.2.6 — [impacto con L.] B.2.4.2.7 — [asentamientos, flujo plástico, retracción, temperatura: evaluación
+      realista.]
+    formula_lectura: >-
+      fL = 0.5 if (L0 <= 4.8 and not estacionamiento and not reunion_publica) else 1.0  # B.2.4.2.1, solo en B.2.4-3 a -5;
+      R_ = max(Lr, G, Le)  # "Lr ó G ó Le": la más desfavorable;  E = Fs / R (A.3.1.1);
+      U = [1.4*D,                              # B.2.4-1
+           1.2*D + 1.6*L + 0.5*R_,             # B.2.4-2
+           1.2*D + 1.6*R_ + max(fL*L, 0.5*W),  # B.2.4-3
+           1.2*D + 1.0*W + fL*L + 0.5*R_,      # B.2.4-4
+           1.2*D + 1.0*E + fL*L,               # B.2.4-5
+           0.9*D + 1.0*W,                      # B.2.4-6
+           0.9*D + 1.0*E]                      # B.2.4-7;  W y E con su signo (cada combinación se evalúa con ±E y ±W)
+    variables:
+      D: "carga muerta (kN o kN/m²)"
+      L: "carga viva"
+      L0: "carga viva sin reducir del área (kN/m²), para B.2.4.2.1"
+      Lr: "carga viva sobre la cubierta"
+      G: "carga de granizo"
+      Le: "carga de empozamiento de agua"
+      W: "carga de viento"
+      E: "fuerzas sísmicas reducidas de diseño = Fs/R"
+      Fs: "fuerzas sísmicas del Título A sin reducir"
+      fL: "factor de carga viva en B.2.4-3 a B.2.4-5 (1.0, o 0.5 por B.2.4.2.1)"
+    nota_lectura: >-
+      Leído de la imagen del Título B (B-6, B-7) y del D.092/2011 (8/97–10/97, cambios en rojo). Combinaciones vigentes
+      con sismo: 1.2D + 1.0E + 1.0L (B.2.4-5, con 0.5L permitido en vivienda: L0 = 1.8 kN/m² < 4.8; ese 1.8 sale de B.4.2.1, pasaje sin aprobar, no verificado aquí) y 0.9D + 1.0E
+      (B.2.4-7; el D.092/2011 quitó el +1.6H). El D.092/2011 suprimió la opción 1.4E a nivel de servicio (antes
+      B.2.4.2.4) y la de 1.3W (antes B.2.4.2.3); el viento pasó a 1.0W/0.5W. Ni la norma ni el decreto escriben "±E":
+      la lectura de que E actúa en los dos sentidos (y en las dos direcciones, A.3.6.3) es de Claude. "Lr ó G ó Le" = la
+      más desfavorable, no la suma. El "caso en el cual" con minúscula tras punto (B.2.4.1) está así en el original.
+      DUDA 1: B.2.4.1 remite a B.2.3.1 cuando el material exige esfuerzos de trabajo; el Título D (D.10) diseña por
+      resistencia (φ), así que rige B.2.4. DUDA 2 (solape): mismo contenido que el candidato "NSR10-TituloB#B.2.4.2" de
+      CARGAS_CUBIERTA_CO.yaml (pendiente); conviene aprobar uno solo. DUDA 3: el pasaje aprobado D.10.7-18 usa Pu =
+      0.9·D (decisión del 4-dic), que es la parte de carga muerta de B.2.4-7; para el tope de compresión de D.10.3.2.2 la
+      combinación de mayor compresión sería B.2.4-5 (1.2D + 1.0E + fL·L).
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloB_p012.png
+      - 04_reglas/pasajes/revision/NSR10-TituloB_p013.png
+      - 04_reglas/pasajes/revision/Decreto-092-2011_p011_TituloB.png
+      - 04_reglas/pasajes/revision/Decreto-092-2011_p012_TituloB.png
+      - 04_reglas/pasajes/revision/Decreto-092-2011_p013_TituloB.png
+    decision_aplicacion: "C2: cada combinación con sismo se evalúa con E en los dos sentidos y en las dos direcciones (A.3.6.3). C3: para el tope de compresión de D.10.3.2.2 (Pu/Ae ≤ 0,15 f'm) se usa la combinación de mayor compresión, B.2.4-5 con 0,5L; para el cortante D.10.7-18 se mantiene Pu = 0,9·D. C1: este pasaje reemplaza al candidato duplicado de CARGAS_CUBIERTA_CO.yaml. Decisiones de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloD#D.10.2.1"
+    doc_id: NSR10-TituloD
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "D.10.1.1, D.10.1.2 y D.10.2.1"
+    tema: R
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-D.pdf", pagina_pdf: 54, pagina_impresa: "D-54"}
+    texto: >-
+      D.10.1 — REQUISITOS GENERALES
+      D.10.1.1 — CLASIFICACIÓN — Se clasifica como mampostería confinada aquélla que se construye utilizando muros de
+      mampostería rodeados con elementos de concreto reforzado, vaciados posteriormente a la ejecución del muro y que
+      actúan monolíticamente con éste.
+      D.10.1.2 — REQUISITOS COMPLEMENTARIOS — Las estructuras en mampostería de muros confinados deben cumplir los
+      requisitos dados en los Capítulos D.1, D.2, D.3, D.4 y D.5 de este Reglamento, con las excepciones que se anotan
+      dentro del presente Capítulo.
+      D.10.2 — USOS DE LA MAMPOSTERÍA DE MUROS CONFINADOS
+      D.10.2.1 — La mampostería de muros confinados debe cumplir con las limitaciones establecidas en el Capítulo A.3 del
+      presente Reglamento. Este sistema estructural se clasifica, para efectos de diseño sismo resistente, como uno de los
+      sistemas con capacidad moderada de disipación de energía en el rango inelástico (DMO).
+    formula_lectura: "grado_disipacion = 'DMO'  # mampostería confinada; R0 = 2.0 por la Tabla A.3-1 fila 2.g; phi_r por A.3.3.8.2"
+    variables:
+      grado_disipacion: "capacidad de disipación de energía del sistema (DMI, DMO o DES)"
+    nota_lectura: >-
+      Leído de la imagen; ningún decreto revisado menciona D.10.1 ni D.10.2 (el D.945/2017 toca D.1.3.1, D.2.1, D.7.2.1
+      y D.11.4.3; el D.340/2012, D.10.7.4). Confirma la lectura del pasaje aprobado A.3.3.3 (que decía "D.10.2.1 leído del
+      .md, no de la imagen"): ahora está leído de la imagen. Las "limitaciones del Capítulo A.3" son las de la Tabla A.3-1
+      fila 2.g (zona alta: grupo I y 2 pisos). Al ser DMO rige A.3.3.8.2 para φr (decisión ya tomada: φr = 1.0 por el
+      literal (e)). La misma página trae D.10.3.1-D.10.3.2.1 y la Tabla D.10.3-1, ya aprobados en otro archivo.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloD_D.10.3.2_p54.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+# EJEMPLO (no es pasaje; ilustra la cadena con el del SISMO_TITULOA_CO.yaml, supuestos marcados): Vs = 0.8125·W (Neiva,
+# perfil D SUPUESTO), R = 2.0 → E = Vs/R = 0.406·W. En un muro con Fs (cortante elástico repartido) = 100 kN:
+#   E = 50 kN;  B.2.4-5: Vu = 1.0·E = 50 kN con Pu = 1.2D + 0.5L (vivienda, fL = 0.5);  B.2.4-7: Vu = 50 kN con Pu = 0.9D.

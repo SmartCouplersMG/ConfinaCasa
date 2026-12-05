@@ -1,0 +1,45 @@
+# Pruebas independientes de R-CO-NSR10-E.4.3.3 y R-PE-E070-20.1 (esquema §3.3). Plantilla de Claude, 30-nov-2026.
+# LAS ESCRIBE SERGIO a mano desde el texto original (NSR-10 E.4.3.3 y E.3.4.3; E.070 20.1 a-b, 26.1 a, 17 c),
+# sin mirar la regla. Claude solo dejó la lista de casos y su intención. Llenar "entradas", "calculo_a_mano" y
+# "salida_esperada". Formato de entradas sugerido (medidas a ejes, m):
+#   h_m: 2.40
+#   muros: [{id, x0, y0, x1, y1, piso, t, estructural/portante: true}]
+#   columnas: [{id, x, y, bx, by, piso}]
+#   vanos: [{muro, desde, hasta, tipo}]
+# La aritmética del límite ya la prueban TC-M-CO-E433-columnas y TC-M-PE-201b-columnas (aprobadas). Los cuatro
+# primeros casos prueban lo mismo sobre una planta completa (que la regla mida bien los tramos y tome h y t).
+
+pruebas:
+  - id: TC-COL-limite-CO
+    intencion: "CO, t = 0,12, h = 2,40 → s_max = 3,60 m: tramo de 3,60 cumple; 3,65 no cumple."
+    autor: Sergio
+  - id: TC-COL-limite-PE
+    intencion: "PE, h = 2,40 → s_max = 4,80 m: tramo de 4,00 cumple (la crítica pedía columna intermedia); 4,85 no cumple."
+    autor: Sergio
+  - id: TC-COL-tope-5m-PE
+    intencion: "PE, h = 2,70 → 2h = 5,40 pero tope 5,0 m: tramo de 5,10 no cumple."
+    autor: Sergio
+  - id: TC-COL-35t-CO
+    intencion: "CO, t = 0,10, h = 2,40 → 35t = 3,50 gobierna: tramo de 3,55 no cumple."
+    autor: Sergio
+  - id: TC-COL-extremo
+    intencion: "Muro portante/estructural con un extremo libre sin columna → no_cumple en ambos países."
+    autor: Sergio
+  - id: TC-COL-interseccion-T
+    intencion: "Encuentro en T de dos muros estructurales sin columna → CO no_cumple (E.4.3.3); PE según P-C2."
+    autor: Sergio
+  - id: TC-COL-divisorio
+    intencion: "Cruce de un muro estructural con un divisorio no estructural sin columna → CO según C-C1 (propuesta: no exige); PE según P-C1."
+    autor: Sergio
+  - id: TC-COL-jamba
+    intencion: "Ventana con una jamba sin columna → CO no_cumple (E.3.4.3, C-C2); PE tramo no confinado (P-C3)."
+    autor: Sergio
+  - id: TC-COL-tramo-corto
+    intencion: "Dos columnas a 0,50 m por muros desalineados → PE advertencia (17 c, P-C6); CO nota de diseño (C-C6)."
+    autor: Sergio
+  - id: TC-COL-sin-h
+    intencion: "Falta h → no_evaluable en ambos países."
+    autor: Sergio
+  - id: TC-COL-unidades
+    intencion: "t = 120 (mm por error) → no_evaluable pidiendo corregir; no convertir en silencio."
+    autor: Sergio

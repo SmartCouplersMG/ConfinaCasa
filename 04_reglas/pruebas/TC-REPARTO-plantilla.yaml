@@ -1,0 +1,52 @@
+# Casos del reparto del cortante por rigidez (motor/reparto_pe.py, BORRADOR, opción 1 de diagonales_fem/PROPUESTA.md).
+# Supuestos S1–S4 aprobados por Sergio el 4-dic-2026. Los `esperado` los calcula un tercero sin ver motor/.
+# muros: [id, piso, x0, y0, x1, y1, t, vanos]; vanos = [[desde, hasta]] medidos desde (x0, y0) a lo largo del muro (m).
+# h: altura libre por piso (m).
+# Especificación:
+#   Cada tramo macizo entre vanos (longitud > 0,05) es un muro en voladizo de altura h, ids "<muro>#<n>" (n = 0, 1, ...
+#     en el orden a lo largo del muro desde (x0, y0)). k = 1 / (h³/(3·I) + 1,2·h/(0,4·A)), I = t·L³/12, A = t·L
+#     (rigidez relativa, Em = 1). Centro del tramo en su punto medio; dirección (c, s) = (cos, sin) del muro.
+#   Por piso: centro (xc, yc) = centro del rectángulo que envuelve los extremos de los muros del piso; Bx, By sus lados.
+#   Diafragma rígido: T_i = [c, s, s·(x_i − xc) − c·(y_i − yc)], K = Σ k_i T_iᵀT_i; K·u = [Fx, Fy, Mz].
+#   Dirección X: F = [1, 0, e] con e ∈ {0, +0,05·By, −0,05·By}; dirección Y: F = [0, 1, e] con e ∈ {0, ±0,05·Bx}.
+#   Fuerza del tramo = k_i·(T_i·u); fracción = máximo de |fuerza| en los tres casos de e.
+#   delta_max_prom: con B = By (X) o Bx (Y), d1 = u_dir + θ·B/2, d2 = u_dir − θ·B/2 (u_dir = u[0] en X, u[1] en Y,
+#     θ = u[2]); cociente max(|d1|, |d2|) / ((|d1| + |d2|)/2); máximo de los tres casos.
+#   diez_por_ciento: ids de tramos con fracción ≥ 0,10.
+#   inclinados: Σ fracción·|componente en la dirección| (|c| en X, |s| en Y) de los tramos no paralelos a X ni a Y.
+# Lecturas para Sergio, señaladas por quien hizo el cálculo ciego:
+#   (a) un muro perpendicular a la dirección recibe fuerza solo por la torsión, y aun así entra en la lista del 10 %
+#       de 19.2 a);
+#   (b) la suma de las fracciones puede pasar de 1, porque cada tramo toma el máximo de los tres casos de e.
+# esperado: {"<piso><dir>":{"fracciones": {id: valor}, "delta_max_prom", "diez_por_ciento", "inclinados"}}
+pruebas:
+  - id: TC-REP-asimetrico
+    revision: aprobada    # Sergio 2026-12-04, con las lecturas (a) y (b)
+    entradas:
+      h: {1: 2.4}
+      muros: [["A", 1, 0, 0, 6, 0, 0.12, []], ["C", 1, 0, 8, 6, 8, 0.12, []], ["D", 1, 0, 0, 0, 8, 0.12, []],
+              ["B", 1, 6, 2, 6, 6, 0.12, []]]
+    esperado: {"1X": {"fracciones": {"A#0": 0.53458, "C#0": 0.53458, "D#0": 0.02056, "B#0": 0.02056}, "delta_max_prom": 1.06915, "diez_por_ciento": ["A#0", "C#0"], "inclinados": 0.0}, "1Y": {"fracciones": {"A#0": 0.14288, "C#0": 0.14288, "D#0": 0.67136, "B#0": 0.35949}, "delta_max_prom": 1.19463, "diez_por_ciento": ["A#0", "C#0", "D#0", "B#0"], "inclinados": 0.0}}    # cálculo ciego, 4-dic-2026
+  - id: TC-REP-puerta
+    revision: aprobada    # Sergio 2026-12-04, con las lecturas (a) y (b)
+    entradas:
+      h: {1: 2.4}
+      muros: [["A", 1, 0, 0, 6, 0, 0.12, [[2, 3]]], ["C", 1, 0, 4, 6, 4, 0.12, []], ["D", 1, 0, 0, 0, 4, 0.12, []],
+              ["B", 1, 6, 0, 6, 4, 0.12, []]]
+    esperado: {"1X": {"fracciones": {"A#0": 0.11802, "A#1": 0.27891, "C#0": 0.63715, "D#0": 0.10205, "B#0": 0.10205}, "delta_max_prom": 1.17109, "diez_por_ciento": ["A#0", "A#1", "C#0", "D#0", "B#0"], "inclinados": 0.0}, "1Y": {"fracciones": {"A#0": 0.0076, "A#1": 0.01796, "C#0": 0.02556, "D#0": 0.53296, "B#0": 0.53296}, "delta_max_prom": 1.06593, "diez_por_ciento": ["D#0", "B#0"], "inclinados": 0.0}}    # cálculo ciego, 4-dic-2026
+  - id: TC-REP-inclinado
+    revision: aprobada    # Sergio 2026-12-04, con las lecturas (a) y (b)
+    entradas:
+      h: {1: 2.4}
+      muros: [["A", 1, 0, 0, 6, 0, 0.12, []], ["C", 1, 0, 6, 6, 6, 0.12, []], ["D", 1, 0, 0, 0, 6, 0.12, []],
+              ["B", 1, 6, 0, 6, 3, 0.12, []], ["I", 1, 0, 0, 3, 3, 0.12, []]]
+    esperado: {"1X": {"fracciones": {"A#0": 0.45927, "C#0": 0.49928, "D#0": 0.09073, "B#0": 0.05072, "I#0": 0.15672}, "delta_max_prom": 1.1139, "diez_por_ciento": ["A#0", "C#0", "I#0"], "inclinados": 0.11082}, "1Y": {"fracciones": {"A#0": 0.08024, "C#0": 0.26381, "D#0": 0.56815, "B#0": 0.28619, "I#0": 0.2596}, "delta_max_prom": 1.24496, "diez_por_ciento": ["C#0", "D#0", "B#0", "I#0"], "inclinados": 0.18357}}    # cálculo ciego, 4-dic-2026
+  - id: TC-REP-dos-pisos
+    revision: aprobada    # Sergio 2026-12-04, con las lecturas (a) y (b)
+    entradas:
+      h: {1: 2.4, 2: 2.2}
+      muros: [["A", 1, 0, 0, 6, 0, 0.13, [[2.5, 3.5]]], ["C", 1, 0, 8, 6, 8, 0.13, []], ["D", 1, 0, 0, 0, 8, 0.13, []],
+              ["B", 1, 6, 0, 6, 8, 0.13, [[3, 4.2]]],
+              ["A2", 2, 0, 0, 6, 0, 0.12, []], ["C2", 2, 0, 8, 6, 8, 0.12, [[1, 2]]], ["D2", 2, 0, 0, 0, 8, 0.12, []],
+              ["B2", 2, 6, 0, 6, 8, 0.12, []]]
+    esperado: {"1X": {"fracciones": {"A#0": 0.21707, "A#1": 0.21707, "C#0": 0.61717, "D#0": 0.15449, "B#0": 0.061, "B#1": 0.09349}, "delta_max_prom": 1.25682, "diez_por_ciento": ["A#0", "A#1", "C#0", "D#0"], "inclinados": 0.0}, "1Y": {"fracciones": {"A#0": 0.03566, "A#1": 0.03566, "C#0": 0.07132, "D#0": 0.59379, "B#0": 0.17963, "B#1": 0.27528}, "delta_max_prom": 1.18506, "diez_por_ciento": ["D#0", "B#0", "B#1"], "inclinados": 0.0}, "2X": {"fracciones": {"A2#0": 0.59181, "C2#0": 0.0205, "C2#1": 0.43561, "D2#0": 0.12517, "B2#0": 0.12517}, "delta_max_prom": 1.17685, "diez_por_ciento": ["A2#0", "C2#1", "D2#0", "B2#0"], "inclinados": 0.0}, "2Y": {"fracciones": {"A2#0": 0.01797, "C2#0": 0.00081, "C2#1": 0.01716, "D2#0": 0.52604, "B2#0": 0.52604}, "delta_max_prom": 1.05207, "diez_por_ciento": ["D2#0", "B2#0"], "inclinados": 0.0}}    # cálculo ciego, 4-dic-2026

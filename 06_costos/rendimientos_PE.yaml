@@ -1,0 +1,674 @@
+# Rendimientos de mano de obra (Peru) — CANDIDATOS, sin aprobar.
+# Leidos de la imagen de las paginas del libro de CAPECO (la capa de texto pierde las columnas numericas).
+# La cuadrilla es de la tabla; el rendimiento es POR CUADRILLA Y DIA de 8 h.
+meta:
+  fecha: '2026-12-04'
+  autor: Claude
+  estado_global: candidato
+  verificacion: leido de la imagen de las paginas (la capa de texto del PDF pierde las columnas numericas)
+  aprobacion_sergio: pendiente
+  fuente: CAPECO, Costos y Presupuestos en Edificacion, 8.a ed., Ing. Jesus Ramos Salazar, Coleccion del Constructor
+    N.o 29, tabla II.2.4 'Rendimientos promedios de mano de obra para obras de edificacion en las provincias de
+    Lima y Callao', pags. 85-88
+  archivo: 06_costos/_fuentes/CAPECO_Costos-y-Presupuestos-Edificacion.pdf
+  ambito: Lima y Callao; jornada de 8 horas
+  edicion: la edicion es de ~2003 (la pag. 74 del impreso cita el IES vigente 'hasta el 31 de diciembre de 2003').
+    Los rendimientos y aportes de materiales son datos tecnicos estables; los porcentajes legales de esa edicion
+    (EsSalud, SCTR, IES) NO se pueden usar como vigentes.
+  advertencia: 'rendimiento de cuadrilla, no de un obrero: el costo de mano de obra por unidad es suma(n_obreros
+    x costo diario) / rendimiento.'
+  desperdicios_tabla_II_1_9:
+    pagina_pdf: 71
+    mezcla_para_concreto_pct: 5
+    mortero_pct: 10
+    ladrillo_para_muros_pct: 5
+    ladrillo_para_techos_pct: 5
+    clavos_pct: 15
+    madera_pct: 10
+    acero_3_8_pct: 3
+    acero_1_2_pct: 5
+    acero_5_8_pct: 7
+    acero_3_4_pct: 8
+    acero_1_pct: 10
+    nota: 'app/cantidades.py usa 5 % parejo para acero, concreto y ladrillo: coincide en concreto y ladrillo; en
+      acero 5 % queda del lado seguro frente al 3 % de la No. 3 (3/8"). El mortero no lleva desperdicio en cantidades.py
+      y esta tabla le da 10 %.'
+  cotejo_interno: 'el APU de columnas de f''c = 140 (pag. 139 del PDF) imprime ''Prep. y vaciado: 20,0 m3/dia'',
+    pero sus horas-hombre (0,20 capataz / 1,60 operario / 1,60 oficial / 8,40 peon) y el APU gemelo de f''c = 210
+    (pag. 141) dan 10 m3/dia, igual que la tabla II.2.4. El ''20,0'' es errata. Los APU agregan ademas 2,40 hh de
+    operador de equipo liviano, que la tabla II.2.4 no lista.'
+rendimientos:
+- id: REND-PE-1.02-excavacion-zapatas
+  partida: Excavacion para zapatas aisladas en terreno normal seco, profundidad de 1,40 a 1,70 m
+  unidad: m3
+  rendimiento_dia_8h: 2.5
+  cuadrilla:
+    capataz: 0.1
+    operario: 0
+    oficial: 0
+    peon: 1
+  equipo: pico y lampa
+  pagina_pdf: 84
+  nota: la tabla no trae excavacion de zanja para cimiento corrido; ver REND-PE-min-* (tabla II.2.3) si se necesita
+    por profundidad
+- id: REND-PE-1.03-eliminacion
+  partida: Eliminacion de material excedente hasta una distancia promedio de 30,00 m
+  unidad: m3
+  rendimiento_dia_8h: 6.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 0
+    oficial: 0
+    peon: 1
+  equipo: carretilla
+  pagina_pdf: 84
+- id: REND-PE-1.04-relleno
+  partida: 'Relleno con material propio: manual'
+  unidad: m3
+  rendimiento_dia_8h: 7.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 0
+    oficial: 0
+    peon: 1
+  equipo: pico y lampa
+  pagina_pdf: 84
+- id: REND-PE-1.05-nivelacion
+  partida: Nivelacion y apisonado para falso piso o piso (manual)
+  unidad: m2
+  rendimiento_dia_8h: 120.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 0
+    oficial: 0
+    peon: 1
+  equipo: 1 pison de mano
+  pagina_pdf: 84
+- id: REND-PE-2.01-cimientos
+  partida: Cimientos corridos
+  unidad: m3
+  rendimiento_dia_8h: 25.0
+  cuadrilla:
+    capataz: 1
+    operario: 1
+    oficial: 2
+    peon: 8
+  equipo: 1 mezcladora (9-11 p3)
+  pagina_pdf: 84
+- id: REND-PE-2.02a-sobrecimiento-25
+  partida: Sobrecimientos de 0,25 m de ancho
+  unidad: m3
+  rendimiento_dia_8h: 12.0
+  cuadrilla:
+    capataz: 1
+    operario: 1
+    oficial: 2
+    peon: 8
+  equipo: 1 mezcladora (9-11 p3)
+  pagina_pdf: 84
+- id: REND-PE-2.02b-sobrecimiento-15
+  partida: Sobrecimientos de 0,15 m de ancho
+  unidad: m3
+  rendimiento_dia_8h: 10.0
+  cuadrilla:
+    capataz: 1
+    operario: 1
+    oficial: 2
+    peon: 8
+  equipo: 1 mezcladora (9-11 p3)
+  pagina_pdf: 84
+- id: REND-PE-2.03a-falso-piso-reglado
+  partida: 'Falso piso de 2": reglado'
+  unidad: m2
+  rendimiento_dia_8h: 100.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 3
+  equipo: '-'
+  pagina_pdf: 84
+- id: REND-PE-2.03b-falso-piso-vaciado
+  partida: 'Falso piso de 2": vaciado'
+  unidad: m2
+  rendimiento_dia_8h: 200.0
+  cuadrilla:
+    capataz: 0.2
+    operario: 2
+    oficial: 1
+    peon: 6
+  equipo: 1 mezcladora (9-11 p3)
+  pagina_pdf: 84
+- id: REND-PE-2.04-solado
+  partida: Solado de 3" para zapatas
+  unidad: m2
+  rendimiento_dia_8h: 80.0
+  cuadrilla:
+    capataz: 0.2
+    operario: 2
+    oficial: 1
+    peon: 6
+  equipo: 1 mezcladora (9-11 p3)
+  pagina_pdf: 84
+- id: REND-PE-3.01a-enc-sobrecim-habilitacion
+  partida: 'Encofrado de sobrecimientos hasta 0,30 m de alto: habilitacion'
+  unidad: m2
+  rendimiento_dia_8h: 40.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 84
+- id: REND-PE-3.01b-enc-sobrecim-encofrado
+  partida: 'Encofrado de sobrecimientos hasta 0,30 m de alto: encofrado'
+  unidad: m2
+  rendimiento_dia_8h: 14.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 84
+- id: REND-PE-3.01c-enc-sobrecim-desencofrado
+  partida: 'Encofrado de sobrecimientos hasta 0,30 m de alto: desencofrado'
+  unidad: m2
+  rendimiento_dia_8h: 28.0
+  cuadrilla:
+    capataz: 0
+    operario: 0
+    oficial: 1
+    peon: 2
+  equipo: '-'
+  pagina_pdf: 84
+- id: REND-PE-3.03a-enc-viga-cim-habilitacion
+  partida: 'Encofrado de vigas de cimentacion: habilitacion'
+  unidad: m2
+  rendimiento_dia_8h: 50.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 84
+- id: REND-PE-3.03b-enc-viga-cim-encofrado
+  partida: 'Encofrado de vigas de cimentacion: encofrado'
+  unidad: m2
+  rendimiento_dia_8h: 10.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 84
+- id: REND-PE-3.03c-enc-viga-cim-desencofrado
+  partida: 'Encofrado de vigas de cimentacion: desencofrado'
+  unidad: m2
+  rendimiento_dia_8h: 35.0
+  cuadrilla:
+    capataz: 0
+    operario: 0
+    oficial: 1
+    peon: 2
+  equipo: '-'
+  pagina_pdf: 84
+- id: REND-PE-3.08a-enc-columna-habilitacion
+  partida: 'Encofrado de columna tipica: habilitacion'
+  unidad: m2
+  rendimiento_dia_8h: 40.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.08b-enc-columna-encofrado
+  partida: 'Encofrado de columna tipica: encofrado'
+  unidad: m2
+  rendimiento_dia_8h: 10.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.08c-enc-columna-desencofrado
+  partida: 'Encofrado de columna tipica: desencofrado'
+  unidad: m2
+  rendimiento_dia_8h: 40.0
+  cuadrilla:
+    capataz: 0
+    operario: 0
+    oficial: 1
+    peon: 2
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.09b-enc-columna-caravista
+  partida: 'Encofrado de columna caravista: encofrado'
+  unidad: m2
+  rendimiento_dia_8h: 6.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+  nota: habilitacion 40,00 y desencofrado 25,00 m2/dia
+- id: REND-PE-3.10a-enc-viga-habilitacion
+  partida: 'Encofrado de viga tipica: habilitacion'
+  unidad: m2
+  rendimiento_dia_8h: 40.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.10b-enc-viga-encofrado
+  partida: 'Encofrado de viga tipica: encofrado'
+  unidad: m2
+  rendimiento_dia_8h: 9.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.10c-enc-viga-desencofrado
+  partida: 'Encofrado de viga tipica: desencofrado'
+  unidad: m2
+  rendimiento_dia_8h: 36.0
+  cuadrilla:
+    capataz: 0
+    operario: 0
+    oficial: 1
+    peon: 2
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.12a-enc-losa-alig-habilitacion
+  partida: 'Encofrado de losa aligerada: habilitacion'
+  unidad: m2
+  rendimiento_dia_8h: 75.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.12b-enc-losa-alig-encofrado
+  partida: 'Encofrado de losa aligerada: encofrado'
+  unidad: m2
+  rendimiento_dia_8h: 12.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.12c-enc-losa-alig-desencofrado
+  partida: 'Encofrado de losa aligerada: desencofrado'
+  unidad: m2
+  rendimiento_dia_8h: 36.0
+  cuadrilla:
+    capataz: 0
+    operario: 0
+    oficial: 1
+    peon: 2
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.13a-enc-losa-maciza-habilitacion
+  partida: 'Encofrado de losa maciza: habilitacion'
+  unidad: m2
+  rendimiento_dia_8h: 60.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.13b-enc-losa-maciza-encofrado
+  partida: 'Encofrado de losa maciza: encofrado'
+  unidad: m2
+  rendimiento_dia_8h: 15.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.13c-enc-losa-maciza-desencofrado
+  partida: 'Encofrado de losa maciza: desencofrado'
+  unidad: m2
+  rendimiento_dia_8h: 15.0
+  cuadrilla:
+    capataz: 0
+    operario: 0
+    oficial: 1
+    peon: 2
+  equipo: '-'
+  pagina_pdf: 85
+- id: REND-PE-3.14b-enc-escalera-encofrado
+  partida: 'Encofrado de escaleras: encofrado'
+  unidad: m2
+  rendimiento_dia_8h: 6.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: '-'
+  pagina_pdf: 85
+  nota: habilitacion 28,00 y desencofrado 18,00 m2/dia
+- id: REND-PE-4.02-viga-cimentacion
+  partida: Vigas de cimentacion (vaciado)
+  unidad: m3
+  rendimiento_dia_8h: 20.0
+  cuadrilla:
+    capataz: 0.2
+    operario: 2
+    oficial: 2
+    peon: 8
+  equipo: 1 mezcladora (9-11 p3) + 1 vibrador
+  pagina_pdf: 86
+  nota: curado 80,00 m3/dia con 0,1 capataz + 1 peon
+- id: REND-PE-4.06-columnas
+  partida: Columnas (vaciado)
+  unidad: m3
+  rendimiento_dia_8h: 10.0
+  cuadrilla:
+    capataz: 0.2
+    operario: 2
+    oficial: 2
+    peon: 10
+  equipo: 1 mezcladora (9-11 p3) + 1 vibrador + 1 winche
+  pagina_pdf: 86
+  nota: curado 20,00 m3/dia con 0,1 capataz + 1 peon
+- id: REND-PE-4.07-vigas-losas-macizas
+  partida: Vigas y losas macizas (vaciado)
+  unidad: m3
+  rendimiento_dia_8h: 20.0
+  cuadrilla:
+    capataz: 0.2
+    operario: 2
+    oficial: 2
+    peon: 10
+  equipo: 1 mezcladora (9-11 p3) + 1 vibrador + 1 winche
+  pagina_pdf: 86
+  nota: curado 40,00 m3/dia con 0,1 capataz + 1 peon
+- id: REND-PE-4.08-losa-aligerada
+  partida: Losa aligerada (vaciado)
+  unidad: m3
+  rendimiento_dia_8h: 25.0
+  cuadrilla:
+    capataz: 0.3
+    operario: 3
+    oficial: 2
+    peon: 11
+  equipo: '-'
+  pagina_pdf: 86
+  nota: curado 50,00 m3/dia con 0,1 capataz + 1 peon
+- id: REND-PE-4.13a-acero-habilitacion
+  partida: 'Fierro de construccion: habilitacion'
+  unidad: kg
+  rendimiento_dia_8h: 250.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: cizalla
+  pagina_pdf: 86
+- id: REND-PE-4.13b-acero-colocacion
+  partida: 'Fierro de construccion: colocacion'
+  unidad: kg
+  rendimiento_dia_8h: 250.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 0
+  equipo: alambre negro N.o 16
+  pagina_pdf: 86
+- id: REND-PE-4.14a-ladrillo-techo-12
+  partida: 'Ladrillo hueco de techo 12 x 30 x 30: subida y colocacion'
+  unidad: pza
+  rendimiento_dia_8h: 2000
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 9
+  equipo: ladrillos en el piso hasta 30 m del lugar de colocacion
+  pagina_pdf: 87
+- id: REND-PE-4.14b-ladrillo-techo-15
+  partida: 'Ladrillo hueco de techo 15 x 30 x 30: subida y colocacion'
+  unidad: pza
+  rendimiento_dia_8h: 1600
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 9
+  equipo: ladrillos en el piso hasta 30 m del lugar de colocacion
+  pagina_pdf: 87
+- id: REND-PE-4.14c-ladrillo-techo-20
+  partida: 'Ladrillo hueco de techo 20 x 30 x 30: subida y colocacion'
+  unidad: pza
+  rendimiento_dia_8h: 1300
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 1
+    peon: 9
+  equipo: ladrillos en el piso hasta 30 m del lugar de colocacion
+  pagina_pdf: 87
+- id: REND-PE-5.01-muro-KK-canto
+  partida: Muro de ladrillo K.K. de canto, de arcilla (200 lad + 25)
+  unidad: m2
+  rendimiento_dia_8h: 8.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio simple
+  pagina_pdf: 87
+- id: REND-PE-5.02-muro-pandereta-canto
+  partida: Muro de ladrillo pandereta de canto, de arcilla (200 lad + 28)
+  unidad: m2
+  rendimiento_dia_8h: 7.14
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio simple
+  pagina_pdf: 87
+- id: REND-PE-5.03-muro-corriente-cabeza
+  partida: Muro de ladrillo corriente standard (6 x 12 x 24) de cabeza (550 lad + 99)
+  unidad: m2
+  rendimiento_dia_8h: 5.55
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio simple
+  pagina_pdf: 87
+- id: REND-PE-5.04-muro-corriente-soga
+  partida: Muro de ladrillo corriente standard (6 x 12 x 24) de soga (360 lad + 52)
+  unidad: m2
+  rendimiento_dia_8h: 6.92
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio simple
+  pagina_pdf: 87
+  nota: la tabla imprime '(6 x 12 x 14)'; por el aparejo y las demas filas se lee 24 (probable errata)
+- id: REND-PE-5.05-muro-corriente-canto
+  partida: Muro de ladrillo corriente standard (6 x 12 x 24) de canto (200 lad + 29)
+  unidad: m2
+  rendimiento_dia_8h: 6.89
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio simple
+  pagina_pdf: 87
+- id: REND-PE-5.06-muro-caravista-cabeza
+  partida: Muro de ladrillo corriente, una cara vista, de cabeza (340 lad + 110)
+  unidad: m2
+  rendimiento_dia_8h: 3.09
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio simple
+  pagina_pdf: 87
+- id: REND-PE-5.07-muro-caravista-soga
+  partida: Muro de ladrillo corriente, una cara vista, de soga (300 lad + 57)
+  unidad: m2
+  rendimiento_dia_8h: 5.26
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio simple
+  pagina_pdf: 87
+- id: REND-PE-6.01-tarrajeo-primario
+  partida: Tarrajeo primario (rayado), espesor 1,5 cm
+  unidad: m2
+  rendimiento_dia_8h: 15.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio
+  pagina_pdf: 87
+- id: REND-PE-6.02a-paneteo-interior
+  partida: 'Tarrajeo en interiores, espesor 1,5 cm: paneteo'
+  unidad: m2
+  rendimiento_dia_8h: 34.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.333
+  equipo: andamio
+  pagina_pdf: 87
+- id: REND-PE-6.02b-tarrajeo-interior
+  partida: 'Tarrajeo en interiores, espesor 1,5 cm: tarrajeo'
+  unidad: m2
+  rendimiento_dia_8h: 20.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio
+  pagina_pdf: 87
+- id: REND-PE-6.03a-paneteo-exterior
+  partida: 'Tarrajeo en exteriores, espesor 1,5 cm: paneteo'
+  unidad: m2
+  rendimiento_dia_8h: 25.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.333
+  equipo: andamio de fachada
+  pagina_pdf: 87
+- id: REND-PE-6.03b-tarrajeo-exterior
+  partida: 'Tarrajeo en exteriores, espesor 1,5 cm: tarrajeo'
+  unidad: m2
+  rendimiento_dia_8h: 12.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.5
+  equipo: andamio de fachada
+  pagina_pdf: 87
+- id: REND-PE-6.04-tarrajeo-columnas
+  partida: Tarrajeo de columnas - superficie, espesor 1,5 cm
+  unidad: m2
+  rendimiento_dia_8h: 8.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.333
+  equipo: andamio
+  pagina_pdf: 87
+- id: REND-PE-6.05-tarrajeo-aristas
+  partida: Tarrajeo de columnas - aristas
+  unidad: ml
+  rendimiento_dia_8h: 20.0
+  cuadrilla:
+    capataz: 0.1
+    operario: 1
+    oficial: 0
+    peon: 0.333
+  equipo: andamio
+  pagina_pdf: 87
+- id: REND-PE-6.06-tarrajeo-vigas
+  partida: "Tarrajeo de vigas - superficie, espesor 1,5 cm"
+  unidad: m2
+  rendimiento_dia_8h: 6.5
+  cuadrilla: {capataz: 0.1, operario: 1, oficial: 0, peon: 0.333}
+  equipo: andamio
+  pagina_pdf: 88
+- id: REND-PE-6.07-tarrajeo-vigas-aristas
+  partida: "Tarrajeo de vigas - aristas"
+  unidad: ml
+  rendimiento_dia_8h: 18.0
+  cuadrilla: {capataz: 0.1, operario: 1, oficial: 0, peon: 0.333}
+  equipo: andamio
+  pagina_pdf: 88
+- id: REND-PE-6.08-vestidura-derrames
+  partida: "Vestidura de derrames"
+  unidad: ml
+  rendimiento_dia_8h: 18.0
+  cuadrilla: {capataz: 0.1, operario: 1, oficial: 0, peon: 0.333}
+  equipo: andamio
+  pagina_pdf: 88
+- id: REND-PE-7.03a-cielo-raso-paneteo
+  partida: "Cielo raso con mezcla con cintas, espesor 1,5 cm: paneteo y cintas"
+  unidad: m2
+  rendimiento_dia_8h: 20.0
+  cuadrilla: {capataz: 0.1, operario: 1, oficial: 0, peon: 0.5}
+  equipo: andamio
+  pagina_pdf: 88
+- id: REND-PE-7.03b-cielo-raso-revestimiento
+  partida: "Cielo raso con mezcla con cintas, espesor 1,5 cm: revestimiento"
+  unidad: m2
+  rendimiento_dia_8h: 6.0
+  cuadrilla: {capataz: 0.1, operario: 1, oficial: 0, peon: 0.5}
+  equipo: andamio
+  pagina_pdf: 88
+- id: REND-PE-8.01-contrapiso-40mm
+  partida: "Contrapiso de 40 mm"
+  unidad: m2
+  rendimiento_dia_8h: 100.0
+  cuadrilla: {capataz: 0.3, operario: 3, oficial: 1, peon: 6}
+  equipo: "1 mezcladora (9-11 p3)"
+  pagina_pdf: 88

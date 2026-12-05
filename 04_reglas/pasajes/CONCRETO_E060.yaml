@@ -1,0 +1,467 @@
+# Concreto armado, Perú: lo que la E.070 (albañilería confinada de 1–2 pisos) remite a la E.060 o lo que necesita la
+# app: acero de refuerzo, ganchos y doblado, recubrimientos, módulo Ec, longitudes de desarrollo, empalmes por
+# traslape y espesores mínimos de losas y vigas sin cálculo de deflexiones.
+# E.060-2009 (DS 010-2009-VIVIENDA), edición digital SENCICO dic-2020: estado_version pendiente_cotejo_oficial y
+# publicar_texto por_confirmar (inventario). Página impresa = página PDF.
+# CANDIDATOS redactados por Claude el 29-nov-2026; falta revisión de Sergio contra la imagen de evidencia.
+# La capa de texto de este PDF pierde símbolos y raíces en las fórmulas (√, ψ, λ, ℓ, ≥): todas las fórmulas,
+# coeficientes y tablas se leyeron de la imagen renderizada a 220 dpi. formula_lectura: la misma fórmula en notación
+# de Python (unidades SI de la norma: MPa y mm).
+# No repite pasajes existentes (no había pasajes de la E.060).
+# tema: R acero de refuerzo, G ganchos y doblado, K recubrimiento, E módulo de elasticidad, L longitud de desarrollo
+# y anclaje, P empalmes por traslape, H espesor o peralte mínimo de losas y vigas.
+
+pasajes:
+
+  - pasaje_id: "E060-2009#3.5.1-3.5.3.2"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "3.5.1, 3.5.3.1 y 3.5.3.2"
+    tema: R
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: "31-32", pagina_impresa: "31-32"}
+    texto: >-
+      3.5 ACERO DE REFUERZO. 3.5.1 El refuerzo debe ser corrugado, excepto en los casos indicados en 3.5.4. Se puede
+      utilizar refuerzo consistente en perfiles de acero estructural o en tubos y elementos tubulares de acero de
+      acuerdo con las limitaciones de esta Norma. [...]
+      3.5.3 Refuerzo corrugado. 3.5.3.1 Las barras de refuerzo corrugado deben cumplir con los requisitos para barras
+      corrugadas de una de las siguientes normas: (a) "HORMIGON (CONCRETO) barras de acero al carbono con resaltes y
+      lisas para hormigón (concreto) armado. Especificaciones" (NTP 341.031); (b) "HORMIGON (CONCRETO) barras con
+      resaltes y lisas de acero de baja aleación para hormigón (concreto) armado. Especificaciones" (NTP 339.186).
+      3.5.3.2 Las barras corrugadas deben cumplir con una de las NTP enumeradas en 3.5.3.1, excepto que para barras con
+      fy mayor que 420 MPa, la resistencia a la fluencia debe tomarse como el esfuerzo correspondiente a una
+      deformación unitaria de 0,35%. Véase 9.5. La resistencia a la fluencia debe corresponder a la determinada por
+      las pruebas de barras de sección transversal completa.
+    nota_lectura: >-
+      La E.060 no fija un grado ni un fy único: exige barra corrugada según NTP 341.031 o NTP 339.186. Las barras lisas
+      solo se permiten en espirales, acero de preesfuerzo y refuerzo por cambios volumétricos en losas nervadas de
+      diámetro no mayor de 1/4" (3.5.4.1, p. 33, no transcrito). 9.5.1 (p. 67) limita fy y fyt de diseño a 550 MPa.
+      Edición SENCICO 2020 sin cotejo oficial; publicar_texto por_confirmar: en la app, solo resumen propio con cita.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_3.5_p31.png, 04_reglas/pasajes/revision/E060-2009_3.5_p32.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#7.1"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "7.1 (7.1.1 a 7.1.4)"
+    tema: G
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 51, pagina_impresa: 51}
+    texto: >-
+      7.1 GANCHOS ESTÁNDAR. El término gancho estándar se emplea en esta Norma con uno de los siguientes significados:
+      7.1.1 Un doblez de 180º más una extensión de 4 db, pero no menor de 65 mm hasta el extremo libre de la barra.
+      7.1.2 Un doblez de 90º más una extensión de 12 db hasta el extremo libre de la barra.
+      7.1.3 Para ganchos de estribos y ganchos de grapas suplementarias: (a) Para barras de 5/8" y menores, un doblez
+      de 90º más una extensión de 6 db al extremo libre de la barra; o (b) Para barras desde 3/4" hasta 1" inclusive,
+      un doblez de 90º más una extensión de 12 db al extremo libre de la barra; o (c) Para barras de 1" y menores, un
+      doblez de 135º más una extensión de 6 db al extremo libre de la barra.
+      7.1.4 Los ganchos de los estribos y grapas suplementarias para elementos con responsabilidad sísmica se definen
+      en 21.1.
+    formula_lectura: "ext_180 = max(4 * db, 65);  ext_90 = 12 * db;  ext_estribo_90 = 6 * db if db <= 5/8 pulg else 12 * db  # hasta 1 pulg;  ext_estribo_135 = 6 * db  # db <= 1 pulg"
+    variables:
+      db: "diámetro nominal de la barra (mm)"
+      ext_180: "extensión recta mínima después de un doblez de 180º (mm)"
+      ext_90: "extensión recta mínima después de un doblez de 90º en barra longitudinal (mm)"
+    nota_lectura: >-
+      Cifras leídas de la imagen y de la Fig. 7.1 (que repite 4 db / 65 mm, 12 db y 6 db). 7.1.4 remite los ganchos de
+      estribos con responsabilidad sísmica a 21.1 (no extraído): para las columnas de confinamiento la E.070 fija sus
+      propios estribos; si la app necesita el gancho sísmico (135º), falta el pasaje de 21.1.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_7.1-7.2_p51.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#7.2-Tabla7.1"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "7.2.1 a 7.2.3 y Tabla 7.1"
+    tema: G
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: "51-52", pagina_impresa: "51-52"}
+    texto: >-
+      7.2 DIÁMETROS MÍNIMOS DE DOBLADO. 7.2.1 El diámetro de doblado, medido en la cara interior de la barra, excepto
+      para estribos de diámetros desde 1/4" hasta 5/8", no debe ser menor que lo indicado en la Tabla 7.1.
+      7.2.2 El diámetro interior de doblado para estribos no debe ser menor que 4 db para barras de 5/8" y menores.
+      Para barras mayores que 5/8", el diámetro de doblado debe cumplir con lo estipulado en la Tabla 7.1.
+      7.2.3 El diámetro interior de doblado en refuerzo electrosoldado de alambre (corrugado o liso) para estribos no
+      debe ser menor que 4 db para alambre corrugado de diámetro mayor a 7 mm y 2 db para diámetros menores. Ningún
+      doblez con diámetro interior menor de 8 db debe estar a menos de 4 db de la intersección soldada más cercana.
+      TABLA 7.1 DIÁMETROS INTERIORES MÍNIMOS DE DOBLADO (diámetro de las barras | diámetro mínimo de doblado):
+      1/4" a 1" | 6 db; 1 1/8" a 1 3/8" | 8 db; 1 11/16" a 2 1/4" | 10 db.
+    formula_lectura: "D_min = 4 * db if (estribo and db <= 5/8 pulg) else (6 * db if db <= 1 pulg else (8 * db if db <= 1 3/8 pulg else 10 * db))"
+    variables:
+      db: "diámetro nominal de la barra (mm)"
+      D_min: "diámetro interior mínimo de doblado, medido en la cara interior de la barra (mm)"
+    nota_lectura: >-
+      Tabla leída de la imagen (p. 52). Para las barras habituales de vivienda (3/8", 1/2", 5/8") el doblez de barra
+      longitudinal pide 6 db y el de estribo 4 db.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_7.1-7.2_p51.png, 04_reglas/pasajes/revision/E060-2009_7.1-7.2_p52.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#7.7.1"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "7.7.1"
+    tema: K
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 54, pagina_impresa: 54}
+    texto: >-
+      7.7 RECUBRIMIENTO DE CONCRETO PARA EL REFUERZO. 7.7.1 Concreto construido en sitio (no preesforzado). Debe
+      proporcionarse el siguiente recubrimiento mínimo de concreto al refuerzo, excepto cuando se requieran
+      recubrimientos mayores según 7.7.5.1 ó se requiera protección especial contra el fuego:
+      (a) Concreto colocado contra el suelo y expuesto permanentemente a él ... 70 mm
+      (b) Concreto en contacto permanente con el suelo o la intemperie: Barras de 3/4" y mayores ... 50 mm; Barras de
+      5/8" y menores, mallas electrosoldadas ... 40 mm
+      (c) Concreto no expuesto a la intemperie ni en contacto con el suelo: - Losas, muros, viguetas: Barras de
+      1 11/16" y 2 1/4" ... 40 mm; Barras de 1 3/8" y menores ... 20 mm. - Vigas y columnas: Armadura principal,
+      estribos y espirales ... 40 mm. - Cáscaras y losas plegadas: Barras de 3/4" y mayores ... 20 mm; Barras de 5/8" y
+      menores ... 15 mm; Mallas electrosoldadas ... 15 mm.
+    formula_lectura: 'rec_min_mm = 70 if contra_suelo_permanente else ((50 if db >= 3/4 pulg else 40) if suelo_o_intemperie else {''losa_muro_vigueta'': 40 if db >= 1 11/16 pulg else 20, ''viga_columna'': 40, ''cascara_losa_plegada'': 20 if db >= 3/4 pulg else 15}[elemento])  # mallas electrosoldadas: 40 mm en (b), 15 mm en cáscaras'
+    variables:
+      db: "diámetro de la barra (pulgadas nominales de la norma)"
+      rec_min: "recubrimiento mínimo de concreto al refuerzo (mm)"
+      elemento: "losa/muro/vigueta, viga/columna o cáscara (la norma no define 'vaciado contra el suelo' con más detalle)"
+    nota_lectura: >-
+      Tabla completa leída de la imagen. Aplicación probable en vivienda (interpretación de Claude, no de la norma):
+      zapata o cimiento vaciado contra el terreno 70 mm (a); sobrecimiento o columna en contacto con el suelo o a la
+      intemperie 40 mm con barras de 5/8" o menores (b); viga y columna interior 40 mm y losa aligerada o vigueta
+      interior 20 mm (c). 7.7.5.1 pide aumentar el recubrimiento en ambientes corrosivos sin dar cifra. La E.070 puede
+      fijar recubrimientos propios para los elementos de confinamiento: si los hay, priman sobre este pasaje (verificar).
+    evidencia: [04_reglas/pasajes/revision/E060-2009_7.7.1_p54.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#8.5.1-8.5.2"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "8.5.1 y 8.5.2"
+    tema: E
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 62, pagina_impresa: 62}
+    texto: >-
+      8.5 MÓDULO DE ELASTICIDAD Y MÓDULO DE CORTE. 8.5.1 Para concretos de peso unitario wc comprendido entre 1450 y
+      2500 kg/m³, el módulo de elasticidad, Ec, para el concreto puede tomarse como:
+      Ec = (wc)^1,5 · 0,043 · √f'c (en MPa) (8-2)
+      8.5.2 Para concretos de peso unitario normal (wc ≈ 2300 kg/m³), Ec, puede tomarse como:
+      Ec = 4700 √f'c (en MPa) (8-3)
+    formula_lectura: "Ec = wc**1.5 * 0.043 * sqrt(fc)  # (8-2), 1450 <= wc <= 2500;  Ec = 4700 * sqrt(fc)  # (8-3), wc ≈ 2300"
+    variables:
+      Ec: "módulo de elasticidad del concreto (MPa)"
+      wc: "peso unitario del concreto (kg/m³)"
+      fc: "f'c, resistencia especificada a compresión del concreto (MPa)"
+    nota_lectura: >-
+      Leído de la imagen: el exponente 1,5 afecta solo a wc y la raíz cubre solo f'c. La norma da las dos fórmulas
+      solo en MPa; esta edición NO trae versión en kg/cm² (el "15 000 √f'c" de uso común no está en la norma: la
+      norma no lo fija). La E.070 24.8 remite Ec a la E.060. Para Ec/Em de la E.070 24.6 hay que llevar Ec y Em a la misma unidad (1 MPa ≈ 10,197 kg/cm²;
+      conversión de Claude, no de la norma). 8.5.3 permite otros valores respaldados por laboratorio; 8.5.5 da
+      Es = 200 000 MPa (no transcrito como pasaje).
+    evidencia: [04_reglas/pasajes/revision/E060-2009_8.5_p62.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#9.6.2.1-Tabla9.1"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "9.6.2.1 y Tabla 9.1 (con sus notas)"
+    tema: H
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 67, pagina_impresa: 67}
+    texto: >-
+      9.6.2 Elementos reforzados en una dirección (no preesforzados). 9.6.2.1 Los peraltes o espesores mínimos para no
+      verificar deflexiones, que se señalan en la Tabla 9.1 pueden utilizarse como referencia en elementos armados en
+      una dirección (aligerados, losas macizas y vigas) que no soporten o estén ligados a elementos no estructurales
+      susceptibles de dañarse por deflexiones excesivas del elemento estructural. Estos límites pueden obviarse si el
+      cálculo de las deflexiones demuestra que es posible utilizar un espesor menor sin provocar efectos adversos.
+      TABLA 9.1 PERALTES O ESPESORES MÍNIMOS DE VIGAS NO PREESFORZADAS O LOSAS REFORZADAS EN UNA DIRECCIÓN A MENOS QUE
+      SE CALCULEN LAS DEFLEXIONES. Espesor o peralte mínimo, h (simplemente apoyados | con un extremo continuo | ambos
+      extremos continuos | en voladizo). Elementos que no soporten o estén ligados a divisiones u otro tipo de
+      elementos no estructurales susceptibles de dañarse debido a deflexiones grandes.
+      Losas macizas en una dirección: ℓ/20 | ℓ/24 | ℓ/28 | ℓ/10.
+      Vigas o losas nervadas en una dirección: ℓ/16 | ℓ/18,5 | ℓ/21 | ℓ/8.
+      Notas: Los valores dados en esta tabla se deben usar directamente en elementos de concreto de peso normal
+      (alrededor de 2300 Kg/m³) y refuerzo con fy igual a 420 MPa. Para otras condiciones, los valores deben
+      modificarse como sigue: (a) Para concreto liviano estructural con densidad dentro del rango de 1450 a
+      1900 Kg/m³, los valores de la tabla deben multiplicarse por (1,65 − 0,0003 wc), pero no menos de 1,09
+      (b) Para fy distinto de 420 MPa, los valores de la Tabla deben multiplicarse por (0,4 + fy / 700).
+    formula_lectura: 'h_min = luz / {''simple'': 20, ''un_extremo'': 24, ''ambos'': 28, ''voladizo'': 10}[apoyo]  # losa maciza;  h_min = luz / {''simple'': 16, ''un_extremo'': 18.5, ''ambos'': 21, ''voladizo'': 8}[apoyo]  # viga o losa nervada;  h_min *= (0.4 + fy / 700) if fy != 420 else 1;  h_min *= max(1.65 - 0.0003 * wc, 1.09) if concreto_liviano else 1  # nota (a), wc en kg/m3 (1450 a 1900)'
+    variables:
+      luz: "ℓ, luz del elemento (mm o m; h sale en la misma unidad). La tabla no dice si es luz libre o entre ejes"
+      apoyo: "condición de apoyo del tramo: simplemente apoyado, un extremo continuo, ambos extremos continuos o voladizo"
+      fy: "resistencia a la fluencia del refuerzo (MPa)"
+      wc: "densidad del concreto liviano (kg/m³), solo para la nota (a)"
+    nota_lectura: >-
+      Tabla leída de la imagen. La Tabla 9.1 no nombra al "aligerado"; 9.6.2.1 sí lo incluye entre los elementos en
+      una dirección, y la losa aligerada es una losa nervada: se leería con la fila ℓ/16, ℓ/18,5, ℓ/21, ℓ/8
+      (interpretación de Claude, a confirmar por Sergio). Ojo: la tabla vale para elementos que NO soportan tabiques
+      susceptibles de dañarse; en vivienda con tabiques de albañilería sobre la losa la norma no da espesor por tabla
+      y habría que calcular deflexiones. "Pueden utilizarse como referencia": no es un mínimo absoluto. Las losas en
+      dos direcciones (9.6.3) no se extrajeron.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_9.6.2.1_p67.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#12.2.1-12.2.2-Tabla12.1"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "12.1.2, 12.2.1, 12.2.2 y Tabla 12.1"
+    tema: L
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 109, pagina_impresa: 109}
+    texto: >-
+      12.1.2 Los valores de √f'c usados en este capítulo no deben exceder de 8,3 MPa.
+      12.2 LONGITUD DE DESARROLLO DE BARRAS CORRUGADAS Y DE ALAMBRES CORRUGADOS A TRACCIÓN. 12.2.1 La longitud de
+      desarrollo para barras corrugadas y alambre corrugado en tracción, ℓd, debe determinarse a partir de 12.2.2 ó
+      12.2.3, pero no debe ser menor que 300 mm.
+      12.2.2 Para barras corrugadas o alambres corrugados, ℓd se calculará de acuerdo a la Tabla 12.1.
+      TABLA 12.1 LONGITUD DE DESARROLLO DE BARRAS EN TRACCIÓN (condiciones | alambres corrugados o barras de 3/4" y
+      menores | barras mayores de 3/4"):
+      Espaciamiento libre entre barras o alambres que están siendo empalmados o desarrolladas no menor que db, con
+      recubrimiento libre no menor que db, y estribos a lo largo de ℓd por lo menos iguales al mínimo indicado en
+      11.5.6. Aplicable también cuando el espaciamiento libre entre barras o alambres que están siendo desarrolladas o
+      empalmadas no sea menor que 2 db y el recubrimiento libre no menor que db (ver Fig. 12.1) |
+      (fy ψt ψe λ / (2,6 √f'c)) db | (fy ψt ψe λ / (2,1 √f'c)) db.
+      Otros casos | Ver 12.2.3 | Ver 12.2.3.
+    formula_lectura: "ld = max(fy * psi_t * psi_e * lam / (2.6 * min(sqrt(fc), 8.3)) * db, 300)  # db <= 3/4 pulg;  ld = max(fy * psi_t * psi_e * lam / (2.1 * min(sqrt(fc), 8.3)) * db, 300)  # db > 3/4 pulg"
+    variables:
+      ld: "longitud de desarrollo en tracción (mm)"
+      fy: "resistencia a la fluencia especificada del refuerzo (MPa)"
+      fc: "f'c del concreto (MPa); √f'c ≤ 8,3 MPa (12.1.2)"
+      db: "diámetro nominal de la barra (mm)"
+      psi_t: "ψt, factor de ubicación (Tabla 12.2): 1,3 barras superiores, 1,0 otras"
+      psi_e: "ψe, factor de tratamiento superficial (Tabla 12.2): 1,0 barras sin tratamiento"
+      lam: "λ, factor de concreto (Tabla 12.2): 1,0 peso normal, 1,3 liviano"
+    nota_lectura: >-
+      Fórmulas leídas de la imagen (la capa de texto pierde √ y los símbolos ψ, λ, ℓ). En la Tabla 12.1 λ multiplica
+      en el numerador (λ = 1,3 para concreto liviano alarga ℓd). La columna "barras de 3/4" y menores" no lleva ψs
+      explícito: el 2,6 frente al 2,1 equivale a ψs = 0,8 (lectura de Claude). Condición "espaciamiento libre ≥ db,
+      recubrimiento libre ≥ db y estribos mínimos de 11.5.6, o espaciamiento libre ≥ 2 db y recubrimiento ≥ db"; si
+      no se cumple, usar 12.2.3. La E.070 20.1 d) (pasaje aprobado en NOTAS_complementarios) pide que "todos los
+      empalmes y anclajes de la armadura desarrollen plena capacidad a la tracción" y remite a la E.060: por eso este
+      pasaje, 12.5 y 12.15 son los que aplican a columnas y soleras de confinamiento.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_12.2_p109.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#12.2.3"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "12.2.3"
+    tema: L
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 110, pagina_impresa: 110}
+    texto: >-
+      12.2.3 Para barras corrugadas y alambres corrugados, ℓd debe ser:
+      ℓd = ( (fy / (1,1 √f'c)) · (Ψt Ψe Ψs λ / ((cb + Ktr)/db)) ) db (12-1)
+      El término ((cb + Ktr)/db) no debe tomarse mayor a 2,5 y
+      Ktr = Atr fyt / (10 s n) (12-2)
+      en donde: n es el número de barras o alambres que se empalman o desarrollan dentro del plano de hendimiento
+      (splitting). cb es la menor distancia entre: (a) La distancia del centro de una barra o alambre a la superficie
+      más cercana del concreto. (b) La mitad de la separación centro a centro de las barras o alambres que se
+      desarrollan. Se permite usar Ktr = 0, como una simplificación de diseño, aún si hay refuerzo transversal
+      presente.
+    formula_lectura: "Ktr = Atr * fyt / (10 * s * n);  conf = min((cb + Ktr) / db, 2.5);  ld = max(fy / (1.1 * min(sqrt(fc), 8.3)) * psi_t * psi_e * psi_s * lam / conf * db, 300)  # 300 mm de 12.2.1"
+    variables:
+      ld: "longitud de desarrollo en tracción (mm)"
+      fy: "fluencia del refuerzo longitudinal (MPa)"
+      fc: "f'c (MPa); √f'c ≤ 8,3 MPa (12.1.2)"
+      psi_t: "ψt (Tabla 12.2)"
+      psi_e: "ψe (Tabla 12.2)"
+      psi_s: "ψs (Tabla 12.2): 0,8 barras de 3/4\" y menores, 1,0 mayores"
+      lam: "λ (Tabla 12.2)"
+      cb: "menor entre la distancia del centro de la barra a la superficie de concreto más cercana y la mitad de la separación centro a centro (mm)"
+      Atr: "área total del refuerzo transversal dentro de s que cruza el plano de hendimiento (mm²; la definición no está en este numeral)"
+      fyt: "fluencia del refuerzo transversal (MPa)"
+      s: "espaciamiento del refuerzo transversal (mm)"
+      n: "número de barras que se empalman o desarrollan en el plano de hendimiento"
+      db: "diámetro nominal de la barra (mm)"
+    nota_lectura: >-
+      Leída de la imagen: √ solo sobre f'c; el cociente (cb + Ktr)/db está en el denominador y se limita a 2,5; la
+      constante 10 de (12-2) va en el denominador con s y n. Se permite Ktr = 0. Atr no se define en 12.2.3 (estará en
+      la sección de notación del capítulo, no extraída).
+    evidencia: [04_reglas/pasajes/revision/E060-2009_12.2_p110.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#12.2.4-Tabla12.2"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "12.2.4 y Tabla 12.2"
+    tema: L
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: "110-111", pagina_impresa: "110-111"}
+    texto: >-
+      12.2.4 Los factores indicados en la Tabla 12.1, que afectan la longitud de desarrollo o empalmes de barras y
+      alambres corrugados en tracción, se indican en la Tabla 12.2.
+      TABLA 12.2 FACTOR DE MODIFICACIÓN DE LAS LONGITUDES DE DESARROLLO (factor | condiciones | valor):
+      Ψt | Barras superiores.* | 1,3; Otras barras. | 1,0.
+      Ψe | Barras o alambres con tratamiento superficial epóxico y recubrimiento menor que 3db o espaciamiento libre
+      menor que 6 db. | 1,5; Otras barras o alambres con tratamiento superficial epóxico. | 1,2; Barras sin
+      tratamiento superficial | 1,0.
+      Ψs | Barras de 3/4" y menores. | 0,8; Barras mayores de 3/4". | 1,0.
+      λ | Concreto liviano. | 1,3; Concreto de peso normal. | 1,0.
+      El producto: Ψt Ψs no necesita considerarse mayor que 1,7
+      * Se consideran barras superiores aquellas que tienen 300 mm o más de concreto fresco por debajo de ellas.
+    formula_lectura: "psi_t = 1.3 if concreto_fresco_debajo_mm >= 300 else 1.0;  psi_e = 1.5 if (epoxico and (rec < 3*db or esp_libre < 6*db)) else (1.2 if epoxico else 1.0);  psi_s = 0.8 if db <= 3/4 pulg else 1.0;  lam = 1.3 if liviano else 1.0;  # producto Ψt·Ψs (literal de esta edición) <= 1.7"
+    variables:
+      concreto_fresco_debajo_mm: "altura de concreto fresco vaciado debajo de la barra (mm)"
+      epoxico: "barra con tratamiento superficial epóxico (sí/no)"
+      db: "diámetro nominal de la barra"
+    nota_lectura: >-
+      Tabla leída de la imagen. DUDA: el tope dice literalmente "El producto: Ψt Ψs no necesita considerarse mayor que
+      1,7"; en el ACI 318 del que deriva el tope se aplica al producto ψt·ψe. Con ψs ≤ 1,0 el producto Ψt·Ψs nunca
+      pasa de 1,3, así que la frase literal no tendría efecto: probable errata de la edición (Sergio decide). Para
+      barras sin epoxi la duda no cambia ningún resultado. Ψs entra en (12-1) de 12.2.3; en la Tabla 12.1 está
+      incorporado en el 2,6.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_12.2_p110.png, 04_reglas/pasajes/revision/E060-2009_12.2_p111.png]
+    cotejo_errata: >-
+      Cotejo 30-nov: el tope "Ψt Ψs ≤ 1,7" está así en la edición SENCICO y TAMBIÉN en el texto oficial del portal MVCS
+      (revision/E060-2009_MVCSportal_Tabla12.2_p116.png): es error del texto oficial peruano, no de la edición. Leído al pie
+      de la letra nunca actúa (Ψt·Ψs ≤ 1,3). Decisión de Sergio (30-nov): aplicar Ψt·Ψe ≤ 1,7 como interpretación técnica. NSR-10 C.12.2.4 b) dice "el producto ψtψe no
+      necesita ser mayor de 1.7" y ACI 318-25 Tabla 25.4.2.5 (nota) y R25.4.2.5 dicen ψtψe ≤ 1.7 (barras superiores con recubrimiento
+      epóxico). La app aplica Ψt·Ψe ≤ 1,7. Evidencias: revision/NSR10-TituloC_C.12.2.4b_p220.png, revision/ACI318-25_Tabla25.4.2.5_p517.png,
+      revision/ACI318-25_R25.4.2.5_p517.png. El texto del pasaje se mantiene literal.
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#12.3"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "12.3.1 a 12.3.3"
+    tema: L
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 111, pagina_impresa: 111}
+    texto: >-
+      12.3 LONGITUD DE DESARROLLO DE BARRAS CORRUGADAS Y ALAMBRES CORRUGADOS A COMPRESIÓN. 12.3.1 La longitud de
+      desarrollo para barras corrugadas y alambre a compresión, ℓdc, se debe calcular a partir de 12.3.2 y de los
+      factores de modificación de 12.3.3, pero no debe ser menor de 200 mm.
+      12.3.2 Para las barras corrugadas y alambres corrugados, ℓdc debe tomarse como el mayor entre
+      (0,24 fy / √f'c) db y (0,043 fy) db, donde la constante 0,043 tiene la unidad de mm²/N.
+      12.3.3 Se permite multiplicar la longitud ℓdc por los siguientes factores de modificación: (a) El refuerzo
+      excede lo requerido por el análisis, salvo en elementos con responsabilidad sísmica ... (As requerido) ÷
+      (As proporcionado) (b) El refuerzo está confinado con una espiral cuya barra tiene un diámetro no menor de 1/4"
+      y no más que 100 mm de paso o dentro de estribos [símbolo no impreso] 1/2" de acuerdo con 7.10.5, y espaciados
+      a distancias no mayores que 100 mm medidos entre centros ... 0,75
+    formula_lectura: "ldc = max(0.24 * fy / min(sqrt(fc), 8.3) * db, 0.043 * fy * db) * factor;  ldc = max(ldc, 200)  # factor = 1.0, 0.75 (12.3.3 b) o As_req/As_prop (12.3.3 a, no en elementos con responsabilidad sísmica)"
+    variables:
+      ldc: "longitud de desarrollo a compresión (mm)"
+      fy: "fluencia del refuerzo (MPa)"
+      fc: "f'c (MPa); √f'c ≤ 8,3 MPa (12.1.2)"
+      db: "diámetro nominal de la barra (mm)"
+    nota_lectura: >-
+      Leída de la imagen. El mínimo de 200 mm se aplica después de los factores (lectura de 12.3.1: "a partir de 12.3.2
+      y de los factores ..., pero no debe ser menor de 200 mm"). DUDA: en 12.3.3 b) falta un símbolo antes de "1/2"
+      tanto en la imagen como en la capa de texto (espacio en blanco); por el ACI sería "estribos de 1/2" o mayores",
+      pero no se lee en la fuente. Los ganchos no cuentan para compresión (12.1.1 y 12.5.4).
+    evidencia: [04_reglas/pasajes/revision/E060-2009_12.3_p111.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#12.5"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "12.5.1 a 12.5.4"
+    tema: [L, G]
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: "112-113", pagina_impresa: "112-113"}
+    texto: >-
+      12.5 DESARROLLO DE GANCHOS ESTÁNDAR EN TRACCIÓN. 12.5.1 La longitud de desarrollo para barras corrugadas en
+      tracción que terminen en un gancho estándar (véase 7.1), ℓdg se debe calcular según 12.5.2 y los factores de
+      modificación de 12.5.3, pero no debe ser menor que el menor valor entre 8 db y 150 mm.
+      12.5.2 Para las barras corrugadas, ℓdg debe ser (0,24 Ψe λ fy / √f'c) db con Ψe igual a 1,2 para refuerzo con
+      recubrimiento epóxico y λ igual a 1,3 para concretos livianos. Para otros casos, Ψe y λ deben tomarse igual a
+      1,0.
+      12.5.3 La longitud ℓdg de 12.5.2 se puede multiplicar por los siguientes factores cuando corresponda:
+      (a) Para barras de 1 3/8" y menores, ganchos con recubrimiento lateral (normal al plano del gancho) no menor de
+      65 mm y para ganchos de 90º adicionalmente con recubrimiento en la extensión de la barra más allá del gancho no
+      menor de 50 mm ... 0,7
+      (b) Para ganchos de 90º de barras 1 3/8" y menores que se encuentran confinados por estribos perpendiculares a la
+      barra que se está desarrollando, espaciados a lo largo de ℓdg a no más de 3 db; o rodeado con estribos paralelos
+      a la barra que se está desarrollando y espaciados a no más de 3 db a lo largo de la longitud de desarrollo del
+      extremo del gancho más el doblez ... 0,8
+      (c) Ganchos de 180º en barras de 1 3/8" y menores que se encuentran confinados con estribos perpendiculares a la
+      barra que se está desarrollando, espaciados a no más de 3 db a lo largo de ℓdg ... 0.8
+      (d) Para elementos sin responsabilidad sísmica en los cuales no se requiera específicamente anclaje o longitud
+      de desarrollo para lograr fy y se dispone de una cuantía de refuerzo mayor a la requerida por análisis ...
+      As requerido / As proporcionado
+      En 12.5.3 b) y 12.5.3 c), db es el diámetro de la barra con gancho. El primer estribo debe envolver la parte
+      doblada del gancho a una distancia no mayor que 2 db, medida desde el borde exterior del gancho.
+      12.5.4 Los ganchos no deben considerarse efectivos para el desarrollo de barras en compresión.
+    formula_lectura: "ldg = 0.24 * psi_e * lam * fy / min(sqrt(fc), 8.3) * db * factor;  ldg = max(ldg, min(8 * db, 150))  # factor = 1.0, 0.7 (a), 0.8 (b, c) o As_req/As_prop (d)"
+    variables:
+      ldg: "longitud de desarrollo de la barra con gancho estándar en tracción, medida según la Fig. 12.5.2 (mm)"
+      psi_e: "Ψe: 1,2 con recubrimiento epóxico, 1,0 en otros casos"
+      lam: "λ: 1,3 concreto liviano, 1,0 en otros casos"
+      fy: "fluencia del refuerzo (MPa)"
+      fc: "f'c (MPa); √f'c ≤ 8,3 MPa (12.1.2)"
+      db: "diámetro nominal de la barra con gancho (mm)"
+    nota_lectura: >-
+      Leída de la imagen. λ multiplica (1,3 alarga ℓdg en concreto liviano). El gancho estándar es el de 7.1 (pasaje
+      E060-2009#7.1). Es la vía habitual para anclar las varillas de las columnas de confinamiento en el cimiento con
+      gancho de 90º: el peralte del cimiento debe alojar ℓdg (interpretación de Claude para la app; la regla la
+      escribe Sergio). El literal (c) imprime "0.8" con punto. No se dice si el mínimo (8 db, 150 mm) se aplica antes o
+      después de los factores; por la redacción de 12.5.1 se lee después.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_12.5_p112.png, 04_reglas/pasajes/revision/E060-2009_12.5_p113.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#12.14.2-12.15.2-Tabla12.3"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: 12.14.1, 12.14.2.1 a 12.14.2.3, 12.15.1, 12.15.2 y Tabla 12.3
+    tema: P
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 117, pagina_impresa: 117}
+    texto: >-
+      12.14.1 En el refuerzo sólo se permite hacer empalmes cuando lo requieran o permitan los planos de diseño, las
+      especificaciones, o si lo autoriza el ingeniero proyectista.
+      12.14.2 Empalmes por traslape. 12.14.2.1 Para las barras mayores de 1 3/8" no se deben utilizar empalmes por
+      traslape, excepto para los casos indicados en 12.16.2. 12.14.2.2 Los empalmes por traslape en paquetes de barras
+      deben basarse en la longitud de empalme por traslape requerida para las barras individuales del paquete,
+      incrementada de acuerdo con 12.4. [...] 12.14.2.3 En elementos sometidos a flexión, las barras empalmadas por
+      traslape que no quedan en contacto entre si, no deben espaciarse transversalmente más de 1/5 de la longitud de
+      empalme por traslape requerida ni de 150 mm.
+      12.15 EMPALMES DE ALAMBRES Y BARRAS CORRUGADAS A TRACCIÓN. 12.15.1 La longitud mínima del empalme por traslape en
+      tracción debe ser la requerida para empalmes por traslape Clases A o B, pero no menor que 300 mm, donde:
+      Empalme por traslape Clase A ... 1,0 ℓd; Empalme por traslape Clase B ... 1,3 ℓd; donde ℓd se calcula de
+      acuerdo con 12.2 para desarrollar fy sin el factor de modificación de 12.2.5.
+      12.15.2 Los empalmes por traslape de alambres y barras corrugadas sometidas a tracción deben ser empalmes por
+      traslape Clase A o Clase B de acuerdo con la Tabla 12.3.
+      Tabla 12.3 EMPLAMES POR TRASLAPE EN TRACCIÓN (As proporcionado / As requerido (*) | porcentaje máximo de As
+      empalmado en la longitud requerida para dicho empalme: 50 | 100): Igual o mayor que 2 | Clase A | Clase B;
+      Menor que 2 | Clase B | Clase B.
+      (*) Relación entre el área de refuerzo proporcionada y la requerida por cálculo en la zona de empalme.
+    formula_lectura: "clase = 'A' if (As_prop / As_req >= 2 and pct_empalmado <= 50) else 'B';  ls = max({'A': 1.0, 'B': 1.3}[clase] * ld, 300)  # ld de 12.2 sin el factor 12.2.5"
+    variables:
+      ls: "longitud del empalme por traslape en tracción (mm)"
+      ld: "longitud de desarrollo en tracción de 12.2 (pasajes E060-2009#12.2.1-12.2.2-Tabla12.1 o #12.2.3), sin reducción por refuerzo en exceso (mm)"
+      As_prop: "área de refuerzo proporcionada en la zona de empalme"
+      As_req: "área de refuerzo requerida por cálculo en la zona de empalme"
+      pct_empalmado: "porcentaje de As empalmado dentro de la longitud de empalme (columnas de la tabla: 50 o 100)"
+    nota_lectura: >-
+      Leído de la imagen; "EMPLAMES" es errata del original. Si no se conoce As requerido (caso típico de autoconstrucción,
+      sin cálculo), la tabla no permite justificar Clase A: se leería Clase B = 1,3 ℓd (lectura de Claude). La tabla
+      tiene solo las columnas 50 y 100: para porcentajes intermedios la norma no lo fija explícitamente.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_12.14-12.15_p117.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E060-2009#12.16.1-12.16.2"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "12.16.1 y 12.16.2"
+    tema: P
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 118, pagina_impresa: 118}
+    texto: >-
+      12.16 EMPALMES DE BARRAS CORRUGADAS A COMPRESIÓN. 12.16.1 La longitud de un empalme por traslape en compresión,
+      ℓdc, debe ser de 0,071 fy db, para fy igual a 420 MPa o menor, ó (0,13 fy -24) db para fy mayor que 420 MPa,
+      pero no debe ser menor que 300 mm.
+      Para f'c menor que 21 MPa, la longitud del empalme por traslape debe multiplicarse por 1,3.
+      12.16.2 Cuando se empalman por traslape barras de diferente diámetro en compresión, la longitud del empalme por
+      traslape debe ser la mayor de ℓdc de la barra de mayor diámetro o la longitud del empalme por traslape de la
+      barra de diámetro menor. Se permite empalmar barras de 1 3/4" y 2 1/4" con barras de diámetro 1 3/8" y menores.
+    formula_lectura: "lsc = 0.071 * fy * db if fy <= 420 else (0.13 * fy - 24) * db;  lsc = max(lsc, 300);  lsc *= 1.3 if fc < 21 else 1"
+    variables:
+      lsc: "longitud del empalme por traslape en compresión (la norma la llama ℓdc) (mm)"
+      fy: "fluencia del refuerzo (MPa)"
+      db: "diámetro nominal de la barra (mm)"
+      fc: "f'c (MPa)"
+    nota_lectura: >-
+      Leído de la imagen. DUDA de orden: el texto no dice si el × 1,3 por f'c < 21 MPa se aplica antes o después del
+      mínimo de 300 mm (en la formula_lectura se aplica después; con barras de vivienda y fy = 420 MPa, 0,071·420·db
+      ya supera 300 mm desde db ≈ 10 mm, así que casi no cambia). El símbolo ℓdc se repite con el de 12.3 (desarrollo a
+      compresión) aunque aquí es longitud de empalme. La E.070 20.1 d) exige que empalmes y anclajes de los elementos
+      de confinamiento desarrollen plena capacidad a la TRACCIÓN: para columnas de confinamiento rige 12.15, no este
+      pasaje (lectura de Claude, Sergio decide). Si se usara, con el f'c mínimo de confinamiento de la E.070
+      (17,15 MPa < 21 MPa) aplica el × 1,3.
+    evidencia: [04_reglas/pasajes/revision/E060-2009_12.16_p118.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

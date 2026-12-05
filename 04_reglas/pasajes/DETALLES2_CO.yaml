@@ -1,0 +1,270 @@
+# Detalles constructivos, 2.ª tanda — NSR-10 Título E (doc 08): unión entre muros, antepechos/divisorios,
+# elemento horizontal intermedio, aberturas, entrepiso y juntas.
+# CANDIDATOS redactados por Claude el 30-nov-2026; los aprueba Sergio comparándolos con la imagen de evidencia.
+# Texto literal de la copia local; cifras leídas de la imagen (render PyMuPDF 170–180 dpi).
+# No repite pasajes ya aprobados (DETALLES_CO, NOTAS_complementarios, SET_complementarios, CO_TituloE_E.3.6.4).
+# E.1 está FUERA del alcance verificado (COTEJO_NSR10_E.md: verificada E.2–E.6): los pasajes de E.1 lo dicen en nota_lectura.
+# Decretos revisados (.md del Drive) para cada numeral: 092/2011 (solo modifica E.1.3.4.3), 340/2012, 945/2017
+# (solo E.1.1.1.1), 2113/2019 y 1711/2021 (no tocan el Título E). Ninguno modifica los numerales de este archivo.
+# Actas: solo .md completos (no .notes.md); sin nombres de consultantes.
+# Temas: A unión entre muros · B antepechos/parapetos/divisorios · C elemento horizontal intermedio · D aberturas ·
+# E entrepiso · F juntas.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloE#E.3.1.1-E.3.1.2"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.1.1, E.3.1.1.1, E.3.1.1.2 y E.3.1.2"
+    tema: [A, D]
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 11, pagina_impresa: "E-11"}
+    texto: >-
+      E.3.1.1 — SEGÚN SU FUNCIÓN — Los muros de las casas de uno y dos pisos, en mampostería confinada,
+      contempladas dentro del alcance del presente Título del Reglamento, se clasifican en dos grandes grupos:
+      E.3.1.1.1 — Muros confinados estructurales — Se consideran muros estructurales aquellos que resisten
+      las fuerzas horizontales causadas por el sismo, o el viento, además de soportar las cargas verticales, muertas
+      y vivas, en el caso de que constituyan soporte del entrepiso y/o cubierta
+      E.3.1.1.2 — Muros no estructurales — Son aquellos muros que cumplen la función de separar espacios
+      dentro de la casa y que no soportan ninguna carga adicional a su peso propio.
+      E.3.1.2 — MUROS CONFINADOS ESTRUCTURALES — Sólo se consideran como muros estructurales, en un nivel
+      determinado, aquellos que presentan continuidad vertical desde la cimentación hasta el diafragma superior del nivel
+      considerado, que no tienen ningún tipo de aberturas, y que están confinados.
+    modificado_por: null
+    actas:
+      - "167 (2020), consulta 9.f sobre el tipo de unidades de mampostería: la Comisión responde remitiendo a E.3.1 (transcribe E.3.1 a E.3.1.4); no agrega criterio distinto del texto."
+    nota_lectura: >-
+      E.3.1.2 ("ningún tipo de aberturas") es más estricto que E.3.6.5 ("ninguna abertura entre columnas de
+      confinamiento"): un muro con ventana no es estructural como paño, pero sus tramos entre columnas pueden contar
+      (E.3.6.5, aprobado). La app debe tratar cada tramo confinado sin vano como muro.
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.3.1-E.3.2_p11.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.5.3.1-completo"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.5.3.1 (texto completo)"
+    tema: B
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 19, pagina_impresa: "E-19"}
+    texto: >-
+      E.5.3.1 — GENERAL — Los muros divisorios sólo cumplen la función de separar espacios dentro de la edificación y
+      por lo tanto no se consideran estructurales. Deben ser capaces de resistir las fuerzas que el sismo les impone bajo su
+      propio peso. Los muros divisorios de mampostería deben estar adheridos a la estructura general de la edificación
+      mediante mortero de pega en los bordes de contacto con los diafragmas superior e inferior y con los muros
+      estructurales adyacentes. Deben tomarse todas las precauciones para evitar que, ante la ocurrencia de un sismo,
+      estos muros divisorios se vuelquen, especialmente cuando no son de altura total y no lleguen al diafragma estructural
+      en su parte superior. Cuando el muro divisorio consista en un solo paño aislado, debe anclarse al diafragma superior
+      por medio de refuerzos resistentes a tracción, que impidan su vuelco. Los elementos divisorios en materiales más
+      flexibles (madera, canceles, cartón y yeso, plástico, etc.) se deben anclar a la estructura principal.
+    modificado_por: null
+    actas:
+      - "132 (2016) y 134 (2016, remite a la 132): los elementos no estructurales se rigen por el Capítulo A.9, y el Título D da los requisitos para demostrar su comportamiento. Respuesta general (no específica del Título E)."
+    nota_lectura: >-
+      El pasaje aprobado NSR10-TituloE#E.5.3.1 (NOTAS_complementarios) está recortado con "[...]". Este es el texto
+      completo; no da cifras (ni tipo ni separación de los refuerzos de anclaje).
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.5.3.1_p19.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.1.2-amarres"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.1.2 — definiciones (selección: elementos de amarre, muros y diafragma)"
+    tema: [A, B, C, E]
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: "1-3", pagina_impresa: "E-1 a E-3"}
+    texto: >-
+      Cinta de amarre — Es un elemento complementario a las vigas de amarre con altura no menor de 100 mm, y cuyo
+      ancho es el espesor del elemento que remata.
+      Columna de amarre — Es un elemento vertical reforzado que se coloca embebido en el muro.
+      Cuadrante — Elemento que se coloca diagonalmente para conformar una forma triangular cerrada en las esquinas
+      de entrepisos y cubiertas, para limitar la deformación, en su propio plano, de los diafragmas.
+      Culata — Parte del muro que configura el espacio entre la cubierta y los dinteles y que remata con la pendiente de la
+      cubierta. También se denomina cuchilla.
+      Diafragma — Elemento estructural que reparte las fuerzas inerciales laterales a los elementos verticales del sistema
+      de resistencia sísmica, o sea, a los muros.
+      Muros confinados — Son muros de mampostería enmarcados por vigas y columnas de amarre.
+      Muros de carga — Son muros que además de su peso propio llevan otras cargas verticales provenientes del
+      entrepiso y de la cubierta. Estos muros deben estar amarrados al diafragma y deben tener continuidad vertical.
+      Muros de rigidez — Son muros que sirven para resistir las fuerzas laterales en cada dirección principal de la
+      edificación. Cuando son transversales a los muros de carga, sirven adicionalmente para reducir la esbeltez de estos.
+      Estos muros deben estar amarrados al diafragma y deben tener continuidad vertical.
+      Muros divisorios — Son muros que no llevan más carga que su peso propio, no cumplen ninguna función estructural
+      para cargas verticales u horizontales y por lo tanto pueden ser removidos sin comprometer la seguridad estructural del
+      conjunto. No obstante, deben estar adheridos en su parte superior al sistema estructural, con el fin de evitar su vuelco
+      ante la ocurrencia de un sismo.
+      Parapeto — Son los muros en mampostería por encima de la cubierta. Deben amarrarse como se indica en E.4.4.
+      Recubrimiento — Vaciado suplementario sobre una placa prefabricada que beneficia su trabajo como diafragma.
+      Tirante — Elemento que une caras opuestas de elementos de borde de entrepisos y cubiertas, en tramos con
+      longitudes de magnitud importante, para evitar que se deformen fuera del plano de los muros.
+      Viga de amarre — Es un elemento de concreto reforzado de no menos de 150 mm de altura que sirve para amarrar a
+      diferentes niveles los muros de una edificación. La viga de amarre puede estar embebida dentro de la losa de
+      entrepiso cuando ésta es de concreto reforzado, y en este caso puede tener el mismo espesor del entrepiso.
+      Vigueta — Elemento estructural secundario de la cubierta, que trabaja a flexión y cortante.
+    modificado_por: null
+    actas:
+      - "117 (2013) y 154 (2019) citan otras definiciones de E.1.2 (cimentación, loseta de contrapiso); ninguna acta interpreta las de esta selección."
+    nota_lectura: >-
+      E.1 está fuera del alcance verificado (COTEJO_NSR10_E.md cubre E.2–E.6); ningún decreto modifica E.1.2.
+      Cifras: cinta ≥ 100 mm de altura (coincide con E.4.5.1 a, aprobado); viga de amarre ≥ 150 mm de altura
+      (solo aquí; E.4.4.2 da área ≥ 20 000 mm² y ancho = muro). Falso amigo: en el Título E "vigueta" es un
+      elemento de cubierta, no una viga intermedia del muro; el elemento horizontal intermedio del muro es la
+      viga de amarre a nivel de dintel o la cinta de amarre (E.3.5.1, E.4.4.3 c, E.4.5.1). "Parapeto ... como se
+      indica en E.4.4" remite a vigas de amarre, mientras E.5.4.1.1 (aprobado) exige cinta de remate y columnas.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloE_E.1.2_p01.png, 04_reglas/pasajes/revision/NSR10-TituloE_E.1.2_p02.png, 04_reglas/pasajes/revision/NSR10-TituloE_E.1.2_p03.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.1.3.1"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.1.3.1 (a), (b) y (c)"
+    tema: E
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 4, pagina_impresa: "E-4"}
+    texto: >-
+      E.1.3.1 — SISTEMA DE RESISTENCIA SÍSMICA — El sistema de resistencia sísmica para las casas contempladas
+      en este capítulo, debe garantizar un comportamiento adecuado, tanto individual como de conjunto, ante cargas
+      verticales y horizontales. Esto se logra por medio de los siguientes mecanismos:
+      (a) Un conjunto de muros estructurales dispuestos de tal manera que provean suficiente resistencia ante los
+      efectos sísmicos horizontales en las dos direcciones principales en planta, teniendo en cuenta sólo la
+      rigidez longitudinal de cada muro. Los muros estructurales sirven para resistir las fuerzas laterales
+      paralelas a su propio plano, desde el nivel donde se generan hasta la cimentación las cargas verticales
+      debidas a la cubierta y a los entrepisos si los hay y su propio peso. Los muros estructurales deben
+      diseñarse siguiendo las especificaciones dadas en el capítulo E.3 para muros de mampostería confinada,
+      y en el capítulo E.7 para muros de bahareque encementado.
+      (b) Un sistema de diafragmas que obligue al trabajo conjunto de los muros estructurales, mediante amarres
+      que transmitan a cada muro la fuerza lateral que deba resistir. Los elementos de amarre para la acción de
+      diafragma se deben ubicar dentro de la cubierta y los entrepisos y diseñarse de acuerdo con las
+      especificaciones dadas en el capítulo E.5.
+      (c) Un sistema de cimentación que transmita al suelo las cargas derivadas de la función estructural de cada
+      muro. El sistema de cimentación debe tener una rigidez apropiada, de manera que se prevengan
+      asentamientos diferenciales inconvenientes. El conjunto de cimientos debe constituir un diafragma y
+      diseñarse de acuerdo con el capítulo E.2.
+    modificado_por: null
+    actas:
+      - "154 (2019): 'Se deben cumplir los requisitos establecidos en los numerales E.1.3.1, E.1.3.2, E.1.3.3, E.1.3.4 y E.1.3.5'; el rectángulo menor de E.3.6.6 se refiere al área del primer piso."
+    nota_lectura: "E.1 fuera del alcance verificado. Sin cifras."
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.1.3.1-E.1.3.4.1.3_p04.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.1.3.3"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.1.3.3"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 4, pagina_impresa: "E-4"}
+    texto: >-
+      E.1.3.3 — SIMETRÍA — Con el fin de evitar torsiones de toda la edificación, ésta debe tener una planta lo más
+      simétrica posible. La edificación como un todo y los módulos que la conforman, deben ser simétricos con respecto a
+      sus ejes. Cuando la planta asimétrica sea inevitable, la edificación debe dividirse en módulos independientes por
+      medio de juntas, de tal manera que los módulos individuales sean simétricos. La distribución simétrica de los muros
+      debe verificarse mediante las ecuaciones E.3.6-2 y E.7.8-2, según los muros sean construidos en mampostería
+      confinada o en bahareque Encementado, respectivamente.
+    modificado_por: null
+    actas:
+      - "133 (2016): la consulta transcribe E.1.3.3 para preguntar qué muros entran en Lmi (acta no incluida en el inventario)."
+      - "154 (2019): E.1.3.1 a E.1.3.5 se deben cumplir."
+    nota_lectura: >-
+      E.1 fuera del alcance verificado. Aquí la junta es OBLIGATORIA ("debe dividirse") cuando la planta asimétrica
+      es inevitable, a diferencia de E.1.3.4.3 (D.092/2011), donde las juntas entre casas son sugeridas. La dimensión
+      de esa junta no se da aquí: remite implícitamente a E.1.3.4.3 / Tabla E.1.3-1 (sugerida).
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.1.3.1-E.1.3.4.1.3_p04.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.1.3.4.1.1"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.1.3.4.1 y E.1.3.4.1.1"
+    tema: [A, E]
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 4, pagina_impresa: "E-4"}
+    texto: >-
+      E.1.3.4.1 — General — Tanto la efectividad de los amarres en los diafragmas como el trabajo en conjunto de
+      muros dependen de la continuidad vertical de los muros estructurales y de la regularidad de la estructura,
+      tanto en planta como en altura. Por esta razón se debe tener en cuenta:
+      E.1.3.4.1.1 — La continuidad vertical — Para considerar un muro como muro estructural, éste debe
+      estar anclado a la cimentación. Cada muro estructural debe ser continuo entre la cimentación y el
+      diafragma inmediatamente superior, sea el entrepiso o la cubierta. En casas de dos pisos, los muros
+      estructurales que continúen a través del entrepiso deben, a su vez, ser continuos hasta la cubierta
+      para poder considerarse estructurales en el segundo nivel, siempre y cuando no se reduzca su
+      longitud en más de la mitad de la longitud que posee en el primer nivel y siempre y cuando se cumpla
+      en cada nivel con los requerimientos de E.3.6 o E.7.8, según los muros sean construidos en
+      mampostería confinada o en bahareque encementado, respectivamente. Muros del segundo piso que
+      no tengan continuidad hasta la cimentación no podrán considerarse como muros estructurales. Si un
+      muro anclado a la cimentación continúa a través del entrepiso y es continuo hasta la cubierta, siendo
+      su longitud mayor en el segundo piso que en el primero, será considerado como muro estructural del
+      segundo piso, sólo en la longitud que tiene en el primer piso.
+    modificado_por: null
+    actas:
+      - "154 (2019): E.1.3.1 a E.1.3.5 se deben cumplir."
+    nota_lectura: >-
+      E.1 fuera del alcance verificado. Es la "referencia no verificada" E.1.3.4.1.1 que aún citan las notas.
+      Cifra: la longitud en el 2.º nivel no puede reducirse en más de la mitad de la del 1.er nivel.
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.1.3.1-E.1.3.4.1.3_p04.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.1.3.4.1.2-E.1.3.4.1.3"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.1.3.4.1.2 y E.1.3.4.1.3"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: "4-5", pagina_impresa: "E-4 a E-5"}
+    texto: >-
+      E.1.3.4.1.2 — La regularidad en planta — Debe evitarse la irregularidad geométrica en planta. Para
+      ello debe verificarse que se cumplan las limitaciones establecidas en la figura A.3-1, para las
+      irregularidades 2P y 3P y evitarse cualquier otra forma de irregularidad en planta. Las formas
+      irregulares podrán convertirse, por descomposición, en varias formas regulares, cumpliendo con la
+      especificación para juntas sísmicas dada en E.1.3.4.3.
+      E.1.3.4.1.3 — La regularidad en altura — Deben evitarse las irregularidades geométricas en alzado.
+      Para ello debe verificarse que se cumplan las limitaciones establecidas en la figura A.3-2, para las
+      irregularidades 3A y evitarse cualquier otra forma de irregularidad en altura. Cuando la estructura
+      tenga forma irregular en altura, podrá descomponerse en formas regulares aisladas, cumpliendo con
+      la especificación para juntas sísmicas dada en E.1.3.4.3.
+    modificado_por: null
+    actas:
+      - "154 (2019): E.1.3.1 a E.1.3.5 se deben cumplir."
+    nota_lectura: >-
+      E.1 fuera del alcance verificado. Remite a las figuras A.3-1 (2P, 3P) y A.3-2 (3A) del Título A, que no
+      están en pasajes ni cotejadas: la app no puede evaluar estas irregularidades sin ellas.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloE_E.1.3.1-E.1.3.4.1.3_p04.png, 04_reglas/pasajes/revision/NSR10-TituloE_E.1.3.4.3_p05.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.1.3.4.2"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.1.3.4.2"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 5, pagina_impresa: "E-5"}
+    texto: >-
+      E.1.3.4.2 — Adiciones — Deben evitarse, o aislarse convenientemente, las adiciones exteriores o reformas
+      interiores en materiales y sistemas constructivos diferentes al del resto de la edificación. No debe cambiarse o
+      modificarse la fachada de una construcción de bahareque por mampostería. Así mismo, deben evitarse
+      adiciones como cocinas, baños o habitaciones adicionales en mampostería para edificaciones estructuradas
+      con bahareque. Toda adición y modificación a las estructuras de bahareque debe construirse con este mismo
+      material, a menos que la adición o modificación esté adecuadamente aislada del resto de la edificación,
+      cumpliendo lo establecido en E.1.3.4.3, para que trabaje independientemente de la estructura de bahareque,
+      resolviendo en sí misma su estabilidad y resistencia.
+    modificado_por: null
+    actas:
+      - "154 (2019): E.1.3.1 a E.1.3.5 se deben cumplir."
+    nota_lectura: "E.1 fuera del alcance verificado. Para mampostería solo aplica la primera frase (adiciones en otro material)."
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.1.3.4.3_p05.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.6.4.1"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.6.4.1"
+    tema: E
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 22, pagina_impresa: "E-22"}
+    texto: >-
+      E.6.4.1 — La colocación de los elementos prefabricados del entrepiso, si los hay, y de las formaletas, cimbras,
+      testeros, etc. debe realizarse de acuerdo con los planos.
+    modificado_por: null
+    actas: []
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.6.3.2-E.6.6_p22.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

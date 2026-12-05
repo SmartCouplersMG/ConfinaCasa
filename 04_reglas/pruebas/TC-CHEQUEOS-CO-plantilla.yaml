@@ -1,0 +1,251 @@
+# Casos de los chequeos de planta del Título E (motor/chequeos_co.py). Los `esperado` los calcula un tercero sin ver
+# motor/. APROBADOS por Sergio el 30-nov-2026, con las cinco lecturas de REVISION_TC_CHEQUEOS_CO.md; la puerta no libera un
+# chequeo sin casos aprobados.
+#
+# QUÉ SE ESPERA DE CADA CASO: estado (cumple_requisito | hallazgo) y n_faltas, contadas así. Cifras: pasajes aprobados
+# de 04_reglas/pasajes/ (E.2.x, E.3.4.x, E.3.5.x, E.4.3.x, E.4.4, E.5.1.5). Medidas en m salvo que el nombre diga _mm.
+# Muros: ejes ortogonales; un vano es un hueco (el muro se envía partido). Columnas: centro y sección bx × by.
+#
+# co_columnas (E.4.3.3 + E.3.4.3). Decisiones de Sergio: solo muros estructurales piden columna; columna a cada lado de
+#   todo vano; la sección de la columna debe cubrir el punto; separación medida a ejes, h = altura libre.
+#   Puntos exigidos: extremos de cada tramo continuo de muro estructural, intersecciones entre muros estructurales y
+#   jambas de vanos. UNA falta por punto sin columna (un mismo nudo o punto cuenta una vez) y UNA por cada par de
+#   columnas consecutivas de un tramo continuo separadas más que el máximo. Piezas colineales que se tocan son un tramo.
+# co_aberturas (E.3.4.1 a E.3.4.3). Un "muro" es la cadena continua de piezas de muro y vanos colineales.
+#   UNA falta por: cadena cuyos anchos de vano no son menos de la mitad de su longitud; cadena cuyos vanos pasan del
+#   35 % de su área (longitud × altura libre); cada par de vanos consecutivos mal separados; cada vano en esquina
+#   (sin muro entre el vano y un muro perpendicular que llega a ese extremo).
+# co_anillos_amarre (E.4.4.3). Decisiones: todo borde de paño de losa y de vacío (también el perímetro) apoya en muro con
+#   viga de amarre o en viga; sin tolerancia de desfase; una viga sin muro cierra el anillo. Los bordes colineales de
+#   paños vecinos se unen. UNA falta por tramo continuo de borde sin apoyo.
+# co_cimentacion_malla (E.2.1.4, E.2.1.5). Vigas dadas a ejes con ancho b. UNA falta por muro estructural del piso 1 sin
+#   viga en toda su longitud y UNA por anillo que no cumple E.2.1.5 (aunque incumpla las dos condiciones). Dimensiones
+#   interiores = distancia entre ejes menos medio ancho de cada viga de borde; la relación largo/ancho es interior.
+# co_cimentacion_medidas (E.2.2.1, E.2.2.4, E.2.2.4.2). UNA falta por cada mínimo o máximo incumplido.
+# co_losa_aligerada (E.5.1.5.1). UNA falta por cada límite incumplido.
+# co_espesor_altura (E.3.5.1, E.3.5.3 + Tabla E.3.5-1). Solo muros estructurales. Por cada combinación distinta de piso y
+#   espesor: UNA falta si el espesor es menor que el de la tabla y UNA si la altura libre pasa 25 t.
+
+pruebas:
+  - id: TC-CH-col-recinto
+    metodo: co_columnas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: A, piso: 1, x0: 0, y0: 0, x1: 4.0, y1: 0, t: "0.12", estructural: true}
+        - {id: B, piso: 1, x0: 4.0, y0: 0, x1: 4.0, y1: 3.0, t: "0.12", estructural: true}
+        - {id: C, piso: 1, x0: 0, y0: 3.0, x1: 4.0, y1: 3.0, t: "0.12", estructural: true}
+        - {id: D, piso: 1, x0: 0, y0: 0, x1: 0, y1: 3.0, t: "0.12", estructural: true}
+        - {id: E, piso: 1, x0: 2.0, y0: 0, x1: 2.0, y1: 1.5, t: "0.12", estructural: true}
+      columnas:
+        - {x: 0, y: 0, piso: 1, bx: "0.12", by: "0.20"}
+        - {x: 4.0, y: 0, piso: 1, bx: "0.12", by: "0.20"}
+        - {x: 0, y: 3.0, piso: 1, bx: "0.12", by: "0.20"}
+        - {x: 4.0, y: 3.0, piso: 1, bx: "0.12", by: "0.20"}
+      vanos: []
+      h: {1: "2.40"}
+    esperado: {estado: hallazgo, n_faltas: 4}
+  - id: TC-CH-col-jambas-y-divisorio
+    metodo: co_columnas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: F1, piso: 1, x0: 0, y0: 0, x1: 1.5, y1: 0, t: "0.12", estructural: true}
+        - {id: F2, piso: 1, x0: 2.7, y0: 0, x1: 5.0, y1: 0, t: "0.12", estructural: true}
+        - {id: DIV, piso: 1, x0: 3.5, y0: 0, x1: 3.5, y1: 2.0, t: "0.10", estructural: false}
+      columnas:
+        - {x: 0, y: 0, piso: 1, bx: "0.20", by: "0.12"}
+        - {x: 1.5, y: 0, piso: 1, bx: "0.20", by: "0.12"}
+        - {x: 5.0, y: 0, piso: 1, bx: "0.20", by: "0.12"}
+      vanos:
+        - {id: V1, piso: 1, direccion: X, eje: 0, desde: 1.5, hasta: 2.7, alto: "1.0"}
+      h: {1: "2.40"}
+    esperado: {estado: hallazgo, n_faltas: 1}
+  - id: TC-CH-col-35t
+    metodo: co_columnas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: L, piso: 1, x0: 0, y0: 0, x1: 7.0, y1: 0, t: "0.10", estructural: true}
+      columnas:
+        - {x: 0, y: 0, piso: 1, bx: "0.20", by: "0.10"}
+        - {x: 3.5, y: 0, piso: 1, bx: "0.20", by: "0.10"}
+        - {x: 7.0, y: 0, piso: 1, bx: "0.20", by: "0.10"}
+      vanos: []
+      h: {1: "2.50"}
+    esperado: {estado: cumple_requisito, n_faltas: 0}
+  - id: TC-CH-abert-cumple
+    metodo: co_aberturas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: M1, piso: 1, x0: 0, y0: 0, x1: 1.5, y1: 0}
+        - {id: M2, piso: 1, x0: 2.5, y0: 0, x1: 4.0, y1: 0}
+        - {id: M3, piso: 1, x0: 5.0, y0: 0, x1: 6.0, y1: 0}
+        - {id: P, piso: 1, x0: 0, y0: 0, x1: 0, y1: 3.0}
+      vanos:
+        - {id: V1, piso: 1, direccion: X, eje: 0, desde: 1.5, hasta: 2.5, alto: "1.0"}
+        - {id: V2, piso: 1, direccion: X, eje: 0, desde: 4.0, hasta: 5.0, alto: "1.0"}
+      altura: {1: "2.40"}
+    esperado: {estado: cumple_requisito, n_faltas: 0}
+  - id: TC-CH-abert-varias
+    metodo: co_aberturas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: M2, piso: 1, x0: 0.9, y0: 0, x1: 1.3, y1: 0}
+        - {id: M3, piso: 1, x0: 2.9, y0: 0, x1: 4.0, y1: 0}
+        - {id: P, piso: 1, x0: 0, y0: 0, x1: 0, y1: 3.0}
+      vanos:
+        - {id: PU, piso: 1, direccion: X, eje: 0, desde: 0, hasta: 0.9, alto: "2.10"}
+        - {id: VE, piso: 1, direccion: X, eje: 0, desde: 1.3, hasta: 2.9, alto: "1.20"}
+      altura: {1: "2.40"}
+    esperado: {estado: hallazgo, n_faltas: 4}
+  - id: TC-CH-anillo-borde-y-desfase
+    metodo: co_anillos_amarre
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      panos: [[0, 0, 4.0, 3.0], [4.0, 0, 8.0, 3.0], [0, 3.0, 8.0, 6.0]]
+      muros:
+        - {id: S, x0: 0, y0: 0, x1: 8.0, y1: 0}
+        - {id: N, x0: 0, y0: 6.0, x1: 8.0, y1: 6.0}
+        - {id: O, x0: 0, y0: 0, x1: 0, y1: 6.0}
+        - {id: E, x0: 8.0, y0: 0, x1: 8.0, y1: 6.0}
+        - {id: I, x0: 0, y0: 3.05, x1: 8.0, y1: 3.05}
+        - {id: J, x0: 4.0, y0: 0, x1: 4.0, y1: 1.8}
+      vigas: []
+    esperado: {estado: hallazgo, n_faltas: 2}
+  - id: TC-CH-anillo-viga
+    metodo: co_anillos_amarre
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      panos: [[0, 0, 4.0, 3.0], [4.0, 0, 8.0, 3.0]]
+      muros:
+        - {id: S, x0: 0, y0: 0, x1: 8.0, y1: 0}
+        - {id: N, x0: 0, y0: 3.0, x1: 8.0, y1: 3.0}
+        - {id: O, x0: 0, y0: 0, x1: 0, y1: 3.0}
+        - {id: E, x0: 8.0, y0: 0, x1: 8.0, y1: 3.0}
+      vigas:
+        - {id: V, x0: 4.0, y0: 0, x1: 4.0, y1: 3.0}
+    esperado: {estado: cumple_requisito, n_faltas: 0}
+  - id: TC-CH-cim-anillos
+    metodo: co_cimentacion_malla
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: m1, piso: 1, x0: 0, y0: 0, x1: 6.0, y1: 0, estructural: true}
+        - {id: m2, piso: 1, x0: 0, y0: 2.0, x1: 3.0, y1: 2.0, estructural: true}
+      vigas:      # todas de b = 0,30
+        - {x0: 0, y0: 0, x1: 6.0, y1: 0, b: "0.30"}
+        - {x0: 0, y0: 4.2, x1: 6.0, y1: 4.2, b: "0.30"}
+        - {x0: 0, y0: 0, x1: 0, y1: 4.2, b: "0.30"}
+        - {x0: 3.0, y0: 0, x1: 3.0, y1: 4.2, b: "0.30"}
+        - {x0: 6.0, y0: 0, x1: 6.0, y1: 4.2, b: "0.30"}
+        - {x0: 4.5, y0: 0, x1: 4.5, y1: 4.2, b: "0.30"}
+    esperado: {estado: hallazgo, n_faltas: 3}
+  - id: TC-CH-cim-medidas-un-piso
+    metodo: co_cimentacion_medidas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      N: 1
+      d: {b_mm: 250, h_mm: 200, fondo_mm: 500, sobresale_mm: 60}
+    esperado: {estado: hallazgo, n_faltas: 1}
+  - id: TC-CH-cim-medidas-ciclopeo
+    metodo: co_cimentacion_medidas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      N: 2
+      d: {b_mm: 250, h_mm: 300, fondo_mm: 600, sobresale_mm: 80, ciclopeo: {ancho_mm: 300, alto_mm: 200, piedra_mm: 180, piedra_pct: 40, fc_matriz_MPa: 21, fc_viga_MPa: 21}}
+    esperado: {estado: hallazgo, n_faltas: 2}
+  - id: TC-CH-losa
+    metodo: co_losa_aligerada
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      d: {placa_mm: 45, vigueta_mm: 80, separacion_mm: 600}
+    esperado: {estado: hallazgo, n_faltas: 1}
+  - id: TC-CH-espesor
+    metodo: co_espesor_altura
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      amenaza: Intermedia
+      N: 2
+      h: {1: "2.60", 2: "2.40"}
+      muros:
+        - {id: a, piso: 1, t: "0.10", estructural: true}
+        - {id: b, piso: 2, t: "0.095", estructural: true}
+        - {id: c, piso: 2, t: "0.07", estructural: false}
+    esperado: {estado: hallazgo, n_faltas: 3}
+  # ---------------- añadidos tras la decisión D4: APROBADOS por Sergio (30-nov-2026).
+  # co_seccion_columnas (E.4.3.2): columnas {x, y, piso, bx, by}. Solo cuentan las que están sobre un muro estructural.
+  #   UNA falta por columna con área menor que la mínima; si el área basta, UNA falta por columna cuya dimensión
+  #   perpendicular a algún muro que confina sea menor que el espesor de ese muro (tolerancia 0,005 m). Una columna más
+  #   gruesa que el muro NO es falta (solo aviso).
+  # co_juntas_cimentacion (E.2.4.1): se mide la extensión en X y en Y de los muros del piso 1 y de las vigas de
+  #   cimentación; UNA falta por dirección que pase el máximo.
+  - id: TC-CH-seccion-pequena-y-delgada
+    metodo: co_seccion_columnas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: a, piso: 1, x0: 0, y0: 0, x1: 4.0, y1: 0, t: "0.15", estructural: true}
+        - {id: b, piso: 1, x0: 0, y0: 0, x1: 0, y1: 3.0, t: "0.15", estructural: true}
+        - {id: div, piso: 1, x0: 0, y0: 5.0, x1: 3.0, y1: 5.0, t: "0.10", estructural: false}
+      columnas:
+        - {x: 0, y: 0, piso: 1, bx: "0.15", by: "0.15"}
+        - {x: 4.0, y: 0, piso: 1, bx: "0.12", by: "0.15"}
+        - {x: 2.0, y: 0, piso: 1, bx: "0.20", by: "0.12"}
+        - {x: 0, y: 3.0, piso: 1, bx: "0.15", by: "0.20"}
+        - {x: 0, y: 5.0, piso: 1, bx: "0.10", by: "0.10"}
+    esperado: {estado: hallazgo, n_faltas: 2}
+  - id: TC-CH-seccion-gruesa
+    metodo: co_seccion_columnas
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: a, piso: 1, x0: 0, y0: 0, x1: 3.0, y1: 0, t: "0.12", estructural: true}
+      columnas:
+        - {x: 0, y: 0, piso: 1, bx: "0.17", by: "0.12"}
+        - {x: 3.0, y: 0, piso: 1, bx: "0.20", by: "0.20"}
+    esperado: {estado: cumple_requisito, n_faltas: 0}
+  - id: TC-CH-juntas
+    metodo: co_juntas_cimentacion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: a, piso: 1, x0: 0, y0: 0, x1: 28.0, y1: 0}
+        - {id: b, piso: 1, x0: 0, y0: 0, x1: 0, y1: 31.0}
+        - {id: c, piso: 2, x0: 0, y0: 0, x1: 45.0, y1: 0}
+      vigas:
+        - {x0: 0, y0: 31.0, x1: 30.0, y1: 31.0}
+    esperado: {estado: hallazgo, n_faltas: 1}
+  # ---------------- añadidos tras la revisión de Codex (30-nov): pendientes de aprobación.
+  # co_cimentacion_malla, regla nueva de E.2.1.4: si las vigas no forman ningún anillo cerrado, UNA falta; si forman
+  #   anillos pero alguna zona de la malla queda abierta (viga discontinua o en voladizo que no cierra), UNA falta.
+  #   Se suman a las faltas ya definidas (muro sin viga; anillo que incumple E.2.1.5).
+  - id: TC-CH-cim-abierta
+    metodo: co_cimentacion_malla
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: a, piso: 1, x0: 0, y0: 0, x1: 3.0, y1: 0, estructural: true}
+        - {id: b, piso: 1, x0: 0, y0: 0, x1: 0, y1: 3.0, estructural: true}
+        - {id: c, piso: 1, x0: 3.0, y0: 0, x1: 3.0, y1: 3.0, estructural: true}
+      vigas:
+        - {x0: 0, y0: 0, x1: 3.0, y1: 0, b: "0.30"}
+        - {x0: 0, y0: 0, x1: 0, y1: 3.0, b: "0.30"}
+        - {x0: 3.0, y0: 0, x1: 3.0, y1: 3.0, b: "0.30"}
+    esperado: {estado: hallazgo, n_faltas: 1}
+  - id: TC-CH-cim-cerrada-y-abierta
+    metodo: co_cimentacion_malla
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros:
+        - {id: a, piso: 1, x0: 0, y0: 0, x1: 3.0, y1: 0, estructural: true}
+      vigas:
+        - {x0: 0, y0: 0, x1: 6.0, y1: 0, b: "0.30"}
+        - {x0: 0, y0: 3.0, x1: 3.0, y1: 3.0, b: "0.30"}
+        - {x0: 0, y0: 0, x1: 0, y1: 3.0, b: "0.30"}
+        - {x0: 3.0, y0: 0, x1: 3.0, y1: 3.0, b: "0.30"}
+        - {x0: 6.0, y0: 0, x1: 6.0, y1: 3.0, b: "0.30"}
+    esperado: {estado: hallazgo, n_faltas: 1}
+

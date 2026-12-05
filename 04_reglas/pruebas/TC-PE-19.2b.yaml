@@ -1,0 +1,333 @@
+# Pruebas independientes de R-PE-E070-19.2b (esquema §3.3).
+# LAS ESCRIBE SERGIO desde el texto original (E.070 19.2b y E.030 Tablas N° 1, 4 y 7), a mano, sin mirar la regla.
+# Claude solo dejó la lista de casos y su intención. Llenar "entradas", "calculo_a_mano" y "salida_esperada".
+#
+# Formato de entradas sugerido:
+#   N: 2
+#   Ap: 60.0            # m2
+#   distrito: "..."     # o zona directamente si el Anexo II aún no está aprobado
+#   perfil_suelo: S1
+#   muros: [{id: X1, direccion: X, L: 4.00, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}, ...]
+# salida_esperada: cumple_requisito | no_cumple_requisito | no_evaluable | no_aplica
+# Si es no_cumple, indicar la dirección; si es no_evaluable, el motivo.
+# En los casos siguientes, Ap_p se expresa en m². L incluye columnas y t es efectivo, ambos en m.
+# Las pruebas de selección de suelo usan también el estado de aplicación condicionado.
+# 29-nov: Claude agregó 'tipologia: mamposteria_confinada' a todas las entradas (condición tipologia_confirmada de la regla), sin cambiar salidas esperadas.
+# 29-nov: Claude agregó Q6: 'no' en los cuatro casos con cuestionario, a pedido de Sergio (sin cambiar salidas esperadas).
+# E.070, pp. PDF 30 y 33. E.030, pp. PDF 9, 13 y 14. Huancayo: recorte del Anexo II, p. PDF 65.
+
+pruebas:
+
+  - id: TC-PE-19.2b-limite
+    tipo: limite
+    intencion: "ΣL·t/Ap exactamente igual a ZUSN/56 en la dirección crítica → debe cumplir (≥)."
+    autor: Sergio
+    derivada_de: "texto original E.070 19.2b + E.030 Tablas N° 1, 4 y 7"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S1
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Huancayo, Z3/S1 y vivienda C. El mínimo en ambos pisos es 0,35 × 1,0 × 1,00 × 2 / 56 = 0,0125. Piso
+      1, X e Y: 4,824 × 0,13 / 49,92 = 0,0125625 en cada dirección. Piso 2, X: 4,800 × 0,13 / 49,92 = 0,0125, que
+      iguala el mínimo. Piso 2, Y: 4,812 × 0,13 / 49,92 = 0,01253125.
+    salida_esperada: cumple_requisito
+
+  - id: TC-PE-19.2b-encima
+    tipo: encima
+    intencion: "Ambas direcciones apenas por encima del mínimo."
+    autor: Sergio
+    derivada_de: "texto original"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S1
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Huancayo, Z3/S1 y vivienda C. El mínimo en ambos pisos es 0,35 × 1,0 × 1,00 × 2 / 56 = 0,0125. Piso
+      1, X e Y: 4,824 × 0,13 / 49,92 = 0,0125625 en cada dirección. Piso 2, X: 4,812 × 0,13 / 49,92 = 0,01253125, que
+      supera el mínimo. Piso 2, Y: 4,812 × 0,13 / 49,92 = 0,01253125.
+    salida_esperada: cumple_requisito
+
+  - id: TC-PE-19.2b-debajo
+    tipo: debajo
+    intencion: "Una dirección cumple y la otra queda apenas por debajo → no cumple, indicando la dirección."
+    autor: Sergio
+    derivada_de: "texto original"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S1
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.788, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Huancayo, Z3/S1 y vivienda C. El mínimo en ambos pisos es 0,35 × 1,0 × 1,00 × 2 / 56 = 0,0125. Piso
+      1, X e Y: 4,824 × 0,13 / 49,92 = 0,0125625 en cada dirección. Piso 2, X: 4,788 × 0,13 / 49,92 = 0,01246875, que
+      queda por debajo del mínimo. Piso 2, Y: 4,812 × 0,13 / 49,92 = 0,01253125.
+    salida_esperada: no_cumple_requisito
+
+  - id: TC-PE-19.2b-muro-corto
+    tipo: limite
+    intencion: "Un muro de 1,19 m y otro de 1,20 m: solo el segundo cuenta (art. 17c)."
+    autor: Sergio
+    derivada_de: "texto original E.070 17c"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 1
+      Ap_p: {1: 24}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S1
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 1.19, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 1.2, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Mínimo = 0,35 × 1,0 × 1,00 × 1 / 56 = 0,00625. El art. 17c excluye X1 (1,19 m), de modo que X = 0.
+      Admite Y1 (1,20 m): 1,20 × 0,13 / 24 = 0,0065. Falla únicamente X del piso 1. Si se contara X1, su
+      área de corte de 0,1547 m² superaría los 0,15 m² exigidos.
+    salida_esperada: no_cumple_requisito
+
+  - id: TC-PE-19.2b-dato-ausente
+    tipo: dato-ausente
+    intencion: "Falta el espesor de un muro, o Ap → no_evaluable con su motivo."
+    autor: Sergio
+    derivada_de: "esquema §4"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S1
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Falta el espesor efectivo de X2 en el piso 2. Pedir t en metros antes de evaluar la densidad.
+    salida_esperada: no_evaluable
+
+  - id: TC-PE-19.2b-suelo-S2-sin-Vs30
+    tipo: limite
+    intencion: "Perfil S2 sin Vs30: S = mayor valor del intervalo de la zona (nota (*) Tabla N° 4)."
+    autor: Sergio
+    derivada_de: "E.030 Tabla N° 4 y nota (*)"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S2
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Prueba de selección de S. El perfil S2 está informado y falta Vs30. En Z3 el intervalo es [1,00,
+      1,15]. La nota (*) de la Tabla 4 fija S = 1,15. El estado condicionado corresponde a esta prueba de
+      comportamiento de la app. La nota permite determinar S sin medir Vs30.
+      [Corrección 29-nov, decisión de Sergio: S2 sin Vs30 es normativo, no condicionado. Con S = 1,15 el
+      mínimo es 0,35 × 1,0 × 1,15 × 2 / 56 = 0,014375; piso 1 X e Y = 0,0125625, piso 2 X = 0,0125 y
+      piso 2 Y = 0,01253125, todos por debajo. Antes: salida_esperada: condicionado.]
+    salida_esperada: no_cumple_requisito
+
+  - id: TC-PE-19.2b-S4-Z4
+    tipo: fuera-alcance
+    intencion: "Zona 4 con perfil S4 → no_evaluable / derivar (requiere análisis de respuesta de sitio)."
+    autor: Sergio
+    derivada_de: "E.030 Tabla N° 4"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      tiene_EMS: false
+      cuestionario_suelo: {Q1: 'no', Q2: 'no', Q3: 'no', Q4: 'no', Q5: no sé, Q6: 'no'}   # Q6 agregada 29-nov (Claude, a pedido de Sergio): la regla tiene 6 preguntas
+      ubicacion: {provincia: LIMA, distrito: SAN JUAN DE LURIGANCHO}   # antes "zona: 4" directo (ver nota)
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Mismo Q5 incierto que en cuestionario-no-se, ahora en Z4. P3 remite a S4. La celda Z4/S4 de la Tabla
+      4 exige análisis de respuesta de sitio. Derivar sin asignar S ni evaluar la densidad.
+      [Cambio 29-nov, autorizado por Sergio: la entrada "zona: 4" directa se reemplazó por la ubicación
+      San Juan de Lurigancho (Lima, zona 4, fila aprobada), porque la regla solo toma la zona del Anexo II.
+      La salida esperada no cambia.]
+    salida_esperada: no_evaluable
+
+  - id: TC-PE-19.2b-cuestionario-todo-no
+    tipo: limite
+    intencion: "Sin EMS, cuestionario de suelo con todas las respuestas 'no' → S = máximo de S3 de la zona; resultado condicionado."
+    autor: Sergio
+    derivada_de: "E.030 Tabla N° 4 + decisión P3"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      tiene_EMS: false
+      cuestionario_suelo: {Q1: 'no', Q2: 'no', Q3: 'no', Q4: 'no', Q5: 'no', Q6: 'no'}   # Q6 agregada 29-nov (Claude, a pedido de Sergio): la regla tiene 6 preguntas
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Sin EMS y con todas las respuestas negativas, la decisión P3 adopta provisionalmente S3. En Z3 el
+      extremo superior de S3 es 1,20. Informar S = 1,20 y su carácter condicionado. La Tabla 4 respalda el
+      valor una vez asumido el perfil.
+    salida_esperada: condicionado
+
+  - id: TC-PE-19.2b-cuestionario-no-se
+    tipo: dato-ausente
+    intencion: "Una respuesta 'no sé' en Q5 → S = valor S4 de la zona (Z1–Z3) condicionado; en Z4 → no_evaluable."
+    autor: Sergio
+    derivada_de: "E.030 Tabla N° 4 + decisión P3"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      tiene_EMS: false
+      cuestionario_suelo: {Q1: 'no', Q2: 'no', Q3: 'no', Q4: 'no', Q5: no sé, Q6: 'no'}   # Q6 agregada 29-nov (Claude, a pedido de Sergio): la regla tiene 6 preguntas
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Sin EMS, Q5 incierto activa el supuesto S4 de P3. Para Huancayo, Z3, la Tabla 4 da S = 1,30. Informar
+      el supuesto y el resultado condicionado. La variante Z4 se ejercita en S4-Z4.
+    salida_esperada: condicionado
+
+  - id: TC-PE-19.2b-cuestionario-S5
+    tipo: fuera-alcance
+    intencion: "Q1 (relleno) = sí → derivar a estudio de suelos, sin calcular densidad."
+    autor: Sergio
+    derivada_de: "E.030 Tabla N° 2 (S5)"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      tiene_EMS: false
+      cuestionario_suelo: {Q1: sí, Q2: 'no', Q3: 'no', Q4: 'no', Q5: 'no', Q6: 'no'}   # Q6 agregada 29-nov (Claude, a pedido de Sergio): la regla tiene 6 preguntas
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      Q1 declara relleno. Según el comportamiento solicitado, derivar a estudio de suelos sin asignar S ni
+      calcular densidad. La respuesta por sí sola no establece que el terreno pertenezca a S5.
+    salida_esperada: no_evaluable
+
+  - id: TC-PE-19.2b-unidad
+    tipo: unidad
+    intencion: "Espesor ingresado en cm (13) en lugar de m (0,13) → la app debe detectarlo, no calcular con 13 m."
+    autor: Sergio
+    derivada_de: "esquema §4"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S1
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 13, confinado: true, portante: true, continuo_a_cimentacion: true, unidad_t: cm}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      X2 del piso 2 declara 13 cm en un campo de espesor efectivo que espera metros. Señalar la unidad y
+      solicitar 0,13 m antes de calcular.
+    salida_esperada: no_evaluable
+
+  - id: TC-PE-19.2b-cambio-pais
+    tipo: cambio-pais
+    intencion: "La misma casa con país = CO → esta regla no se ejecuta (no_aplica)."
+    autor: Sergio
+    derivada_de: "esquema §3.2 reglas de liberación"
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      Ap_p: {1: 49.92, 2: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S1
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      La selección de país es CO. La regla peruana queda fuera de alcance antes de resolver la ubicación o
+      evaluar densidades.
+    salida_esperada: no_aplica
+
+  - id: TC-PE-19.2b-3-pisos
+    tipo: fuera-alcance
+    intencion: "N = 3 → fuera del alcance de la app (no_aplica / derivar)."
+    autor: Sergio
+    derivada_de: "alcance del MVP"
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 3
+      Ap_p: {1: 49.92, 2: 49.92, 3: 49.92}
+      ubicacion: {provincia: HUANCAYO, distrito: HUANCAYO}
+      perfil_suelo: S1
+      muros:
+        - {id: X1, piso: 1, direccion: X, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y1, piso: 1, direccion: Y, L: 4.824, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X2, piso: 2, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y2, piso: 2, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: X3, piso: 3, direccion: X, L: 4.8, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+        - {id: Y3, piso: 3, direccion: Y, L: 4.812, t: 0.13, confinado: true, portante: true, continuo_a_cimentacion: true}
+    calculo_a_mano: >-
+      La vivienda tiene tres pisos. Derivar por alcance de la app, limitado a uno o dos pisos. El límite de
+      la app es independiente de la definición de N en 19.2b.
+    salida_esperada: no_aplica

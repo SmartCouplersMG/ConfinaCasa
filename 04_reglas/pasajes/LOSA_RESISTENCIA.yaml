@@ -1,0 +1,177 @@
+# Resistencia de la vigueta de la losa de entrepiso (flexión y cortante): Colombia NSR-10 Título C y Perú NT E.060.
+# Pedido de Sergio (3-dic-2026): verificar la losa de entrepiso en la memoria (flexión y cortante de vigueta). Las
+# combinaciones de Colombia están en NSR10-TituloB#B.2.4.2 (CARGAS_CUBIERTA_CO.yaml) y el espesor mínimo en los pasajes
+# ya aprobados (NSR10-TituloE#E.5.1.4 / E.5.1.5, E060-2009#9.6.2.1-Tabla9.1).
+# CANDIDATOS redactados por Claude el 3-dic-2026 desde las imágenes a 100–150 dpi. Pendientes de verificación
+# independiente contra imagen y de aprobación de Sergio.
+# Documentos: NSR10-TituloC = 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf (edición AIS oct-2010, columna
+# REGLAMENTO; página PDF = página impresa C-n). No se revisaron decretos posteriores para estos numerales (la revisión de
+# TITULOC_CO.yaml cubrió C.7 y C.12). E060-2009 = 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf (página PDF =
+# página impresa); copia oficial de cotejo en 02_corpus/_cotejo_E060/MVCS_E060_DS010-2009.pdf (no cotejada aún para
+# estos numerales).
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloC#C.8.13.8"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.8.13.8"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: 120, pagina_impresa: "C-120"}
+    texto: >-
+      C.8.13.8 — En losas nervadas, puede considerarse que Vc es un 10 por ciento mayor que lo especificado en el
+      Capítulo C.11.
+    formula_lectura: "Vc_nervada = 1.10 * Vc"
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p120.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloC#C.9.3.2.1-C.9.3.2.3"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.9.3.2, C.9.3.2.1 y C.9.3.2.3"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: "124, 126", pagina_impresa: "C-124, C-126"}
+    texto: >-
+      C.9.3.2 — El factor de reducción de resistencia, φ, debe ser el dado en C.9.3.2.1 a C.9.3.2.7:
+      C.9.3.2.1 — Secciones controladas por tracción como se define en 10.3.4 .... 0.90 (Véase también C.9.3.2.7) [...]
+      C.9.3.2.3 — Cortante y torsión .... 0.75
+    formula_lectura: "phi_flexion = 0.90  # sección controlada por tracción; phi_cortante = 0.75"
+    nota_lectura: >-
+      φ = 0.90 vale si la sección es controlada por tracción (C.10.3.4, εt ≥ 0.005): en una vigueta con la cuantía que
+      pide una losa de vivienda se cumple con holgura; la memoria lo comprueba con c/d ≤ 0.375 (εt ≥ 0.005 con εcu =
+      0.003, lectura de Claude).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p124.png, 04_reglas/pasajes/revision/NSR10-TituloC_p126.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloC#C.10.2.7"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.10.2.7, C.10.2.7.1 a C.10.2.7.3"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: "138-139", pagina_impresa: "C-138 a C-139"}
+    texto: >-
+      C.10.2.7 — Los requisitos de C.10.2.6 se satisfacen con una distribución rectangular equivalente de esfuerzos en
+      el concreto, definida como sigue:
+      C.10.2.7.1 — Un esfuerzo en el concreto de 0.85f'c uniformemente distribuido en una zona de compresión
+      equivalente, limitada por los bordes de la sección transversal y por una línea recta paralela al eje neutro, a
+      una distancia a = β1c de la fibra de deformación unitaria máxima en compresión.
+      C.10.2.7.2 — La distancia desde la fibra de deformación unitaria máxima al eje neutro, c, se debe medir en
+      dirección perpendicular al eje neutro.
+      C.10.2.7.3 — Para f'c entre 17 y 28 MPa, el factor β1 se debe tomar como 0.85. Para f'c superior a 28 MPa, β1 se
+      debe disminuir en forma lineal a razón de 0.05 por cada 7 MPa de aumento sobre 28 MPa, sin embargo, β1 no debe
+      ser menor de 0.65.
+    formula_lectura: "a = As*fy / (0.85*fc*b); Mn = As*fy*(d - a/2); beta1 = 0.85 si 17 <= fc <= 28; c = a/beta1"
+    nota_lectura: >-
+      Mn = As fy (d − a/2) es el equilibrio de la distribución rectangular con el acero en fluencia (C.10.2.4), no un
+      texto literal. En momento positivo la compresión está en la losa superior: b = ancho del ala (separación entre
+      viguetas) si a ≤ espesor de la placa (lectura de Claude; el ancho efectivo de ala está en C.8.12, no transcrito).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p138.png, 04_reglas/pasajes/revision/NSR10-TituloC_p139.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "NSR10-TituloC#C.11.2.1.1"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.11.2.1 y C.11.2.1.1 (ecuación C.11-3)"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: "168-169", pagina_impresa: "C-168 a C-169"}
+    texto: >-
+      C.11.2.1 — Se debe calcular Vc siguiendo los requisitos de C.11.2.1.1 a C.11.2.1.3, a menos que se realice un
+      cálculo más detallado, según C.11.2.2. A todo lo largo del presente Capítulo, excepto en C.11.6, λ debe usarse
+      como se define en C.8.6.1.
+      C.11.2.1.1 — Para elementos sometidos únicamente a cortante y flexión:
+      Vc = 0.17 λ √f'c bw d (C.11-3)
+    formula_lectura: "Vc = 0.17 * lam * sqrt(fc) * bw * d  # N, MPa, mm; lam = 1.0 concreto de peso normal (C.8.6.1)"
+    nota_lectura: "λ = 1.0 para concreto de peso normal (C.8.6.1, no transcrito)."
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p168.png, 04_reglas/pasajes/revision/NSR10-TituloC_p169.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E060-2009#8.11.8"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "8.11.8"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 64}
+    texto: >-
+      8.11.8 La resistencia a la fuerza cortante Vc proporcionada por el concreto de las nervaduras podrá ser
+      considerada 10% mayor a la prevista según lo señalado en el Capítulo 11 de esta Norma. Adicionalmente, podrá
+      incrementarse la resistencia al corte disponiendo armadura por corte o ensanchando los nervios o viguetas en las
+      zonas críticas.
+    formula_lectura: "Vc_nervada = 1.10 * Vc"
+    evidencia: [04_reglas/pasajes/revision/E060-2009_p064.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E060-2009#9.2.1"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "9.1.1 y 9.2.1 (ecuación 9-1)"
+    tema: K
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 65}
+    texto: >-
+      9.1.1 Las estructuras y los elementos estructurales deberán diseñarse para obtener en todas sus secciones
+      resistencias de diseño (φRn) por lo menos iguales a las resistencias requeridas (Ru), calculadas para las cargas y
+      fuerzas amplificadas en las combinaciones que se estipulan en esta Norma. En todas las secciones de los elementos
+      estructurales deberá cumplirse: φ Rn ≥ Ru [...]
+      9.2.1 La resistencia requerida para cargas muertas (CM) y cargas vivas (CV) será como mínimo:
+      U = 1,4 CM + 1,7 CV (9-1)
+    formula_lectura: "U = 1.4*CM + 1.7*CV"
+    evidencia: [04_reglas/pasajes/revision/E060-2009_p065.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E060-2009#9.3.2.1-9.3.2.3"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "9.3.2, 9.3.2.1 y 9.3.2.3"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 66}
+    texto: >-
+      9.3.2 El factor de reducción de resistencia, φ, debe ser el especificado en 9.3.2.1 a 9.3.2.8:
+      9.3.2.1 Flexión sin carga axial .... 0,90 [...]
+      9.3.2.3 Cortante y torsión .... 0,85
+    formula_lectura: "phi_flexion = 0.90; phi_cortante = 0.85"
+    evidencia: [04_reglas/pasajes/revision/E060-2009_p066.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E060-2009#10.2.7"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "10.2.7, 10.2.7.1 a 10.2.7.3"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 76}
+    texto: >-
+      10.2.7 El requisito de 10.2.6 se satisface si se asume una distribución rectangular equivalente de esfuerzos en
+      el concreto, definida como sigue:
+      10.2.7.1 Un esfuerzo en el concreto de 0,85 f'c uniformemente distribuido en una zona de compresión equivalente,
+      limitada por los bordes de la sección transversal del elemento y por una línea recta paralela al eje neutro, a
+      una distancia a = β1 c de la fibra de deformación unitaria máxima en compresión.
+      10.2.7.2 La distancia desde la fibra de deformación unitaria máxima en compresión al eje neutro, c, se debe medir
+      en dirección perpendicular al eje neutro.
+      10.2.7.3 Para f'c entre 17 y 28 MPa, el factor β1 se debe tomar como 0,85. Para f'c mayor o igual a 56 MPa, β1 se
+      debe tomar como 0,65. Para f'c entre 28 y 56 MPa se debe interpolar linealmente entre 0,85 y 0,65.
+    formula_lectura: "a = As*fy / (0.85*fc*b); Mn = As*fy*(d - a/2); beta1 = 0.85 si 17 <= fc <= 28; c = a/beta1"
+    nota_lectura: "Igual lectura que NSR10-TituloC#C.10.2.7 (Mn por equilibrio; b = ancho de ala si a ≤ placa)."
+    evidencia: [04_reglas/pasajes/revision/E060-2009_p076.png]
+    estado: pendiente
+    revisado_por: null
+
+  - pasaje_id: "E060-2009#11.3.1.1"
+    doc_id: E060-2009
+    version_id: DS-010-2009-VIVIENDA
+    numeral: "11.3.1 y 11.3.1.1 (ecuación 11-3)"
+    tema: V
+    fuente_trabajo: {archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf, pagina_pdf: 88}
+    texto: >-
+      11.3.1 La resistencia nominal proporcionada por el concreto, Vc, debe calcularse según las disposiciones de
+      11.3.1.1 a 11.3.1.3, a menos que se haga un cálculo más detallado de acuerdo con 11.3.2.
+      11.3.1.1 Para elementos sometidos únicamente a cortante y flexión:
+      Vc = 0,17 √f'c bw d (11-3)
+    formula_lectura: "Vc = 0.17 * sqrt(fc) * bw * d  # N, MPa, mm"
+    evidencia: [04_reglas/pasajes/revision/E060-2009_p088.png]
+    estado: pendiente
+    revisado_por: null

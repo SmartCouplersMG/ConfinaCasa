@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipo de front — asistente de vivienda</title>
+<style>
+:root{--papel:#f5f3ec;--carta:#fff;--tinta:#1d2733;--gris:#6a7480;--linea:#d8d4c7;--muro:#d9853b;--div:#b5b5b5;
+  --vano:#2a7fd4;--rojo:#d00000;--col:#134f8c;--ok:#1f7a4d;--ambar:#9a6200;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--tinta);color:#fff;padding:8px 16px}
+header h1{font-size:15px;margin:0 0 6px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pais{font-size:11px;border:1px solid #ffffff66;border-radius:3px;padding:0 5px}
+.pasos{display:flex;gap:4px;font-size:11px;margin:0;padding:0;list-style:none}
+.pasos li{flex:1;padding:3px 2px;text-align:center;border-top:3px solid #ffffff33;color:#ffffff99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pasos li.on{border-color:var(--muro);color:#fff;font-weight:600}
+.pasos li.ok{border-color:#ffffffaa}
+main{max-width:1180px;margin:0 auto;padding:12px 16px 110px}
+.card{background:var(--carta);border:1px solid var(--linea);border-radius:6px;padding:12px;margin:0 0 12px}
+.card h2{font-size:14px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+h3{font-size:14px;margin:10px 0 4px}
+p{margin:0 0 8px}.nota{color:var(--gris);font-size:13px}
+button,.btn{font:inherit;min-height:44px;padding:8px 14px;border-radius:5px;border:1px solid var(--tinta);background:#fff;color:var(--tinta);cursor:pointer}
+button.pri{background:var(--tinta);color:#fff;font-weight:600}
+button.mini{min-height:36px;padding:4px 10px;font-size:13px}
+button.on{background:var(--tinta);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.peligro{border-color:var(--rojo);color:var(--rojo)}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.barra{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.barra .sep{flex:1}
+svg.plano{display:block;width:100%;height:auto;max-height:66vh;background:#fbfaf6;border:1px solid var(--linea);border-radius:4px;
+  touch-action:none;user-select:none;-webkit-user-select:none}
+svg.plano.ro{touch-action:auto}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums;pointer-events:none}
+.ley{font-size:12px;color:var(--gris);margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px}
+.ley i{display:inline-block;width:18px;height:6px;vertical-align:middle;margin-right:4px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.c{display:block;font-size:12px;color:var(--gris)}
+label.c input,label.c select{display:block;width:100%;min-height:44px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #9aa3ad;border-radius:5px;
+  color:var(--tinta);background:#fff;font-variant-numeric:tabular-nums}
+label.chk{display:flex;gap:8px;align-items:flex-start;padding:8px 0;min-height:44px}
+label.chk input{width:22px;height:22px;flex:none;margin:1px 0 0}
+.alerta{border-left:4px solid var(--rojo);background:#fdecec;padding:8px 10px;margin:0 0 10px;font-size:14px}
+.aviso{border-left:4px solid var(--ambar);background:#fff6e0;padding:8px 10px;margin:0 0 10px;font-size:14px}
+ul.bloq{margin:6px 0 10px;padding:0 0 0 18px;color:var(--rojo);font-size:14px}
+ul.bloq.flash{animation:f .5s 2}
+@keyframes f{50%{background:#fdd}}
+.sim{display:inline-block;background:#111;color:#ffd84d;font-size:11px;font-weight:700;letter-spacing:.06em;padding:1px 6px;border-radius:3px;vertical-align:middle}
+.cinta{background:#111;color:#ffd84d;font-weight:700;text-align:center;padding:6px 10px;border-radius:5px;margin-bottom:12px;font-size:13px}
+.dict{border:2px solid var(--tinta);border-left-width:10px}
+.dict.con_hallazgos,.dict.fuera_de_alcance{border-color:var(--rojo)}
+.dict.verificacion_incompleta,.dict.no_concluyente,.dict.requiere_ingeniero{border-color:var(--ambar)}
+.dict strong{font-size:16px}
+.viejo>*:not(.alerta){opacity:.4}
+.est{font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.est.hallazgo,.est.bloquea{color:var(--rojo)}.est.falta_dato,.est.deriva,.est.cumple_parcial,.est.ingeniero,.est.sin_liberar{color:var(--ambar)}
+.est.cumple,.est.declarado{color:var(--ok)}
+ul.req{list-style:none;margin:0;padding:0}
+ul.req li{padding:8px 0;border-top:1px solid var(--linea);font-size:14px}
+details summary{cursor:pointer;padding:8px 0;font-weight:600;min-height:40px}
+textarea{width:100%;height:160px;font:12px/1.3 ui-monospace,Consolas,monospace;border:1px solid var(--linea);border-radius:4px}
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--linea);padding:8px 16px;display:none}
+body[data-v=editor] .pie{display:block}
+.pie .mot{font-size:12px;color:var(--rojo);margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pie .fila button.pri{flex:1}
+#chat{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:3px solid var(--tinta);max-height:78vh;overflow:auto;padding:12px 16px}
+#chat .msg{background:var(--papel);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:14px;white-space:pre-wrap}
+#chat .yo{background:#e3ecf7;margin-left:40px}
+.flot{position:fixed;right:12px;bottom:16px;z-index:7;border-radius:22px;box-shadow:0 2px 8px #0004;min-height:40px;padding:6px 12px;font-size:13px}
+body[data-v=editor] .flot{bottom:112px}
+body[data-v=inicio] .flot{display:none}
+@media(min-width:900px){
+  .dos{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:16px;align-items:start}
+  .pie .fila,.pie .mot{max-width:1148px;margin-left:auto;margin-right:auto}
+  .pie .fila button.pri{flex:none;min-width:320px}
+  #chat{left:auto;width:420px;border-left:1px solid var(--linea)}
+}
+</style>
+</head>
+<body data-v="inicio">
+<header>
+  <h1>Asistente de vivienda <span class="pais" id="h-pais">CO</span> <span class="sim">PROTOTIPO SIN BACKEND</span></h1>
+  <ol class="pasos" id="pasos"><li>1 Leer</li><li>2 Editar</li><li>3 Fijar</li><li>4 Resultados</li></ol>
+</header>
+<main>
+
+<section id="v-inicio">
+  <div class="card">
+    <h2>Revise el plano de su casa antes de construir</h2>
+    <p>Para casas de mampostería confinada de 1 o 2 pisos. Usted sube un bosquejo o un plano; la IA lo lee y lo redibuja;
+       usted lo corrige y lo fija; recién entonces se revisa.</p>
+    <p class="nota">Esto es un pre-chequeo que prepara la visita del ingeniero. No reemplaza el diseño.</p>
+    <h3>País (se revisan por separado)</h3>
+    <div class="fila" style="margin-bottom:12px">
+      <button data-act="pais" data-p="CO" class="on">Colombia · NSR-10 Título E</button>
+      <button data-act="pais" data-p="PE">Perú · E.070 / E.030</button>
+    </div>
+    <div class="fila">
+      <button disabled>Subir foto o PDF</button>
+      <button class="pri" data-act="ejemplo">Cargar ejemplo (lectura simulada)</button>
+    </div>
+    <p class="nota" style="margin-top:8px">En este prototipo no hay lector: el ejemplo es una casa de 6 × 8 m y 2 pisos, como si la IA
+       ya la hubiera leído. Trae dos datos sin cota a propósito.</p>
+  </div>
+</section>
+
+<section id="v-editor" hidden>
+  <div class="dos">
+    <div class="card">
+      <div class="barra">
+        <button class="mini" data-act="piso" data-n="1">Piso 1</button>
+        <button class="mini" data-act="piso" data-n="2">Piso 2</button>
+        <span class="sep"></span>
+        <button class="mini" data-act="muro">+ Muro</button>
+        <button class="mini" data-act="deshacer" id="b-des">↶ Deshacer</button>
+      </div>
+      <svg id="svg" class="plano"></svg>
+      <p class="ley"><span><i style="background:var(--muro)"></i>muro de carga</span><span><i style="background:var(--div)"></i>divisorio</span>
+        <span><i style="background:var(--vano)"></i>puerta o ventana</span><span><i style="background:var(--rojo)"></i>leído sin cota (?)</span>
+        <span><i style="background:var(--col);width:8px;height:8px"></i>columna</span><span>Cuadrícula 0,50 m · ajuste a 5 cm · medidas en m</span></p>
+    </div>
+    <div>
+      <div class="card" id="panel"></div>
+      <div class="card">
+        <h2>Fijar la geometría</h2>
+        <label class="chk"><input type="checkbox" id="rev"> <span>Ya revisé el plano: están <b>todas</b> las puertas y ventanas de los dos pisos.</span></label>
+        <label class="c">Su nombre (queda en el informe)<input id="por" autocomplete="name"></label>
+        <ul class="bloq" id="bloq"></ul>
+        <div class="fila"><button data-act="exportar">Exportar JSON (proyecto v1)</button></div>
+        <details id="d-json" hidden><summary>JSON exportado</summary><textarea id="json" readonly></textarea></details>
+        <p class="nota" style="margin-top:8px">La lista definitiva de motivos la da el servidor (<code>proyecto.validar</code>); aquí se
+          muestran los que el navegador puede ver solo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-res" hidden></section>
+</main>
+
+<div class="pie"><p class="mot" id="mot"></p>
+  <div class="fila"><button class="pri" data-act="fijar" id="b-fijar">Fijar geometría</button></div></div>
+<button class="flot pri" data-act="chat">Preguntar al asistente</button>
+<div id="chat" hidden></div>
+
+<script>
+"use strict";
+/* Prototipo: el estado vive en el navegador. En la app real, validar, confirmar (huella), proponer columnas y evaluar
+   son llamadas a Python; aquí todo lo que parece resultado es SIMULADO y está rotulado. */
+const U = 100, $ = s => document.querySelector(s);
+const r2 = v => Math.round(v * 100) / 100, snap = v => Math.round(v * 20) / 20;       // rejilla de 5 cm
+const fm = v => v.toFixed(2).replace(".", ","), esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S = null, D = null;
+const UI = {vista: "inicio", pais: "CO", piso: 1, sel: null, fijado: null, props: [], res: null, hist: [], aviso: "", vb: "", chat: []};
+
+function ejemplo(pais) {
+  const P = (id, piso, dir, c, a, b, vanos = [], origen = "cota") => ({id, piso, dir, c, a, b, est: true, origen, vanos});
+  const V = (id, tipo, s, w, alto, origen = "cota") => ({id, tipo, s, w, alto, origen});
+  return {pais, h: 2.4, t: 0.15, vanosRev: false, decl: {}, columnas: [], paredes: [
+    P("P1-S", 1, "X", 0, 0, 6, [V("P1-V1", "puerta", 2.5, 1, 2.1), V("P1-V2", "ventana", 4.3, 1.2, 1.2)]),
+    P("P1-N", 1, "X", 8, 0, 6, [V("P1-V3", "ventana", 1.5, 1.2, 1.2, "sin_cota")]),
+    P("P1-O", 1, "Y", 0, 0, 8), P("P1-E", 1, "Y", 6, 0, 8),
+    P("P1-M1", 1, "X", 4, 0, 6, [V("P1-V4", "puerta", 3.4, 0.9, 2.1)]),
+    P("P1-M2", 1, "Y", 3, 4, 8, [], "sin_cota"),
+    P("P2-S", 2, "X", 0, 0, 6, [V("P2-V1", "ventana", 2.4, 1.2, 1.2)]),
+    P("P2-N", 2, "X", 8, 0, 6), P("P2-O", 2, "Y", 0, 0, 8), P("P2-E", 2, "Y", 6, 0, 8),
+    P("P2-M1", 2, "X", 4, 0, 6, [V("P2-V2", "puerta", 1, 0.9, 2.1)])]};
+}
+
+// ---------------------------------------------------------------- modelo: una pared con sus vanos → muros y vanos
+/* Un vano parte el muro: la pared [a, b] con vanos sale como tramos de muro y vanos alternados sobre el mismo eje. */
+function piezas(w) {
+  const o = []; let c = w.a;
+  for (const v of [...w.vanos].sort((p, q) => p.s - q.s)) {
+    if (v.s - c > 1e-9) o.push({k: "m", a: c, b: v.s});
+    c = r2(v.s + v.w); o.push({k: "v", a: v.s, b: c, v});
+  }
+  if (w.b - c > 1e-9) o.push({k: "m", a: c, b: w.b});
+  return o;
+}
+function caja(pisos) {
+  const ws = S.paredes.filter(w => pisos.includes(w.piso)); if (!ws.length) return null;
+  const xs = ws.flatMap(w => w.dir == "X" ? [w.a, w.b] : [w.c]), ys = ws.flatMap(w => w.dir == "Y" ? [w.a, w.b] : [w.c]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+function exportar() {
+  const xy = (w, a, b) => w.dir == "X" ? {x0: a, y0: w.c, x1: b, y1: w.c} : {x0: w.c, y0: a, x1: w.c, y1: b};
+  const muros = [], vanos = [];
+  for (const w of S.paredes) {
+    const ps = piezas(w), n = ps.filter(p => p.k == "m").length; let i = 0;
+    for (const p of ps)
+      if (p.k == "m") muros.push({id: n > 1 ? `${w.id}.${++i}` : w.id, piso: w.piso, ...xy(w, p.a, p.b), estructural: w.est, origen: w.origen});
+      else vanos.push({id: p.v.id, piso: w.piso, tipo: p.v.tipo, ...xy(w, p.a, p.b), alto: p.v.alto, origen: p.v.origen});
+  }
+  // prototipo: contorno de losa = envolvente exterior de los muros (en la app lo lee la IA y lo confirma el usuario)
+  const cont = pisos => { const c = caja(pisos), m = S.t / 2; if (!c) return [];
+    const [a, b, x, y] = [r2(c[0] - m), r2(c[1] - m), r2(c[2] + m), r2(c[3] + m)]; return [{contorno: [[a, b], [x, b], [x, y], [a, y]]}]; };
+  const p = {version: 1, pais: S.pais,
+    ubicacion: S.pais == "CO" ? {departamento: "Huila", municipio: "Neiva"} : {departamento: "JUNÍN", provincia: "HUANCAYO", distrito: "HUANCAYO"},
+    pisos: 2, uso: "vivienda", tipologia: "mamposteria_confinada",
+    niveles: {"1": {altura_libre: S.h, t: S.t}, "2": {altura_libre: S.h, t: S.t}},
+    diafragmas: {"1": cont([1, 2]), "2": cont([2])},
+    muros, vanos, vanos_revisados: S.vanosRev, columnas: S.columnas.map(c => ({...c})),
+    supuestos: ["Prototipo de front: contorno de losa igual a la envolvente exterior de los muros"]};
+  if (S.pais == "CO") { p.tipo_cubierta = "liviana"; if (Object.keys(S.decl).length) p.declaraciones = {...S.decl}; }
+  return p;
+}
+window.exportar = exportar;
+
+// ---------------------------------------------------------------- motivos que bloquean Fijar (los que ve el navegador)
+function bloqueos() {
+  const B = [], sc = [];
+  S.paredes.forEach(w => { if (w.origen == "sin_cota") sc.push(w.id); w.vanos.forEach(v => v.origen == "sin_cota" && sc.push(v.id)); });
+  if (sc.length) B.push(`${sc.length} dato(s) leídos sin cota, en rojo (${sc.join(", ")}): tóquelos y corrija o confirme la medida`);
+  for (const n of [1, 2]) if (!S.paredes.some(w => w.piso == n)) B.push(`El piso ${n} no tiene muros`);
+  for (const w of S.paredes) {
+    const ps = piezas(w);
+    if (!ps.some(p => p.k == "m")) B.push(`${w.id}: los vanos ocupan todo el muro`);
+    else if (ps.some(p => p.k == "m" && p.b - p.a < 0.1 - 1e-9)) B.push(`${w.id}: queda un tramo de muro de menos de 10 cm junto a un vano`);
+  }
+  S.paredes.forEach((p, i) => S.paredes.slice(i + 1).forEach(q => {
+    if (p.piso != q.piso || p.dir != q.dir) return;
+    const sep = Math.abs(p.c - q.c), com = Math.min(p.b, q.b) - Math.max(p.a, q.a);
+    if (com > 0.02 && sep < S.t) B.push(`${p.id} y ${q.id} se solapan (ocupan el mismo sitio)`);
+    else if (com <= 0.02 && sep > 0.05 && sep < 0.15) B.push(`${p.id} y ${q.id}: ejes casi alineados (${fm(sep)} m); alinéelos o sepárelos`);
+  }));
+  if (!S.vanosRev) B.push("Falta marcar que están todas las puertas y ventanas");
+  if (!$("#por").value.trim()) B.push("Falta su nombre");
+  return B;
+}
+
+// ---------------------------------------------------------------- dibujo
+function encaja() {
+  const c = caja([1, 2]) || [0, 0, 6, 8], m = 1.15;
+  UI.vb = [(c[0] - m) * U, (c[1] - m) * U, (c[2] - c[0] + 2 * m) * U, (c[3] - c[1] + 2 * m) * U].map(Math.round).join(" ");
+}
+const pared = id => S.paredes.find(w => w.id == id);
+const vano = id => { for (const w of S.paredes) for (const v of w.vanos) if (v.id == id) return [w, v]; return []; };
+const XY = (w, l, p = 0) => w.dir == "X" ? [l * U, (w.c + p) * U] : [(w.c + p) * U, l * U];
+function linea(w, a, b, extra) { const [x1, y1] = XY(w, a), [x2, y2] = XY(w, b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`; }
+function cota(w, a, b, color, duda) {
+  const [x, y] = XY(w, (a + b) / 2, -0.2), giro = w.dir == "Y" ? ` transform="rotate(-90 ${x} ${y})"` : "";
+  return `<text x="${x}" y="${y}" text-anchor="middle" font-size="22" fill="${color}"${giro}>${fm(b - a)}${duda ? " ?" : ""}</text>`;
+}
+function dibuja(svg, ro) {
+  svg.setAttribute("viewBox", UI.vb);
+  const [vx, vy, vw, vh] = UI.vb.split(" ").map(Number), o = [], gid = "g" + (ro ? 2 : 1);
+  o.push(`<defs><pattern id="${gid}" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#e4e0d3" stroke-width="1.5"/></pattern></defs>`,
+         `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="url(#${gid})"/>`);
+  const ws = S.paredes.filter(w => w.piso == UI.piso), sel = ro ? null : UI.sel, rojo = "#d00000";
+  const env = caja([UI.piso]);
+  if (env) {                                                      // cotas generales
+    const [a, b, x, y] = env, ty = (b - 0.75) * U, tx = (a - 0.75) * U;
+    o.push(`<path d="M${a * U} ${ty}H${x * U}M${a * U} ${ty - 12}v24M${x * U} ${ty - 12}v24M${tx} ${b * U}V${y * U}M${tx - 12} ${b * U}h24M${tx - 12} ${y * U}h24" stroke="#6a7480" stroke-width="2" fill="none"/>`,
+      `<text x="${(a + x) / 2 * U}" y="${ty - 12}" text-anchor="middle" font-size="24" fill="#6a7480">${fm(x - a)}</text>`,
+      `<text x="${tx - 12}" y="${(b + y) / 2 * U}" text-anchor="middle" font-size="24" fill="#6a7480" transform="rotate(-90 ${tx - 12} ${(b + y) / 2 * U})">${fm(y - b)}</text>`);
+  }
+  const marca = ro && UI.res ? UI.res.H.find(h => h.pared) : null;
+  for (const w of ws) {
+    const duda = w.origen == "sin_cota", color = duda ? rojo : w.est ? "#d9853b" : "#b5b5b5";
+    if (sel && sel.k == "p" && sel.id == w.id) o.push(linea(w, w.a, w.b, `stroke="#1d2733" stroke-width="${S.t * U + 10}"`));
+    if (marca && marca.pared == w.id) o.push(linea(w, w.a, w.b, `stroke="${rojo}" stroke-width="${S.t * U + 16}" opacity=".35"`));
+    o.push(linea(w, w.a, w.b, `stroke="${color}" stroke-width="${S.t * U}"${duda ? ' stroke-dasharray="14 7"' : ""}`),
+           linea(w, w.a, w.b, `stroke="transparent" stroke-width="56" data-k="p" data-id="${esc(w.id)}"`));
+    for (const p of piezas(w)) {
+      if (p.k == "m") { o.push(cota(w, p.a, p.b, duda ? rojo : "#1d2733", duda)); continue; }
+      const v = p.v, vd = v.origen == "sin_cota", vc = vd ? rojo : "#2a7fd4", vs = sel && sel.k == "v" && sel.id == v.id;
+      o.push(linea(w, p.a, p.b, `stroke="#fbfaf6" stroke-width="${S.t * U + 3}"`));
+      if (v.tipo == "puerta") {
+        const [hx, hy] = XY(w, p.a), [lx, ly] = XY(w, p.a, v.w), [ex, ey] = XY(w, p.b), r = v.w * U;
+        o.push(`<path d="M${hx} ${hy}L${lx} ${ly}A${r} ${r} 0 0 ${w.dir == "X" ? 0 : 1} ${ex} ${ey}" fill="none" stroke="${vc}" stroke-width="${vs ? 6 : 3}"${vd ? ' stroke-dasharray="10 6"' : ""}/>`);
+      } else o.push(linea(w, p.a, p.b, `stroke="${vc}" stroke-width="${S.t * U}" opacity=".25"`), linea(w, p.a, p.b, `stroke="${vc}" stroke-width="${vs ? 7 : 4}"${vd ? ' stroke-dasharray="10 6"' : ""}`));
+      if (vs) o.push(linea(w, p.a, p.b, `stroke="#1d2733" stroke-width="3" transform="translate(${w.dir == "X" ? "0 12" : "12 0"})"`));
+      o.push(cota(w, p.a, p.b, vc, vd), linea(w, p.a, p.b, `stroke="transparent" stroke-width="56" data-k="v" data-id="${esc(v.id)}"`));
+    }
+    if (marca && marca.pared == w.id) { const [x, y] = XY(w, (w.a + w.b) / 2, 0.45);
+      o.push(`<circle cx="${x}" cy="${y}" r="24" fill="${rojo}"/><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">${marca.n}</text>`); }
+  }
+  S.columnas.forEach((c, i) => { if (c.piso != UI.piso) return;
+    const s = sel && sel.k == "c" && sel.id == i, w = Math.max(c.bx * U, 18), h = Math.max(c.by * U, 18);
+    o.push(`<rect x="${c.x * U - w / 2}" y="${c.y * U - h / 2}" width="${w}" height="${h}" fill="#134f8c" stroke="${s ? "#1d2733" : "#134f8c"}" stroke-width="${s ? 8 : 2}"/>`,
+           `<rect x="${c.x * U - 28}" y="${c.y * U - 28}" width="56" height="56" fill="transparent" data-k="c" data-id="${i}"/>`); });
+  if (sel && sel.k == "p" && pared(sel.id)) { const w = pared(sel.id);
+    for (const e of ["a", "b"]) { const [x, y] = XY(w, w[e]);
+      o.push(`<circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="#1d2733" stroke-width="5"/><circle cx="${x}" cy="${y}" r="36" fill="transparent" data-k="h" data-id="${esc(w.id)}" data-e="${e}"/>`); } }
+  if (ro) UI.props.forEach((c, i) => { if (c.piso != UI.piso) return;
+    o.push(`<rect x="${c.x * U - 13}" y="${c.y * U - 13}" width="26" height="26" fill="${c.no ? "none" : "#fff"}" stroke="${c.no ? "#999" : rojo}" stroke-width="6"${c.no ? ' stroke-dasharray="6 5"' : ""}/>`,
+           `<rect x="${c.x * U - 30}" y="${c.y * U - 30}" width="60" height="60" fill="transparent" data-act="prop" data-i="${i}" style="cursor:pointer"/>`); });
+  svg.innerHTML = o.join("");
+}
+
+// ---------------------------------------------------------------- edición
+function cambia(f) { UI.hist.push(JSON.stringify(S)); if (UI.hist.length > 60) UI.hist.shift(); f(); UI.fijado = null; encaja(); pinta(); }
+function guias(w, eje) {                 // coordenadas de otros muros del piso a las que conviene ajustarse (eje o extremos)
+  const g = [];
+  for (const q of S.paredes) if (q !== w && q.piso == w.piso) (q.dir == w.dir) != eje ? g.push(q.a, q.b) : g.push(q.c);
+  return g;
+}
+function ajusta(v, gs) { let m = null; for (const g of gs) if (Math.abs(g - v) <= 0.12 && (m === null || Math.abs(g - v) < Math.abs(m - v))) m = g; return m === null ? snap(v) : m; }
+const cabe = (w, v, s, an) => s >= w.a - 1e-9 && s + an <= w.b + 1e-9 && w.vanos.every(q => q === v || s + an <= q.s + 1e-9 || s >= q.s + q.w - 1e-9);
+function punto(e) { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($("#svg").getScreenCTM().inverse()); return [p.x / U, p.y / U]; }
+
+function arrastra(e) {
+  const [x, y] = punto(e), dx = x - D.p[0], dy = y - D.p[1];
+  if (D.k == "c") { const c = S.columnas[D.id]; c.x = snap(D.o.x + dx); c.y = snap(D.o.y + dy); c.origen = "usuario"; return; }
+  const [w, v] = D.k == "v" ? vano(D.id) : [pared(D.id)], o = D.o, par = w.dir == "X" ? dx : dy, per = w.dir == "X" ? dy : dx;
+  if (D.k == "v") { const s = snap(Math.max(w.a, Math.min(w.b - v.w, o.s + par))); if (cabe(w, v, s, v.w)) { v.s = r2(s); if (v.origen != "sin_cota") v.origen = "usuario"; } return; }
+  if (D.k == "h") {
+    const lim = w.vanos.length ? [Math.min(...w.vanos.map(q => q.s)), Math.max(...w.vanos.map(q => q.s + q.w))] : null;
+    const n = ajusta(o[D.e] + par, guias(w, false));
+    if (D.e == "a") w.a = r2(Math.min(n, w.b - 0.3, lim ? lim[0] : Infinity)); else w.b = r2(Math.max(n, w.a + 0.3, lim ? lim[1] : -Infinity));
+  } else {
+    const d = snap(par); w.c = r2(ajusta(o.c + per, guias(w, true))); w.a = r2(o.a + d); w.b = r2(o.b + d);
+    w.vanos.forEach((q, i) => q.s = r2(o.vanos[i].s + d));
+  }
+  if (w.origen != "sin_cota") w.origen = "usuario";            // un dato sin cota solo se resuelve con número o con el botón
+}
+function iniciaSvg() {
+  const svg = $("#svg");
+  svg.addEventListener("pointerdown", e => {
+    const t = e.target.closest("[data-k]"); UI.aviso = "";
+    if (!t) { UI.sel = null; pinta(); return; }
+    const k = t.dataset.k, id = k == "c" ? +t.dataset.id : t.dataset.id;
+    UI.sel = {k: k == "h" ? "p" : k, id};
+    const obj = k == "c" ? S.columnas[id] : k == "v" ? vano(id)[1] : pared(id);
+    D = {k, id, e: t.dataset.e, p: punto(e), c: [e.clientX, e.clientY], o: JSON.parse(JSON.stringify(obj)), antes: JSON.stringify(S), mov: false};
+    svg.setPointerCapture(e.pointerId); pinta();
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!D) return;
+    if (!D.mov) { if (Math.hypot(e.clientX - D.c[0], e.clientY - D.c[1]) < 5) return; D.mov = true; UI.hist.push(D.antes); }
+    arrastra(e); UI.fijado = null; pinta();
+  });
+  const fin = () => { if (D && D.mov) { if (JSON.stringify(S) == D.antes) UI.hist.pop(); encaja(); } D = null; pinta(); };
+  svg.addEventListener("pointerup", fin); svg.addEventListener("pointercancel", fin);
+}
+function num(t) { const v = parseFloat(String(t).replace(",", ".")); return Number.isFinite(v) ? r2(v) : null; }
+function campo(f, t) {                    // edición numérica desde el panel
+  const sel = UI.sel, v = f == "est" || f == "tipo" ? t : num(t);
+  if (v === null) { UI.aviso = "Escriba un número, por ejemplo 2,50"; return pinta(); }
+  let mal = "";
+  cambia(() => {
+    if (sel.k == "p") { const w = pared(sel.id), fin = Math.max(w.a + 0.1, ...w.vanos.map(q => q.s + q.w));
+      if (f == "L") { if (w.a + v < fin - 1e-9) mal = `No cabe: lo mínimo aquí es ${fm(fin - w.a)} m`; else w.b = r2(w.a + v); }
+      if (f == "ini") { const d = r2(v - w.a); w.a = v; w.b = r2(w.b + d); w.vanos.forEach(q => q.s = r2(q.s + d)); }
+      if (f == "eje") w.c = v;
+      if (f == "est") w.est = v; else if (!mal) w.origen = "usuario";
+    } else if (sel.k == "v") { const [w, q] = vano(sel.id);
+      if (f == "tipo") q.tipo = v;
+      if (f == "an") { if (v < 0.3 || !cabe(w, q, q.s, v)) mal = "Ese ancho no cabe en el muro"; else q.w = v; }
+      if (f == "d") { if (!cabe(w, q, r2(w.a + v), q.w)) mal = "En esa posición no cabe"; else q.s = r2(w.a + v); }
+      if (f == "alto") { if (v < 0.2 || v > S.h) mal = `El alto va entre 0,20 y ${fm(S.h)} m`; else q.alto = v; }
+      if (!mal && f != "tipo") q.origen = "usuario";
+    } else { const c = S.columnas[sel.id]; c[f] = v; c.origen = "usuario"; }
+  });
+  if (mal) { UI.hist.pop(); UI.aviso = mal; pinta(); }
+}
+function nuevoId(pre) { const ids = new Set(S.paredes.flatMap(w => [w.id, ...w.vanos.map(v => v.id)])); let n = 1; while (ids.has(`P${UI.piso}-${pre}${n}`)) n++; return `P${UI.piso}-${pre}${n}`; }
+const ACT = {
+  pais(b) { UI.pais = b.dataset.p; document.querySelectorAll("[data-act=pais]").forEach(x => x.classList.toggle("on", x === b)); },
+  ejemplo() { S = ejemplo(UI.pais); Object.assign(UI, {vista: "editor", piso: 1, sel: null, fijado: null, hist: [], aviso: ""}); $("#rev").checked = false; encaja(); },
+  piso(b) { UI.piso = +b.dataset.n; UI.sel = null; },
+  deshacer() { if (UI.hist.length) { S = JSON.parse(UI.hist.pop()); UI.sel = null; UI.fijado = null; $("#rev").checked = S.vanosRev; encaja(); } },
+  muro() { const c = caja([1, 2]) || [0, 0, 6, 8], id = nuevoId("M");
+    cambia(() => S.paredes.push({id, piso: UI.piso, dir: "X", c: r2(c[3] + 0.6), a: c[0], b: r2(c[0] + 2), est: true, origen: "usuario", vanos: []}));
+    UI.sel = {k: "p", id}; UI.aviso = "Muro nuevo debajo del plano: arrástrelo a su sitio."; },
+  girar() { cambia(() => { const w = pared(UI.sel.id), a = w.a; w.dir = w.dir == "X" ? "Y" : "X"; w.vanos.forEach(q => q.s = r2(w.c + q.s - a)); [w.c, w.a, w.b] = [a, w.c, r2(w.c + w.b - a)]; w.origen = w.origen == "sin_cota" ? w.origen : "usuario"; }); },
+  borrar() { const s = UI.sel; UI.sel = null; cambia(() => { if (s.k == "p") S.paredes = S.paredes.filter(w => w.id != s.id); else if (s.k == "c") S.columnas.splice(s.id, 1); else { const [w, v] = vano(s.id); w.vanos = w.vanos.filter(q => q !== v); } }); },
+  vano(b) { const w = pared(UI.sel.id), tipo = b.dataset.t, an = tipo == "puerta" ? 0.9 : 1.2;
+    const g = piezas(w).filter(p => p.k == "m").sort((p, q) => (q.b - q.a) - (p.b - p.a))[0];
+    if (!g || g.b - g.a < an + 0.4) { UI.aviso = "No cabe en este muro: no queda un tramo libre suficiente."; return; }
+    const id = nuevoId("V"); cambia(() => w.vanos.push({id, tipo, s: snap((g.a + g.b - an) / 2), w: an, alto: tipo == "puerta" ? 2.1 : 1.2, origen: "usuario"}));
+    UI.sel = {k: "v", id}; UI.aviso = "Deslícela sobre el muro y corrija el ancho y el alto."; },
+  correcta() { cambia(() => { const s = UI.sel; (s.k == "p" ? pared(s.id) : vano(s.id)[1]).origen = "usuario"; }); },
+  exportar() { const t = JSON.stringify(exportar(), null, 1); $("#json").value = t; $("#d-json").hidden = false; $("#d-json").open = true;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], {type: "application/json"})); a.download = "proyecto.json"; a.click(); },
+  fijar() { const B = bloqueos(); if (B.length) { const u = $("#bloq"); u.classList.remove("flash"); void u.offsetWidth; u.classList.add("flash"); u.scrollIntoView({block: "center", behavior: "smooth"}); return; }
+    UI.fijado = {por: $("#por").value.trim(), fecha: new Date().toISOString().slice(0, 10)}; UI.sel = null; simula(); UI.vista = "res"; scrollTo(0, 0); },
+  editar() { UI.vista = "editor"; scrollTo(0, 0); },
+  prop(b) { if (UI.fijado) UI.props[+b.dataset.i].no = !UI.props[+b.dataset.i].no; },
+  aceptar() { const ok = UI.props.filter(c => !c.no);
+    cambia(() => ok.forEach(c => S.columnas.push({piso: c.piso, x: c.x, y: c.y, bx: 0.15, by: 0.15, origen: "usuario"})));
+    UI.vista = "editor"; UI.aviso = `Se añadieron ${ok.length} columnas al plano. Muévalas si hace falta y fije de nuevo: la revisión anterior ya no vale.`; scrollTo(0, 0); },
+  resp(b) { cambia(() => S.decl[b.dataset.id] = b.dataset.r); },
+  verH(b) { UI.piso = +b.dataset.n; $("#svg2").scrollIntoView({block: "center", behavior: "smooth"}); },
+  chat() { $("#chat").hidden = !$("#chat").hidden; },
+  pregunta(b) { responde(b.dataset.q); },
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b || !S && !["pais", "ejemplo"].includes(b.dataset.act)) return; ACT[b.dataset.act](b); pinta(); });
+document.addEventListener("change", e => { const t = e.target;
+  if (t.id == "rev") cambia(() => S.vanosRev = t.checked);
+  else if (t.dataset.f) campo(t.dataset.f, t.type == "checkbox" ? t.checked : t.value); });
+$("#por").addEventListener("input", () => fijarUI());
+
+// ---------------------------------------------------------------- paneles
+function panel() {
+  const s = UI.sel, o = [UI.aviso ? `<p class="aviso">${esc(UI.aviso)}</p>` : ""];
+  const inp = (f, et, v) => `<label class="c">${et}<input data-f="${f}" inputmode="decimal" value="${v.toFixed(2)}"></label>`;
+  const sinCota = `<p class="alerta"><b>La IA leyó esto sin cota.</b> Mídalo y corrija el número, o confirme que está bien. Hasta entonces no se puede fijar.</p>
+    <p><button data-act="correcta">La medida es correcta</button></p>`;
+  if (s && s.k == "p" && pared(s.id)) { const w = pared(s.id);
+    o.push(`<h2>Muro ${esc(w.id)} · piso ${w.piso}</h2>`, w.origen == "sin_cota" ? sinCota : "", `<div class="campos">`,
+      inp("L", "Longitud (m)", w.b - w.a), inp("ini", w.dir == "X" ? "Empieza en x (m)" : "Empieza en y (m)", w.a),
+      inp("eje", w.dir == "X" ? "Posición y del eje (m)" : "Posición x del eje (m)", w.c), `</div>`,
+      `<label class="chk"><input type="checkbox" data-f="est"${w.est ? " checked" : ""}> <span>Es muro de carga (estructural). Desmarque si es solo divisorio.</span></label>`,
+      `<div class="fila"><button class="mini" data-act="vano" data-t="puerta">+ Puerta</button><button class="mini" data-act="vano" data-t="ventana">+ Ventana</button>
+       <button class="mini" data-act="girar">Girar</button><button class="mini peligro" data-act="borrar">Borrar</button></div>`);
+  } else if (s && s.k == "v" && vano(s.id)[1]) { const [w, v] = vano(s.id);
+    o.push(`<h2>${v.tipo == "puerta" ? "Puerta" : "Ventana"} ${esc(v.id)} · muro ${esc(w.id)}</h2>`, v.origen == "sin_cota" ? sinCota : "", `<div class="campos">`,
+      inp("an", "Ancho (m)", v.w), inp("d", "Desde el inicio del muro (m)", v.s - w.a), inp("alto", "Alto (m)", v.alto),
+      `<label class="c">Tipo<select data-f="tipo"><option value="puerta"${v.tipo == "puerta" ? " selected" : ""}>Puerta</option><option value="ventana"${v.tipo == "ventana" ? " selected" : ""}>Ventana</option></select></label></div>`,
+      `<div class="fila" style="margin-top:8px"><button class="mini peligro" data-act="borrar">Borrar</button></div>`);
+  } else if (s && s.k == "c" && S.columnas[s.id]) { const c = S.columnas[s.id];
+    o.push(`<h2>Columna · piso ${c.piso}</h2><div class="campos">`, inp("x", "Centro x (m)", c.x), inp("y", "Centro y (m)", c.y),
+      `</div><div class="fila" style="margin-top:8px"><button class="mini peligro" data-act="borrar">Borrar</button></div>`);
+  } else o.push(`<h2>Medidas</h2><p class="nota">Toque un muro, una puerta, una ventana o una columna para ver y corregir sus medidas.
+      Arrastre para mover; arrastre los círculos de los extremos para alargar o acortar. Las puertas y ventanas se deslizan sobre su muro.</p>`);
+  $("#panel").innerHTML = o.join("");
+}
+function fijarUI() {
+  const B = bloqueos();
+  $("#bloq").innerHTML = B.map(b => `<li>${esc(b)}</li>`).join("");
+  $("#mot").textContent = B.length ? `No se puede fijar (${B.length}): ${B[0]}` : "";
+  $("#mot").style.color = B.length ? "" : "var(--ok)"; if (!B.length) $("#mot").textContent = "Listo para fijar. Después de fijar, cualquier cambio obliga a fijar de nuevo.";
+  $("#b-fijar").textContent = B.length ? `Fijar geometría · ${B.length} pendiente(s)` : "Fijar geometría y revisar";
+  $("#b-fijar").style.opacity = B.length ? .55 : 1;
+  $("#b-des").disabled = !UI.hist.length;
+}
+
+// ---------------------------------------------------------------- resultados SIMULADOS (en la app salen de Python)
+const GLOBAL = {      // textos de motor/informe.py (GLOBAL), sin cambios
+  con_hallazgos: "CON HALLAZGOS: lo revisado muestra incumplimientos.",
+  verificacion_incompleta: "VERIFICACIÓN INCOMPLETA: faltan datos o chequeos; no se puede concluir.",
+  requiere_ingeniero: "REQUIERE UN INGENIERO: una respuesta impide cerrar la revisión con este método.",
+  no_concluyente: "NO CONCLUYENTE: sin hallazgos, pero algo no se pudo demostrar.",
+  fuera_de_alcance: "FUERA DE ALCANCE: esta vivienda no se puede revisar con este método."};
+const NOTA = {CO: "Verificación de requisitos empíricos del Título E de la NSR-10. Si falta algún requisito, la verificación es incompleta.",
+  PE: "Pre-chequeo de mínimos (E.070 art. 2.3: no hay vía empírica). No reemplaza el diseño: lo hace y firma un ingeniero civil colegiado."};
+const SECC = [["bloquea", "Impide usar el Título E"], ["hallazgo", "Hallazgos"], ["deriva", "Obliga a consultar un ingeniero"], ["falta_dato", "Falta información"],
+  ["cumple_parcial", "Pasa solo en lo comprobado"], ["ingeniero", "Lo define un ingeniero"], ["cumple", "Pasa"], ["declarado", "Declarado por el propietario"]];
+const PREG = {A8: ["Solo obra nueva", "¿Es una obra nueva (no es ampliación ni reforma)?", ["declarado", ""], ["deriva", "ampliaciones y reformas no se revisan con este método"]],
+  E1: ["E.5.1.1", "¿El entrepiso está fundido monolíticamente y trabaja como diafragma?", ["declarado", ""], ["bloquea", "sin diafragma no se puede usar el Título E (E.5.1.1)"]],
+  C8: ["E.2.2.3 terreno inclinado", "¿El lote tiene pendiente mayor al 20 % o necesita cortes o muros de contención?", ["deriva", "pendientes fuertes, cortes y contenciones van por el Título H (E.2.2.3)"], ["declarado", ""]]};
+function simula() {
+  const props = [];
+  if (S.pais == "CO") for (const n of [1, 2]) {            // imita la forma de chequeos_co.proponer_columnas; NO es el motor
+    const ws = S.paredes.filter(w => w.piso == n && w.est), pts = [], xy = (w, l) => w.dir == "X" ? [l, w.c] : [w.c, l];
+    for (const g of ws) for (const k of ws) if (g.dir == "X" && k.dir == "Y" && k.c >= g.a - .1 && k.c <= g.b + .1 && g.c >= k.a - .1 && g.c <= k.b + .1) pts.push([k.c, g.c, "intersección"]);
+    for (const w of ws) { pts.push([...xy(w, w.a), "extremo de muro"], [...xy(w, w.b), "extremo de muro"]);
+      for (const v of w.vanos) pts.push([...xy(w, v.s), "jamba de " + v.id], [...xy(w, r2(v.s + v.w)), "jamba de " + v.id]); }
+    const hay = S.columnas.filter(c => c.piso == n).map(c => [c.x, c.y]);
+    for (const [x, y, motivo] of pts) if (!hay.some(h => Math.abs(h[0] - x) <= .1 && Math.abs(h[1] - y) <= .1)) { hay.push([x, y]); props.push({piso: n, x, y, motivo, no: false}); }
+  }
+  UI.props = props;
+  if (S.pais == "PE") { UI.res = {glob: "no_concluyente", H: [], req: []}; return; }
+  const w2 = S.paredes.find(w => w.vanos.length >= 2), H = [], n = props.length;
+  if (n) H.push({n: 1, id: "K5", piso: props[0].piso, t: `Faltan columnas en ${n} puntos: extremos de muro, cruces y bordes de puertas y ventanas (cuadros rojos huecos)`});
+  if (w2) H.push({n: H.length + 1, id: "M14", piso: w2.piso, pared: w2.id, t: `Aberturas del muro ${w2.id}: hallazgo de muestra, puesto para enseñar cómo se marca un muro`});
+  const req = [["K5", "E.4.3.3 ubicación", n ? "hallazgo" : "cumple_parcial", n ? `falta columna en ${n} puntos` : "no comprobado: sección ≥ 20 000 mm², espesor igual al muro y refuerzo (E.4.3.2, E.4.3.4)"],
+    ["K6", "E.4.3.3 separación", S.columnas.length ? "cumple" : "falta_dato", S.columnas.length ? "" : "faltan altura_libre o columnas"],
+    ["M7", "E.3.6.4 + E.3.6.7", "cumple", ""],
+    ["M14", "E.3.4.1 aberturas", w2 ? "hallazgo" : "cumple_parcial", w2 ? "hallazgo de muestra" : "no comprobado: que los vanos sean pequeños y bien espaciados (sin cifra)"],
+    ["C6", "E.2.2.1 + Tabla E.2.2-1", "falta_dato", "faltan las medidas de la cimentación"],
+    ["E6", "E.5.1.5 + Tabla E.5.1-3 aligerada", "falta_dato", "faltan los datos de la losa aligerada"],
+    ["T5", "E.4.4.3 (c) enrase y culatas", "ingeniero", ""]];
+  for (const id in PREG) { const r = S.decl[id], q = PREG[id];
+    req.push(!r || r == "no_se" ? [id, q[0], "falta_dato", q[1]] : [id, q[0], ...q[r == "si" ? 2 : 3]]); }
+  const hay = e => req.some(r => r[2] == e);
+  UI.res = {H, req, glob: hay("bloquea") ? "fuera_de_alcance" : hay("hallazgo") ? "con_hallazgos" : hay("deriva") ? "requiere_ingeniero" : "verificacion_incompleta"};
+}
+function resultados() {
+  const R = UI.res, ok = !!UI.fijado, co = S.pais == "CO", o = [];
+  o.push(`<p class="cinta">DATOS SIMULADOS · nada de esta pantalla sale del motor de reglas</p>`);
+  if (!ok) o.push(`<p class="alerta"><b>Los datos cambiaron después de fijar.</b> Este resultado ya no vale: la huella de los datos es otra.
+     <br><button class="pri" data-act="editar" style="margin-top:8px">Volver al plano y fijar de nuevo</button></p>`);
+  o.push(`<div class="card dict ${R.glob}"><h2>Dictamen <span class="sim">SIMULADO</span></h2><p><strong>${GLOBAL[R.glob]}</strong></p><p>${NOTA[S.pais]}</p>
+    <p class="nota">Texto fijo de plantilla (<code>informe.GLOBAL</code>); no lo redacta la IA. Fijado por ${esc(UI.fijado ? UI.fijado.por : "—")}${UI.fijado ? " el " + UI.fijado.fecha : ""}.
+    La huella de los datos la calcula el servidor al fijar.</p>
+    ${co ? `<p><b>De 81 requisitos, la app no comprueba completos 65</b> (cifras de muestra): revisados en parte, solo especificados, del ingeniero, declarados o sin datos. Se listan abajo.</p>` : ""}</div>`);
+  o.push(`<div class="dos"><div class="card"><h2>Plano con hallazgos <span class="sim">SIMULADO</span></h2>
+    <div class="barra"><button class="mini${UI.piso == 1 ? " on" : ""}" data-act="piso" data-n="1">Piso 1</button><button class="mini${UI.piso == 2 ? " on" : ""}" data-act="piso" data-n="2">Piso 2</button>
+    <span class="sep"></span><button class="mini" data-act="editar">Editar el plano</button></div><svg id="svg2" class="plano ro"></svg>
+    <p class="ley"><span><i style="border:2px solid var(--rojo);width:10px;height:10px"></i>columna PROPUESTA (toque para descartarla)</span>
+    <span><i style="background:var(--col);width:8px;height:8px"></i>columna del plano</span><span><i style="background:var(--rojo);border-radius:50%;width:10px;height:10px"></i>hallazgo</span></p></div><div>`);
+  if (co) { const n = UI.props.filter(c => !c.no).length;
+    o.push(`<div class="card"><h2>Columnas propuestas <span class="sim">SIMULADO</span></h2>
+      <p>${UI.props.length ? `${UI.props.length} puntos piden columna; ${n} aceptadas.` : "No hay columnas por proponer."} Es una propuesta, no un diseño: acéptelas y muévalas en el plano si su arquitectura lo pide.</p>
+      <p class="nota">Aceptarlas cambia el plano: habrá que fijar de nuevo y se revisa otra vez. En la app salen de <code>chequeos_co.proponer_columnas</code>; aquí las ubica el navegador para la demostración.</p>
+      <button class="pri" data-act="aceptar"${n && ok ? "" : " disabled"}>Añadir las ${n} al plano</button></div>`);
+  } else o.push(`<div class="card"><h2>Columnas</h2><p class="aviso">Pendiente del backend: no hay propuesta de columnas liberada para Perú.</p></div>`);
+  o.push(`<div class="card"><h2>Viguetas</h2><p class="aviso"><b>Pendiente del backend.</b> El motor todavía no tiene una función que proponga viguetas.
+     Cuando exista, se mostrarán aquí como propuesta, igual que las columnas.</p></div></div></div>`);
+  if (co) {
+    o.push(`<div class="card"><h2>Hallazgos <span class="sim">SIMULADO</span></h2>${R.H.length ? `<ul class="req">` + R.H.map(h =>
+      `<li><span class="est hallazgo">${h.n}</span> <b>${h.id}</b> · ${esc(h.t)} <button class="mini" data-act="verH" data-n="${h.piso}">Ver en el plano</button></li>`).join("") + "</ul>" : "<p>Ninguno en lo revisado.</p>"}</div>`);
+    const preg = R.req.filter(r => PREG[r[0]]);
+    o.push(`<div class="card"><h2>Preguntas para usted</h2><p class="nota">Si no sabe, marque «No sé»: queda como dato que falta. Cada respuesta cambia los datos y obliga a fijar de nuevo.</p><ul class="req">` +
+      preg.map(r => `<li>${esc(PREG[r[0]][1])}<div class="fila" style="margin-top:6px">` + [["si", "Sí"], ["no", "No"], ["no_se", "No sé"]].map(([k, t]) =>
+        `<button class="mini${S.decl[r[0]] == k ? " on" : ""}" data-act="resp" data-id="${r[0]}" data-r="${k}">${t}</button>`).join("") + `</div></li>`).join("") + `</ul></div>`);
+    o.push(`<div class="card"><h2>Requisitos por estado <span class="sim">SIMULADO</span></h2><p class="nota">Muestra de ${R.req.length} de los 81 requisitos del catálogo. Lo que no se comprueba completo se ve siempre.</p>` +
+      SECC.map(([k, t]) => { const f = R.req.filter(r => r[2] == k); return f.length ? `<details${["bloquea", "hallazgo", "deriva", "falta_dato"].includes(k) ? " open" : ""}><summary><span class="est ${k}">${f.length}</span> ${t}</summary><ul class="req">` +
+        f.map(r => `<li><b>${r[0]}</b> · ${esc(r[1])}${r[3] ? ": " + esc(r[3]) : ""}</li>`).join("") + "</ul></details>" : ""; }).join("") + `</div>`);
+    o.push(`<div class="card"><h2>Para llevar al ingeniero</h2><p>Lo que esta revisión no cubre y debe definir un ingeniero: los requisitos marcados «Lo define un ingeniero», los que «obligan a consultar» y
+      los mínimos de obra (acero, concreto, cimentación). El informe completo se entrega como archivo.</p></div>`);
+  } else o.push(`<div class="card"><h2>No evaluado <span class="sim">SIMULADO</span></h2><ul class="req">
+      <li><b>pe_esfuerzo_axial_191b</b>: requiere Pm (E.020) y f'm (Tabla 9 o ensayo): dato del ingeniero</li>
+      <li><b>pe_cortante_basal_E030</b>: requiere el peso P del edificio (E.020): dato del ingeniero</li>
+      <li><b>pe_refuerzo_horizontal_271</b>: requiere Vu del análisis sísmico: dato del ingeniero</li></ul></div>`);
+  o.push(`<div class="fila"><button data-act="editar">Volver a editar</button><button data-act="exportar">Exportar JSON (proyecto v1)</button></div>`);
+  const v = $("#v-res"); v.className = ok ? "" : "viejo"; v.innerHTML = o.join(""); dibuja($("#svg2"), true);
+}
+
+// ---------------------------------------------------------------- chat (modelo sin conectar: respuestas de muestra)
+const FALLBACK = "No puedo darle una respuesta verificada con las fuentes disponibles. Reformule la pregunta o consúltelo con un ingeniero civil. Si es sobre su casa, pida el informe de revisión.";
+const PIE = "Explicación de apoyo generada con IA sobre las fuentes citadas; no es un dictamen ni reemplaza al ingeniero.";
+function responde(q) {
+  if (!q.trim()) return;
+  let r = FALLBACK;
+  if (/cada cu[aá]nto/i.test(q) && S.pais == "CO") r = "Según E.4.3.3, las columnas van a no más de 4 m, 35 veces el espesor o 1.5 veces la altura. [NSR10-TituloE#E.4.3.2-E.4.3.4]\n" + PIE;
+  else if (/est[aá] bien|cumple/i.test(q)) r = (UI.res && UI.fijado ? "Resultado del motor: " + GLOBAL[UI.res.glob] + "\n" : "") + "No puedo responder esto con el material disponible: consúltelo con un ingeniero civil.";
+  UI.chat.push(["yo", q], ["ia", r]);
+}
+function chat() {
+  $("#chat").innerHTML = `<div class="fila"><h2 style="margin:0;font-size:15px;flex:1">Asistente <span class="sim">SIMULADO · modelo sin conectar</span></h2><button class="mini" data-act="chat">Cerrar</button></div>
+    <p class="nota">Explica la norma con citas. No calcula ni dictamina: el resultado de su casa lo pega el sistema, sin cambios.</p>` +
+    UI.chat.map(([k, t]) => `<div class="msg ${k}">${esc(t)}</div>`).join("") +
+    `<div class="fila"><button class="mini" data-act="pregunta" data-q="¿Cada cuánto van las columnas?">¿Cada cuánto van las columnas?</button>
+     <button class="mini" data-act="pregunta" data-q="¿Mi casa está bien?">¿Mi casa está bien?</button></div>
+    <form class="fila" id="f-chat" style="margin-top:8px"><input id="q" placeholder="Escriba su pregunta" style="flex:1;min-height:44px;font-size:16px;padding:6px 8px"><button class="pri">Enviar</button></form>`;
+  $("#f-chat").onsubmit = e => { e.preventDefault(); responde($("#q").value); chat(); };
+}
+
+function pinta() {
+  document.body.dataset.v = UI.vista; $("#h-pais").textContent = UI.pais;
+  for (const v of ["inicio", "editor", "res"]) $("#v-" + v).hidden = UI.vista != v;
+  const paso = UI.vista == "inicio" ? 0 : UI.vista == "res" ? 3 : S && bloqueos().length ? 1 : 2;
+  [...$("#pasos").children].forEach((li, i) => li.className = i == paso ? "on" : i < paso ? "ok" : "");
+  if (UI.vista == "editor") { document.querySelectorAll("#v-editor [data-act=piso]").forEach(b => b.classList.toggle("on", +b.dataset.n == UI.piso)); dibuja($("#svg"), false); panel(); fijarUI(); }
+  if (UI.vista == "res") resultados();
+  chat();
+}
+iniciaSvg(); pinta();
+</script>
+</body>
+</html>

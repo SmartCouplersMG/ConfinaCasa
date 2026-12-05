@@ -1,0 +1,73 @@
+# Regla — contrato del esquema §3.2. BORRADOR de Claude (29-nov-2026), pendiente de preguntas y aprobación de Sergio.
+# Origen: revisión del plano 12 × 10 (05_demo/plano_usuario_12x10). Sergio detectó dos bordes de losa sin viga que
+# dejaban abiertos los anillos; el revisor no tenía este chequeo (solo separación de columnetas y densidad).
+# Implementación de prueba (no liberada): bordes_libres() en 05_demo/plano_usuario_12x10/revisar.py. No está en motor/.
+
+id: R-CO-NSR10-E.4.4.3
+titulo: "Vigas de amarre en anillos cerrados: todo borde de losa o cubierta apoyado en muro con viga de amarre o en viga"
+jurisdiccion: CO
+alcance: {sistema: mamposteria_confinada, pisos: [1, 2], uso: vivienda, titulo_nsr: E}
+naturaleza: requisito-prescriptivo
+automatizacion: validador+confirmacion
+estado: borrador
+
+fuente:
+  doc_id: NSR10-TituloE
+  version_id: NSR-10-Decreto-926-2010
+  sha256_pdf: ab56accc3c99f654c1ab9628ed34cc7ab45533ce77c6be3fbb0fd9e55a532795
+  pagina_pdf: 15–16
+  numeral: "E.4.4.3"
+  pasaje_id: "NSR10-TituloE#E.4.4"            # aprobado (DETALLES_CO.yaml)
+  complementarios:
+    - "NSR10-TituloE#E.5.1.1-E.5.1.3"          # aprobado: el entrepiso debe trabajar como diafragma; si no, no se usa el Título E
+    - "NSR10-TituloE#E.1.2-a"                  # definición de diafragma (fragmento del corpus; pasaje no redactado)
+
+texto_clave: >-
+  E.4.4.3: "Deben disponerse vigas de amarre formando anillos cerrados en un plano horizontal, entrelazando los
+  muros estructurales en las dos direcciones principales para conformar diafragmas con ayuda del entrepiso ó la cubierta."
+  E.5.1.1: el entrepiso "debe poseer suficiente rigidez en su propio plano para garantizar su trabajo como diafragma.
+  Cuando el sistema de entrepiso utilizado no garantice el trabajo de diafragma, no se puede utilizar el presente Título".
+
+criterio: >-
+  por cada nivel con losa (entrepiso o cubierta de losa): dividir la planta en paños de losa; cada borde de paño que no
+  esté en el perímetro debe estar apoyado en toda su longitud en un muro estructural con viga de amarre o en una viga.
+  Un tramo de borde sin apoyo deja el anillo abierto → hallazgo, con la ubicación y la longitud del tramo.
+  Comprobación previa: los paños cubren el área de la planta (tolerancia 0,1 m²).
+
+salidas:
+  cumple_requisito: "ningún borde interior sin apoyo"
+  no_cumple_requisito: "lista de tramos (eje, coordenada, desde, hasta, longitud) sin muro ni viga"
+  no_evaluable: "paños sin definir, cubierta liviana sin definir el enrase (ver C-D3), o paños que no cubren la planta"
+
+aplicabilidad:
+  condiciones: [tipologia_confirmada, pais_confirmado_CO, pisos_en_alcance, alcance_titulo_E, datos_geometricos_suficientes]
+  bloqueos: [entrada_sin_cota, panos_no_cubren_planta, tipo_cubierta_desconocido]
+
+entradas:
+  muros: "id, eje, coordenadas a ejes, con viga de amarre (sí/no)"
+  vigas: "id, coordenadas a ejes (vigas de amarre o vigas sobre luces sin muro)"
+  panos: "rectángulos de losa a ejes por nivel; los propone la app y los confirma el usuario"
+  tipo_cubierta: "losa_concreto | liviana"
+
+interpretaciones_pendientes:   # para Sergio
+  - id: C-D1
+    pregunta: "¿Una viga sin muro debajo (pórtico, borde de vacío) cierra el anillo, o E.4.4.3 exige que el anillo vaya sobre muros estructurales?"
+    propuesta_claude: "Cuenta como cierre del anillo, pero se reporta aparte: esa viga y sus columnas no las cubre el método empírico (derivar)."
+  - id: C-D2
+    pregunta: "¿Qué tolerancia de desfase entre ejes se acepta (en el plano 12 × 10, y = 3,80 y 3,85)?"
+    propuesta_claude: "Ninguna: un desfase de ejes se reporta como 'ejes no alineados' y se pide confirmar la cota, sin dar cumple."
+  - id: C-D3
+    pregunta: "Con cubierta liviana, E.4.4.3(c) da dos opciones de enrase. ¿La regla se limita a losa de concreto o también revisa el anillo al nivel del enrase?"
+    propuesta_claude: "Limitarla a losa de concreto (entrepiso o cubierta) en esta versión; con cubierta liviana, no_evaluable y nota."
+  - id: C-D4
+    pregunta: "¿Los vacíos de escalera o ductos se tratan como borde interior que exige viga perimetral?"
+    propuesta_claude: "Sí: borde de vacío = borde interior."
+
+revision: {estado: borrador, revisor: null, fecha: 2026-11-29, motivo: "borrador de Claude; faltan respuestas a las preguntas, pruebas independientes de Sergio e implementación en motor/"}
+publicacion: {afirmacion_normativa_permitida: false}
+generado_por: {borrador: claude-opus, fecha: 2026-11-29, aprobado_por: null}
+
+decisiones_sergio_2026-11-30: >-
+  Aceptada la propuesta en C-D1 (la viga sin muro cierra el anillo y se reporta), C-D2 (sin tolerancia de desfase),
+  C-D3 (cubierta liviana: no se evalúa ese nivel) y C-D4 (el borde de vacío exige viga).
+  Implementado en motor/chequeos_co.py (co_anillos_amarre); la regla sigue en borrador.

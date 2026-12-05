@@ -1,0 +1,150 @@
+{
+ "estado": "borrador sin aprobar por el ingeniero",
+ "nota": "Títulos, explicaciones y «qué hacer»: borrador sin aprobar por el ingeniero, en lenguaje sencillo. Las cifras y los estados son del motor de revisión.",
+ "explicaciones": {
+  "longitud": {
+   "titulo": "Faltan muros que cuenten en la dirección {dir} del piso {piso}",
+   "que_compara": "El chequeo suma los metros de muro de carga que cuentan en esa dirección y los compara con el mínimo que pide el reglamento para esta casa y esta ubicación.",
+   "para_que": "Sirve para saber si hay suficiente muro en cada dirección. Un tramo solo cuenta si tiene columna en sus dos extremos y muro confinado debajo; los que no cuentan salen en gris con su motivo. Esta revisión no calcula cómo se comportará la casa en un sismo.",
+   "que_hacer": "Posibles cambios, por evaluar: añadir o alargar muros de carga en esa dirección, achicar vanos, o poner las columnas que faltan a los tramos que hoy no cuentan. Cada cambio se revisa de nuevo."
+  },
+  "densidad": {
+   "titulo": "La densidad de muros no alcanza en la dirección {dir} del piso {piso}",
+   "que_compara": "El chequeo multiplica el largo por el grosor de cada muro que cuenta en esa dirección, suma esos productos y divide la suma entre el área de la planta. El resultado es la densidad de muros (un número sin unidades) y se compara con la mínima que pide el reglamento para esta ubicación, este suelo y este número de pisos.",
+   "para_que": "Sirve para saber si hay suficiente muro en cada dirección. Los tramos de esa dirección que el motor no sumó salen en gris con el motivo que dio el motor. Esta revisión no calcula cómo se comportará la casa en un sismo.",
+   "que_hacer": "Posibles cambios, por evaluar: añadir o alargar muros portantes en esa dirección, hacerlos más gruesos o achicar vanos. Cada cambio se revisa de nuevo."
+  },
+  "simetria": {
+   "titulo": "Los muros están repartidos hacia un lado (piso {piso}, dirección {dir})",
+   "que_compara": "El chequeo ubica el centro de las longitudes de los muros que cuentan y mide qué tan lejos queda del centro del rectángulo de la planta. El reglamento limita esa distancia a una fracción del ancho.",
+   "para_que": "Sirve para comprobar que los muros estén repartidos a ambos lados de la casa. Es una comparación geométrica: no calcula giros ni esfuerzos. Esta revisión no calcula cómo se comportará la casa en un sismo.",
+   "que_hacer": "Posibles cambios, por evaluar: añadir muro de carga en el lado que tiene menos, o volver de carga (con columnas) uno que hoy no cuenta."
+  },
+  "mismo_plano": {
+   "titulo": "Demasiado muro en una sola línea (piso {piso}, dirección {dir})",
+   "que_compara": "El chequeo suma los muros que cuentan sobre cada línea y compara la línea más cargada con el total de esa dirección. El reglamento pide que una sola línea no pase de la mitad.",
+   "para_que": "Sirve para comprobar que la casa no dependa de una sola línea de muros. Es una comparación de longitudes. Esta revisión no calcula cómo se comportará la casa en un sismo.",
+   "que_hacer": "Posible cambio, por evaluar: llevar parte de esos muros a otra línea paralela."
+  },
+  "separacion": {
+   "titulo": "Columnas demasiado separadas",
+   "que_compara": "El chequeo mide la distancia entre columnas seguidas sobre un mismo muro y la compara con el máximo del reglamento.",
+   "para_que": "Sirve para comprobar que cada tramo de muro quede entre columnas a una distancia limitada. No calcula qué le pasaría a ese tramo. Esta revisión no calcula cómo se comportará la casa en un sismo.",
+   "que_hacer": "Posible cambio, por evaluar: una columna intermedia en cada tramo marcado."
+  },
+  "columna_faltante": {
+   "titulo": "Faltan columnas en extremos, cruces o bordes de puertas y ventanas",
+   "que_compara": "El chequeo recorre los puntos donde el reglamento pide columna (extremos de muro, cruces de muros de carga y bordes de vanos) y marca los que no tienen ninguna.",
+   "para_que": "Sirve para saber qué muros quedan confinados: un tramo sin columna en un extremo no entra en la suma de muros que cuentan. Esta revisión no calcula cómo se comportará la casa en un sismo.",
+   "que_hacer": "Posible cambio, por evaluar: una columna en cada punto marcado."
+  },
+  "columna_sin_apoyo": {
+   "titulo": "Columnas del 2.º piso sin columna debajo",
+   "que_compara": "En estos puntos el plano sí tiene columna en el 2.º piso, pero no hay una columna alineada en el 1.º. El motor no la cuenta en ningún chequeo.",
+   "para_que": "El reglamento pide columnas continuas desde la cimentación. Esta revisión no demuestra cómo bajaría la carga de esa columna.",
+   "que_hacer": "Posibles cambios, por evaluar: añadir la columna de abajo en el mismo punto, o mover el vano o el muro del 2.º piso para que coincida con una columna del 1.º."
+  },
+  "sin_apoyo": {
+   "titulo": "Muros del 2.º piso sin muro confinado debajo",
+   "que_compara": "El chequeo busca, bajo cada tramo de muro de carga del 2.º piso, un muro del 1.º en la misma línea y con columnas. Estos tramos no lo tienen.",
+   "para_que": "Un tramo así no entra en la suma de muros que cuentan. Esta revisión no demuestra cómo se transferirán sus cargas.",
+   "que_hacer": "Posibles cambios, por evaluar: alinear el muro con uno de carga del 1.er piso que tenga columnas, o tratarlo como divisorio y consultarlo con un ingeniero."
+  },
+  "reduccion": {
+   "titulo": "Muros del 2.º piso que se reducen más de la mitad",
+   "que_compara": "El chequeo compara la longitud del muro del 2.º piso con la del muro confinado que tiene debajo. El reglamento no admite que se reduzca más de la mitad.",
+   "para_que": "Sirve para comprobar la continuidad de los muros entre pisos. Es una comparación de longitudes. Esta revisión no calcula cómo se comportará la casa en un sismo.",
+   "que_hacer": "Posible cambio, por evaluar: alargar el muro del 2.º piso sobre el del 1.º."
+  },
+  "generico": {
+   "titulo": "{titulo}",
+   "que_compara": "El motor de revisión encontró un incumplimiento en este punto.",
+   "para_que": "",
+   "que_hacer": "Corrija ese dato en el plano o consúltelo con un ingeniero."
+  },
+  "sobre_vano": {
+   "titulo": "Muro del 2.º piso encima de una puerta o ventana del 1.º",
+   "que_compara": "Se compara cada puerta o ventana del 2.º piso con la que tiene debajo. Aquí la de arriba es más angosta o está corrida: un pedazo de muro del 2.º piso queda encima del hueco de abajo, apoyado en el dintel.",
+   "para_que": "Ese pedazo no tiene muro debajo hasta la cimentación, así que no cuenta como muro de carga, y su peso lo recibe el dintel. Esta revisión no demuestra que el dintel lo resista.",
+   "que_hacer": "Tres salidas, por evaluar: ensanchar la abertura de arriba para que cubra toda la de abajo (lo propone Mejora); achicar la de abajo para que no pase de la de arriba; o dejarlo así con una viga que reciba el muro, diseñada por un ingeniero."
+  },
+  "columna_sobre_hueco": {
+   "titulo": "Columna del 2.º piso encima de una puerta o ventana del 1.º",
+   "que_compara": "Se busca bajo cada columna del 2.º piso una columna del 1.º. Estas columnas caen dentro del ancho de una abertura de abajo: no hay columna ni muro debajo, solo el dintel.",
+   "para_que": "Una columna así no se cuenta en ningún chequeo y carga el dintel en un punto. Esta revisión no demuestra que la viga lo resista.",
+   "que_hacer": "Haga que el borde de la abertura de arriba caiga sobre muro del 1.er piso (ensanchándola para que cubra la de abajo) o consulte a un ingeniero la viga que la recibiría."
+  }
+ },
+ "clases": {
+  "desfavorable": {
+   "semaforo": "rojo",
+   "etiqueta": "Con hallazgos",
+   "corta": "con hallazgo"
+  },
+  "pendiente": {
+   "semaforo": "ambar",
+   "etiqueta": "Falta información o lo debe ver un ingeniero",
+   "corta": "sin datos o por consultar"
+  },
+  "no_comprobado": {
+   "semaforo": "gris",
+   "etiqueta": "Sin hallazgos en lo revisado; hay partes que no se comprueban aquí",
+   "corta": "no se comprueban aquí"
+  },
+  "favorable_parcial": {
+   "semaforo": "gris",
+   "etiqueta": "Sin hallazgos en lo revisado; hay partes que no se comprueban aquí",
+   "corta": "comprobados solo en parte"
+  },
+  "favorable": {
+   "semaforo": "verde",
+   "etiqueta": "Sin hallazgos en lo revisado",
+   "corta": "pasan lo comprobado"
+  },
+  "no_aplica": {
+   "semaforo": "gris",
+   "etiqueta": "No aplica",
+   "corta": "no aplican"
+  }
+ },
+ "sin_revisar": "No se revisa aquí",
+ "ilustrativo": "Dibujo ilustrativo de la comparación que hace el chequeo, sobre su plano fijado. No es un cálculo de cómo se movería la casa ni predice daños. Los tramos y las cifras vienen del motor de revisión.",
+ "condicionado_sin_contorno": "Usted no confirmó el contorno de la losa. El motor revisó la simetría de los muros con un rectángulo SUPUESTO: el que envuelve los ejes de los muros del primer piso. Ese resultado no está confirmado: vale solo si la losa llega a ese rectángulo. Para un resultado con su dato, confirme el contorno en Datos y fije de nuevo.",
+ "cobertura_grafica": "«Ver por qué» (dibujo sobre su casa) existe solo para: cantidad o densidad de muros, simetría, muros en una sola línea, continuidad entre pisos, columnas que faltan y separación entre columnas. Los demás hallazgos (cimentación, losa, aberturas, espesores y respuestas a las preguntas) se explican solo con texto, porque el motor no da su ubicación.",
+ "limites": [
+  "Lector de bosquejos con IA: deshabilitado si el servidor no tiene clave de modelo; no está probado con un modelo real. Dibuje a mano, cargue el ejemplo o abra un proyecto.",
+  "Muros inclinados: se revisan sus columnas (extremos y separación) y, en el 2.º piso, que tengan muro debajo; no suman a la longitud de muros en X ni en Y. Si toda la casa está girada, se endereza al revisar. Estos chequeos siguen preliminares hasta que se aprueben sus casos.",
+  "Viguetas: el motor no las propone; solo comprueba medidas ya dadas de una losa aligerada.",
+  "Celular: probado con toque simulado en pantalla de 375 px, no con personas en un teléfono real. El plano no tiene zoom ni desplazamiento táctil y los nudos son pequeños para el dedo: en celular úselo con acompañamiento.",
+  "Vista 3D: la altura y el grosor de los muros se dibujan con medidas de ejemplo si usted no las dio, y el espesor de la losa (15 cm) es siempre ilustrativo.",
+  "Explicación gráfica («Ver por qué»): solo para algunas familias de hallazgos; el resto va con texto.",
+  "Abrir un archivo: lo que este editor no puede editar (vigas de cimentación, losa aligerada, medidas del ciclópeo, paños, vigas, cargas, otros usos, losa con vacíos o que no es un rectángulo, espesor distinto por piso, función distinta por tramo) se conserva intacto, se muestra en Datos como «dato del archivo» y se envía al motor tal como viene. Si después cambia un muro, solo ese muro se envía como está dibujado; los que no tocó siguen yendo con sus tramos exactos del archivo. Lo que dependía de lo que cambió (del dibujo, o de las columnas en el caso de las cargas) deja de corresponder: no se puede fijar ni guardar hasta deshacer el cambio o quitar esos datos a la vista (sus chequeos salen entonces como dato que falta, y lo quitado queda anotado también en el archivo que guarde). Las cargas de un archivo no se pueden actualizar aquí: si cambia una columna hay que quitarlas o corregir el archivo. Una puerta o ventana inclinada más de 5 cm no se abre: el archivo se rechaza completo.",
+  "Reparar dibujo: solo se ofrece para lo que el motor rechazaría (muros encimados, de menos de 10 cm o con ejes casi alineados). Nunca tuerce un muro que está a escuadra ni mueve un extremo más de 5 cm; lo que no puede arreglar así queda como paso manual.",
+  "Cimentación con concreto ciclópeo: el editor no tiene campos para las medidas del ciclópeo. Si vienen en un archivo abierto se conservan y se envían al motor tal como están; si no, ese requisito sale como dato que falta.",
+  "Perú: la propuesta de columnas y de muros usa la metodología colombiana, porque la regla peruana de columnas (E.070 20.1) está en borrador; se advierte en pantalla. Las cargas del proyecto dependen de las columnas y ningún script las recalcula: en una alternativa o propuesta el chequeo global 26.4 no se evalúa; al aceptarla, actualice las cargas y fije de nuevo.",
+  "Archivos con campos que el formato del proyecto no admite (en muros, vanos o columnas): este editor no los quita. Los conserva, los muestra en Datos y en Fijar, y el servidor rechaza el plano mientras estén.",
+  "Alternativa de columnas en 3D: las columnas propuestas se dibujan en rojo translúcido sobre el plano fijado; es solo un dibujo, el plano no cambia hasta que usted las acepte."
+ ],
+ "notas_elemento": {
+  "CO": {
+   "losa": "Viguetas: pendiente. El motor no propone viguetas; solo comprueba medidas ya dadas de una losa aligerada."
+  },
+  "PE": {
+   "losa": "Viguetas: pendiente. El motor no propone viguetas; solo comprueba medidas ya dadas de una losa aligerada.",
+   "columnas": "La ubicación de columnas en Perú no se revisa todavía: su regla (E.070 art. 20.1) está en borrador."
+  }
+ },
+ "no_capturado": {
+  "CO": [
+   "Paños y vigas de la losa de entrepiso (el contorno es solo un rectángulo).",
+   "Malla de vigas de cimentación (solo se piden las medidas de la viga).",
+   "Datos de la losa aligerada (viguetas, loseta).",
+   "Tipo de ladrillo o bloque y alféizar de las ventanas: no caben en el formato del proyecto."
+  ],
+  "PE": [
+   "Cargas y datos de la losa: los chequeos que los necesitan quedan como no evaluados.",
+   "Otros usos del edificio y placas de concreto.",
+   "Tipo de ladrillo o bloque y alféizar de las ventanas: no caben en el formato del proyecto."
+  ]
+ }
+}

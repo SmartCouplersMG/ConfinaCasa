@@ -1,0 +1,189 @@
+# Regla — contrato del esquema §3.2. Borrador de Claude, APROBADA por Sergio el 29-nov-2026.
+# Preguntas de interpretación al final (interpretaciones_pendientes).
+
+id: R-CO-NSR10-E.3.6.4
+titulo: "Longitud mínima de muros confinados, por dirección y por nivel (coeficiente Mo)"
+jurisdiccion: CO
+alcance: {sistema: mamposteria_confinada, pisos: [1, 2], uso: vivienda, titulo_nsr: E}
+naturaleza: requisito-prescriptivo
+automatizacion: validador+confirmacion
+
+fuente:
+  doc_id: NSR10-TituloE
+  version_id: NSR-10-Decreto-926-2010
+  sha256_pdf: ab56accc3c99f654c1ab9628ed34cc7ab45533ce77c6be3fbb0fd9e55a532795
+  pagina_pdf: 13
+  numeral: "E.3.6.4"
+  pasaje_id: "NSR10-TituloE#E.3.6.4"
+
+formula: >-
+  por cada nivel n (1..N) y cada dirección d en {X, Y}:
+  sum(L_i para muros i del nivel n en la dirección d que cuentan) >= Lmin = Mo * Ap_n / t_n
+  (Lmin en m, Ap_n en m², t_n en mm). Un solo t por nivel (C1).
+comparacion: "sin redondeo previo; la igualdad cumple (no puede ser menor que Lmin)"
+
+Ap_por_nivel:        # E.3.6.4 (a)–(d)
+  un_piso: "área de cubierta"                                        # (a)
+  dos_pisos_nivel_2: "área de cubierta"                              # (b)
+  dos_pisos_nivel_1: "área de cubierta + área de entrepiso"          # (c)
+  cubierta_liviana: "los valores anteriores × 2/3, cuando el usuario confirma cubierta liviana"   # (d), C3
+
+aplicabilidad:
+  condiciones:
+    - tipologia_confirmada            # mampostería confinada
+    - pais_confirmado_CO
+    - pisos_en_alcance                # N ∈ {1, 2}
+    - alcance_titulo_E                # grupo de uso I y límites de A.1.3.11 (regla de alcance aparte)
+    - municipio_resuelto              # fila aprobada en TAB-CO-A4 (Apéndice A-4 + Decreto 945/2017)
+    - datos_geometricos_suficientes
+  bloqueos:
+    - version_normativa_no_aprobada   # hoy no aplica: NSR10-TituloE verificada (COTEJO_NSR10_E.md, 29-nov)
+    - municipio_no_aprobado
+    - Aa_mayor_a_050                  # fuera incluso de la extrapolación (C2)
+    - entrada_sin_cota
+    - muro_sin_direccion
+    - tipo_cubierta_desconocido       # define Ap (losa o liviana)
+    - unidad_inconsistente            # ver validacion_unidades (aprobado por Sergio 29-nov tras TC-CO-E.3.6.4-unidad)
+
+validacion_unidades:   # antes de calcular; cualquier falla → no_evaluable pidiendo corregir el dato
+  unidad_contrato: {t_n: mm, L: m, areas: m2}
+  unidad_declarada_distinta: "si la entrada trae unidad_t (o unidad_L) distinta de la del contrato → no_evaluable"
+  rangos_plausibles: {t_n: [80, 300], L: [0.10, 30.0]}   # t en mm, L en m; propuesta de Claude aceptada por Sergio 29-nov
+  texto_usuario: "El espesor del nivel {nivel} ({valor}) no parece estar en milímetros. Revíselo (por ejemplo, 0,11 m = 110 mm)."
+
+entradas:
+  - {id: N, unidad: "-", origen_permitido: [usuario_confirmado], requerido: true}
+  - {id: area_cubierta, unidad: m2, origen_permitido: [plano_acotado, usuario_confirmado], requerido: true}
+  - {id: area_entrepiso, unidad: m2, origen_permitido: [plano_acotado, usuario_confirmado], requerido: "si N = 2"}
+  - {id: tipo_cubierta, unidad: "-", valores: [losa_concreto, liviana], origen_permitido: [usuario_confirmado], requerido: true}
+  - id: muros
+    requerido: true
+    nota: >-
+      lista de paños entre columnas de confinamiento; L incluye las columnas de confinamiento (Acta 133/2016).
+      Muro doble: L no se duplica; t es el doble (Acta 126/2015). Cada uno: {id, nivel: 1|2, direccion: X|Y, L (m),
+      confinado: bool, continuo_desde_cimentacion: bool, continuo_hasta_cubierta: bool, tiene_abertura: bool}
+    origen_permitido: [plano_acotado, usuario_confirmado]
+  - id: t_n
+    unidad: mm
+    nota: >-
+      un solo espesor efectivo por nivel (C1: se usa el mismo ladrillo). Igual criterio que en Perú (P4):
+      primero el usuario; si no, cuestionario → TAB-CO-ladrillos-tipicos (por crear) → resultado condicionado.
+      Si el usuario reporta espesores distintos en un nivel: se usa el menor, con advertencia (propuesta de Claude).
+  - {id: Aa, unidad: "-", origen_permitido: ["tabla:TAB-CO-A4"], requerido: true}
+  - {id: Mo, unidad: "-", origen_permitido: ["tabla:NSR10-TituloE#Tabla-E.3.6-1", "extrapolacion:Mo (C2)"], requerido: true,
+     nota: "búsqueda exacta por Aa (0,05 a 0,40, pasos de 0,05); Aa 0,45 y 0,50 → Mo_extrapolado"}
+
+Mo_extrapolado:       # C2, decisión de Sergio 29-nov. Valores calculados por Claude: Sergio los aprueba.
+  valores: {"0.45": 38.0, "0.50": 42.0}
+  metodo: >-
+    Regresión lineal sobre los 8 puntos de la Tabla E.3.6-1 (Mo = −0,036 + 84,05·Aa → 37,79 y 41,99),
+    redondeada hacia arriba a 0,5. Coincide con el ajuste proporcional Mo = 83,92·Aa (37,76 y 41,96).
+    Se descartó extrapolar con el último tramo (36,0 y 39,0) por ser menos conservador.
+  efecto: "no bloquea; el resultado se muestra como condicionado, con advertencia"
+  advertencia: >-
+    La Tabla E.3.6-1 de la NSR-10 llega hasta Aa = 0,40. Para Aa = {Aa} se usó Mo = {Mo}, extrapolado
+    por la app: no es un valor de la norma. Confírmelo con un ingeniero.
+
+muro_cuenta_si: >-
+  confinado = true, continuo_desde_cimentacion = true y tiene_abertura = false. Un paño con ventana o
+  puerta entre sus columnas no cuenta (E.3.6.5).
+  C4 (decisión de Sergio): un muro del nivel 1 que no continúa hasta la cubierta cuenta para el nivel 1,
+  con advertencia. Un muro del nivel 2 debe apoyarse en un muro del nivel 1 (continuidad desde la cimentación).
+advertencia_continuidad: >-
+  El muro {id} cuenta para el nivel 1, pero no continúa hasta la cubierta. La NSR-10 (E.3.6.5) solo cuenta
+  los muros "continuos desde la cimentación hasta la cubierta": este punto queda a interpretación del
+  ingeniero.
+
+salidas: [cumple_requisito, no_cumple_requisito, no_evaluable, no_aplica]
+resultado_global: >-
+  cumple_requisito solo si se cumple en X e Y en todos los niveles; no_cumple_requisito si alguna
+  combinación nivel-dirección no cumple (se informa cuál y cuántos metros faltan); no_evaluable si hay
+  un bloqueo o falta una entrada. Condicionado si t salió del cuestionario o si Mo es extrapolado (C2).
+  Las advertencias (Mo extrapolado, continuidad C4, espesores distintos) se muestran junto al resultado.
+severidad_si_no_cumple: alta
+
+texto_usuario:
+  cumple: >-
+    Se comprobó este requisito con estos datos: en cada dirección y en cada nivel hay al menos la longitud
+    de muros confinados que pide la NSR-10 (E.3.6.4).
+  no_cumple: >-
+    En el nivel {nivel}, dirección {dir}, faltan unos {deficit_m} m de muro confinado sin aberturas para
+    llegar al mínimo de la NSR-10 (E.3.6.4). Las ventanas y puertas cortan el muro: ese tramo no cuenta.
+  no_evaluable: "No puedo comprobar la longitud de muros porque {motivo}."
+
+evidencias:
+  - "NSR10-TituloE#E.3.6.4"
+  - "NSR10-TituloE#Tabla-E.3.6-1"
+  - "NSR10-TituloE#E.3.6.5"
+  - "NSR10-TituloA#A.2.2.3"
+
+interpretaciones_oficiales:   # Comisión Asesora Permanente; actas en G:\My Drive\03_CORPUS\01_Normas\01-NSR-10\03-Actas-Reglamentarias\
+  - {acta: "126 (03-ago-2015)", texto: "Cuentan muros de carga y de rigidez; muro doble: no se duplica la longitud, se usa el doble de ancho."}
+  - {acta: "133 (08-ago-2016)", texto: "Para el cálculo de la longitud de los muros se incluyen los elementos de confinamiento vertical."}
+  - {acta: "197 (16-may-2024)", texto: "Alcance: programas de máximo 4 viviendas y menos de 2000 m2 (igual que A.1.3.11: cinco o más quedan fuera). Mismo texto en actas 161, 171, 182 y 185."}
+  - {acta: "124 (04-mar-2015) y 171 (04-mar-2021)", texto: "El Título E es solo para el grupo de uso I; no se puede usar para uso mixto vivienda-comercial."}
+  - {acta: "193 (20-oct-2023)", texto: "La vivienda multifamiliar se sale del alcance del Título E."}
+  # Las actas no están en el inventario del corpus: incorporarlas si se van a citar al usuario (ver COTEJO_NSR10_E.md §4).
+
+pruebas_independientes:    # 04_reglas/pruebas/TC-CO-E.3.6.4.yaml (autor: Sergio)
+  - TC-CO-E.3.6.4-limite
+  - TC-CO-E.3.6.4-encima
+  - TC-CO-E.3.6.4-debajo
+  - TC-CO-E.3.6.4-abertura
+  - TC-CO-E.3.6.4-cubierta-liviana
+  - TC-CO-E.3.6.4-Aa-045
+  - TC-CO-E.3.6.4-continuidad
+  - TC-CO-E.3.6.4-dato-ausente
+  - TC-CO-E.3.6.4-unidad
+  - TC-CO-E.3.6.4-cambio-pais
+  - TC-CO-E.3.6.4-version
+
+interpretaciones_pendientes:
+  - id: C1
+    pregunta: >-
+      La ecuación usa un solo t por nivel. Si en un mismo nivel hay muros de distinto espesor, ¿se usa
+      la forma equivalente Σ(L_i·t_i) ≥ Mo·Ap (propuesta: es igual a la ecuación cuando t es uniforme)
+      o el menor t del nivel (más conservador)?
+    estado: decidida
+    decision: "Sergio 29-nov: por lo general se usa un solo t (mismo ladrillo). Un t por nivel; si llegan distintos, el menor con advertencia (propuesta de Claude, a confirmar)."
+  - id: C2
+    pregunta: >-
+      Aa = 0,45 y 0,50 (unos 11 municipios en el A-4, conteo aproximado de Claude): la tabla llega a 0,40.
+      Propuesta: no_evaluable con derivación a ingeniero; no extrapolar Mo.
+    estado: decidida
+    decision: "Sergio 29-nov: extrapolar Mo con advertencia, sin bloquear. Valores 38,0 y 42,0 en Mo_extrapolado (Sergio los aprueba)."
+    revision_actas: "29-nov: el Acta 195 (Fa/Fv con Aa 0,05) no extrapola y usa el valor tabulado; Sergio mantiene C2 (Mo es otro parámetro y 33 quedaría del lado inseguro)."
+  - id: C3
+    pregunta: >-
+      Cubierta liviana: el factor 2/3 es permisivo ("pueden multiplicarse"). ¿La app lo aplica cuando el
+      usuario confirma cubierta liviana (propuesta), o siempre usa el valor sin reducir?
+    estado: decidida
+    decision: "Sergio 29-nov: propuesta aceptada."
+  - id: C4
+    pregunta: >-
+      Nivel 2 en casa de 2 pisos: E.3.6.5 exige continuidad "desde la cimentación hasta la cubierta". ¿Un muro
+      del nivel 1 que no sigue al nivel 2 cuenta para el nivel 1? Lectura literal de Claude: no cuenta en
+      ningún nivel. Es más estricta que en Perú.
+    estado: decidida
+    decision: "Sergio 29-nov: sí cuenta para el nivel 1, con advertencia de que la NSR-10 exige continuidad y queda a interpretación (advertencia_continuidad)."
+  - id: C5
+    pregunta: >-
+      Alcance del Título E (condición alcance_titulo_E). El D.945/2017 se contradice: A.1.3.11 y E.7.2.2 dejan
+      fuera los programas de "cinco o más" viviendas o ≥ 2.000 m²; E.1.1.1.1 habla de "programas de máximo 5
+      viviendas". ¿Qué límite usa la app?
+    estado: decidida
+    decision: "Sergio 29-nov: 5 o más viviendas (o ≥ 2.000 m² en conjunto) → no_aplica; es la lectura más conservadora (A.1.3.11)."
+    revision_actas: >-
+      29-nov (03_diseno/COTEJO_NSR10_A_D945.md §4b): las actas 161, 171, 182, 185 y 197 reproducen E.1.1.1.1 como
+      "máximo 4 viviendas", igual que A.1.3.11; solo nuestra copia del D.945 dice "máximo 5". Decisión de Sergio:
+      la app cita A.1.3.11 (verificado contra el Acta 185) y el Acta 197; no muestra sola la frase "máximo 5".
+  - id: C6
+    pregunta: >-
+      Actas 124 y 171: el Título E es solo para el grupo de uso I (no uso mixto vivienda-comercial); Acta 193:
+      multifamiliar fuera. ¿Bloqueo no_aplica o advertencia?
+    estado: decidida
+    decision: "Sergio 29-nov: solo advertencia (uso_fuera_grupo_I) si llegan usos_otros o multifamiliar; no bloquea."
+
+revision: {estado: aprobada, revisor: Sergio, fecha: 2026-11-29, motivo: "aprobada por Sergio 29-nov: evidencias y pasajes aprobados; 11 pruebas independientes coinciden (motor/correr_pruebas.py). Mo extrapolado 38,0 (Aa 0,45) usado en su prueba TC-CO-E.3.6.4-Aa-045; 42,0 (Aa 0,50) sin prueba propia. Observación: TAB-CO-ladrillos-tipicos no existe aún (sin t → no_evaluable)"}
+publicacion: {afirmacion_normativa_permitida: true}   # solo con pasajes aprobados; nunca "su casa cumple"
+generado_por: {borrador: claude-opus, fecha: 2026-11-29, aprobado_por: Sergio}

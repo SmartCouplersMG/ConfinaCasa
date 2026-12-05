@@ -1,0 +1,398 @@
+# Pruebas independientes de R-CO-NSR10-E.3.6.4 (esquema §3.3).
+# LAS ESCRIBE SERGIO a mano desde el texto original (NSR-10 E.3.6.4, E.3.6.5, Tabla E.3.6-1 y A-4), sin mirar la regla.
+# Claude solo dejó la lista de casos y su intención. Llenar "entradas", "calculo_a_mano" y "salida_esperada".
+# Áreas en m², L en m y t_n en mm por piso. Cada ID identifica un paño y su nivel.
+# 29-nov: Claude agregó 'tipologia: mamposteria_confinada' a todas las entradas (condición tipologia_confirmada de la regla), sin cambiar salidas esperadas.
+# 29-nov: Claude unificó los nombres de campos con la regla, a pedido de Sergio (t_p→t_n, abertura_entre_columnas→tiene_abertura,
+# losa_de_concreto→losa_concreto, continuo_de_cimentacion_a_cubierta→continuo_desde_cimentacion + continuo_hasta_cubierta).
+# En TC-CO-E.3.6.4-continuidad, Y1-P1 queda "desde la cimentación: sí, hasta la cubierta: no" (intención del caso, C4). Salidas esperadas sin cambio.
+# NSR-10, Título E, p. PDF 13. Para Villavicencio rige la fila corregida del Decreto 092/2011, p. PDF 11.
+# En los casos C2 y C4, calculo_a_mano indica la advertencia que debe acompañar el estado esperado.
+
+pruebas:
+
+  - id: TC-CO-E.3.6.4-limite
+    tipo: limite
+    autor: Sergio
+    derivada_de: "texto original"
+    intencion: "ΣL exactamente igual a Lmin en la dirección crítica → cumple."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      Villavicencio, Aa = 0,35 y Mo = 30,0. Con t = 110 mm, en piso 1 Lmin = 30 × (22 + 22) / 110 = 12 m.
+      En piso 2 Lmin = 30 × 22 / 110 = 6 m. En cada piso, X suma 3 × 4,01 = 12,03 m e Y suma 4,00 + 4,00 +
+      4,00 = 12,00 m. Por tanto, Y iguala el mínimo del piso 1.
+    salida_esperada: cumple_requisito
+
+  - id: TC-CO-E.3.6.4-encima
+    tipo: encima
+    autor: Sergio
+    derivada_de: "texto original"
+    intencion: "Ambas direcciones y ambos niveles por encima del mínimo."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      Villavicencio, Aa = 0,35 y Mo = 30,0. Con t = 110 mm, en piso 1 Lmin = 30 × (22 + 22) / 110 = 12 m.
+      En piso 2 Lmin = 30 × 22 / 110 = 6 m. En cada piso, X suma 3 × 4,01 = 12,03 m e Y suma 4,01 + 4,00 +
+      4,00 = 12,01 m. Por tanto, ambas direcciones superan sus mínimos en ambos pisos.
+    salida_esperada: cumple_requisito
+
+  - id: TC-CO-E.3.6.4-debajo
+    tipo: debajo
+    autor: Sergio
+    derivada_de: "texto original"
+    intencion: "Nivel 1 en Y queda apenas por debajo (Ap = cubierta + entrepiso) → no cumple, indicando nivel y dirección."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 3.99, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 3.99, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      Villavicencio, Aa = 0,35 y Mo = 30,0. Con t = 110 mm, en piso 1 Lmin = 30 × (22 + 22) / 110 = 12 m.
+      En piso 2 Lmin = 30 × 22 / 110 = 6 m. En cada piso, X suma 3 × 4,01 = 12,03 m e Y suma 3,99 + 4,00 +
+      4,00 = 11,99 m. Por tanto, solo Y del piso 1 queda por debajo.
+    salida_esperada: no_cumple_requisito
+
+  - id: TC-CO-E.3.6.4-abertura
+    tipo: limite
+    autor: Sergio
+    derivada_de: "E.3.6.5"
+    intencion: "Un paño con ventana entre columnas no cuenta; sin él la dirección pasa a no cumplir."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: true}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      Villavicencio, Aa = 0,35 y Mo = 30,0. Con t = 110 mm, en piso 1 Lmin = 30 × (22 + 22) / 110 = 12 m.
+      En piso 2 Lmin = 30 × 22 / 110 = 6 m. Se excluye el paño Y1-P1 completo por la ventana entre
+      columnas. Piso 1: X = 12,03 m e Y = 4 + 4 = 8 m < 12 m. Piso 2: X = 12,03 m e Y = 12 m, ambos ≥ 6 m.
+      Falla solo Y del piso 1.
+    salida_esperada: no_cumple_requisito
+
+  - id: TC-CO-E.3.6.4-cubierta-liviana
+    tipo: limite
+    autor: Sergio
+    derivada_de: "E.3.6.4 (d)"
+    intencion: "Misma casa con cubierta liviana: Ap × 2/3 (según decisión C3)."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: liviana
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: true}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      Misma casa y ventana que en abertura, con cubierta liviana. Se ejerce la opción de E.3.6.4(d). Piso
+      1: Ap = (22 + 22) × 2/3 = 88/3 m², Lmin = 30 × (88/3) / 110 = 8 m. Piso 2: Ap = 22 × 2/3 = 44/3 m²,
+      Lmin = 4 m. X suma 12,03 m en ambos pisos. Y suma 8 m en el primero (igualdad) y 12 m en el segundo.
+    salida_esperada: cumple_requisito
+
+  - id: TC-CO-E.3.6.4-Aa-045
+    tipo: limite
+    autor: Sergio
+    derivada_de: "Tabla E.3.6-1 + decisión C2"
+    intencion: "Municipio con Aa = 0,45 → se evalúa con Mo extrapolado (38,0); resultado condicionado con advertencia."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      ubicacion: {departamento: NARIÑO, municipio: TUMACO}   # antes "Aa: 0.45" directo (ver nota en calculo_a_mano)
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      Aa = 0,45 se suministra directamente como dato de prueba. La Tabla E.3.6-1 termina en Aa = 0,40 con
+      Mo = 33,0. Para 0,45 el valor 38,0 procede de la decisión C2 indicada en la plantilla. Exigir
+      advertencia de extrapolación y estado condicionado, sin emitir un cumplimiento normativo.
+      [Cambio 29-nov, autorizado por Sergio: la entrada "Aa: 0.45" directa se reemplazó por la ubicación
+      Tumaco (Nariño, 52835, Aa 0,45, fila aprobada), porque la regla solo toma Aa de TAB-CO-A4. La
+      salida esperada no cambia.]
+    salida_esperada: condicionado
+
+  - id: TC-CO-E.3.6.4-continuidad
+    tipo: limite
+    autor: Sergio
+    derivada_de: "E.3.6.5 + decisión C4"
+    intencion: "Muro del nivel 1 que no sigue al nivel 2: cuenta en el nivel 1 con advertencia; no cuenta en el nivel 2."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: false, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      Villavicencio, Aa = 0,35 y Mo = 30,0. Con t = 110 mm, en piso 1 Lmin = 30 × (22 + 22) / 110 = 12 m.
+      En piso 2 Lmin = 30 × 22 / 110 = 6 m. C4 cuenta Y1-P1 solo en el primer piso y exige advertir que
+      termina allí. X = 12,03 m en ambos pisos. Y = 4 + 4 + 4 = 12 m en el primero e Y = 4 + 4 = 8 m en el
+      segundo. La salida probada es la de C4, con advertencia obligatoria. Aplicando literalmente E.3.6.5
+      se excluye Y1-P1: Y del piso 1 suma 8 m < 12 m y falla.
+    salida_esperada: cumple_requisito
+
+  - id: TC-CO-E.3.6.4-dato-ausente
+    tipo: dato-ausente
+    autor: Sergio
+    derivada_de: "esquema §4"
+    intencion: "Falta tipo de cubierta o área de entrepiso en casa de 2 pisos → no_evaluable."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      En dos pisos con losa de concreto, E.3.6.4(c) necesita el área de entrepiso para Ap del primer nivel.
+      Falta ese dato. Solicitarlo antes de evaluar.
+    salida_esperada: no_evaluable
+
+  - id: TC-CO-E.3.6.4-unidad
+    tipo: unidad
+    autor: Sergio
+    derivada_de: "E.3.6.4 (t en mm)"
+    intencion: "t ingresado en m (0,11) en lugar de mm (110) → la app debe detectarlo."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 0.11, 2: 0.11}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      unidad_t: m
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      Se declararon espesores de 0,11 m en el campo por nivel que espera mm. Detectar la discrepancia y
+      pedir 110 mm antes de sustituir t en E.3.6-1.
+    salida_esperada: no_evaluable
+
+  - id: TC-CO-E.3.6.4-cambio-pais
+    tipo: cambio-pais
+    autor: Sergio
+    derivada_de: "esquema §3.2"
+    intencion: "La misma casa con país = PE → esta regla no se ejecuta (no_aplica)."
+    entradas:
+      pais: PE
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: true}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      La selección de país es PE. La regla colombiana queda fuera de alcance antes de resolver el municipio
+      o calcular longitudes.
+    salida_esperada: no_aplica
+
+  - id: TC-CO-E.3.6.4-version
+    tipo: fuera-alcance
+    autor: Sergio
+    derivada_de: "inventario"
+    intencion: "Si el inventario marca NSR10-TituloE como no verificada (p. ej. cambia el sha256) → no_evaluable por versión."
+    entradas:
+      pais: CO
+      uso: vivienda
+      tipologia: mamposteria_confinada
+      N: 2
+      ubicacion: {departamento: META, municipio: VILLAVICENCIO}
+      tipo_cubierta: losa_concreto
+      area_cubierta: 22
+      area_entrepiso: 22
+      t_n: {1: 110, 2: 110}
+      inventario: {NSR10-TituloE: {verificada: false}}
+      muros:
+        - {id: X1-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P1, piso: 1, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P1, piso: 1, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X1-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X2-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: X3-P2, piso: 2, direccion: X, L: 4.01, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y1-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y2-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+        - {id: Y3-P2, piso: 2, direccion: Y, L: 4.0, confinado: true, continuo_desde_cimentacion: true, continuo_hasta_cubierta: true, tiene_abertura: false}
+    calculo_a_mano: >-
+      El inventario de prueba marca NSR10-TituloE como no verificada. Bloquear la evaluación por versión
+      antes de usar la tabla o la ecuación.
+    salida_esperada: no_evaluable

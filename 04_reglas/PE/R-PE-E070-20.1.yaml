@@ -1,0 +1,94 @@
+# Regla — contrato del esquema §3.2. BORRADOR de Claude (30-nov-2026), pendiente de preguntas y aprobación de Sergio.
+# Origen: crítica externa al prototipo ("una columna en cada esquina de cada ambiente"). La E.070 no tiene un artículo
+# de "ubicación de columnas": se deriva de 20.1 a) (muro portante enmarcado en sus cuatro lados) y 20.1 b)
+# (separación). Como toda salida de Perú, nunca afirma "cumple" la norma (2.3): es pre-chequeo y deriva.
+# Prototipo previo (no liberado): separaciones() en 05_demo/plano_usuario_12x10/revisar.py.
+# (b) ya existe en motor/metodos.py: pe_separacion_columnas_201b (LIBERADO, prueba TC-M-PE-201b-columnas aprobada).
+# Lo nuevo de esta regla es (a) y (c): ubicación sobre la planta completa, que recorre los muros y llama a ese método.
+
+id: R-PE-E070-20.1
+titulo: "Muro portante confinado: columnas en sus extremos y bordes de vanos, y separación máxima entre columnas"
+jurisdiccion: PE
+alcance: {sistema: albanileria_confinada, pisos: [1, 2], uso: vivienda}
+naturaleza: requisito-prescriptivo
+automatizacion: validador+confirmacion
+estado: borrador
+
+fuente:
+  doc_id: E070-2006
+  version_id: DS-011-2006-VIVIENDA
+  sha256_pdf: b5ca324a8bd8a546f2e47af72723a9f831500c55a5eda0f1fa6040e11a17f0f1
+  pagina_pdf: "33-34"
+  numeral: "20.1 a) y b)"
+  pasaje_id: "E070-2006#20.1"                     # aprobado (NOTAS_complementarios.yaml)
+  complementarios:
+    - "E070-2006#26.1a"                           # aprobado: refuerzo vertical común en muros que se interceptan
+    - "E070-2006#3.6-3.8"                         # aprobado: 3.8 borde libre
+    - "E070-2006#20.3-20.5"                       # aprobado: espesor = muro; peralte mínimo 15 cm
+    - "E070-2006#17"                              # aprobado (PE_E070_19.2b.yaml): 17 c) L >= 1,20 m para contar
+    - "E070-2006#2.3"                             # aprobado: los mínimos no eximen de análisis
+
+texto_clave: >-
+  20.1 a): "Que quede enmarcado en sus cuatro lados por elementos de concreto armado verticales (columnas) y
+  horizontales (vigas soleras), aceptándose la cimentación de concreto como elemento de confinamiento horizontal
+  para el caso de los muros ubicados en el primer piso." 20.1 b): "Que la distancia máxima centro a centro entre las
+  columnas de confinamiento sea dos veces la distancia entre los elementos horizontales de refuerzo y no mayor que 5 m."
+
+criterio: >-
+  Para cada muro marcado portante (P-C1), partido en tramos por sus vanos:
+  (a) columna en ambos extremos de cada tramo: extremos del muro, encuentros con otros muros portantes (P-C2) y
+      jambas de vanos (P-C3). Un tramo sin columna en un extremo no es muro portante confinado (20.1 a);
+  (b) separación centro a centro entre columnas consecutivas <= s_max = min(2·h, 5,0 m), con h = distancia entre
+      elementos horizontales de refuerzo (P-C4);
+  (c) tramo confinado con L < 1,20 m: advertencia, no cuenta en la densidad (17 c) (P-C6).
+
+entradas:
+  h_m: "distancia entre cimentación (o solera inferior) y viga solera, por piso (m)"
+  muros: "[{id, x0, y0, x1, y1, piso, t (m), portante: bool}] — medidas a ejes"
+  columnas: "[{id, x, y, bx, by, piso}] — centro y sección (m)"
+  vanos: "[{muro, desde, hasta, tipo: puerta|ventana}] — distancias sobre el eje del muro (m)"
+
+validacion_unidades:
+  - "t entre 0,08 y 0,40 m"
+  - "h entre 2,0 y 4,0 m"
+  - "columnas y vanos dentro de la longitud de su muro"
+
+salidas:
+  cumple_requisito: "(a) y (b) sin faltantes — texto: 'cumple este requisito mínimo; no reemplaza el diseño (E.070 2.3)'"
+  hallazgo: "lista de faltantes: extremo de tramo sin columna (tramo no confinado, no cuenta en 19.2b) o separación > s_max, con el muro, la cota y el s_max"
+  advertencia: "(c) tramos < 1,20 m entre columnas: no cuentan; considerar alinear muros (crítica externa)"
+  no_evaluable: "falta h, t o la marca portante de algún muro; o cotas que no cierran"
+
+aplicabilidad:
+  condiciones: [tipologia_confirmada, pais_confirmado_PE, pisos_en_alcance, uso_categoria_C, datos_geometricos_suficientes]
+  bloqueos: [entrada_sin_cota, placas_de_concreto]
+
+interpretaciones_pendientes:   # para Sergio
+  - id: P-C1
+    pregunta: "¿La regla aplica solo a muros portantes (los que entran en 19.2b) y no a tabiques?"
+    propuesta_claude: "Sí. Un tabique no portante no necesita columnas por 20.1, pero debe aislarse o diseñarse ante cargas perpendiculares (15.7, 16.3, Cap. 9): advertencia aparte."
+    estado: decidida
+    decision: "Sergio 30-nov: se acepta la propuesta."
+  - id: P-C2
+    pregunta: "Columna en encuentros L/T: no hay texto explícito ('columna obligatoria en toda intersección'). ¿Se exige como consecuencia de 20.1 a) (el muro que llega necesita columna en su extremo) más 26.1 a)?"
+    propuesta_claude: "Sí, por esa lectura, citando 20.1 a) y 26.1 a), y diciendo que es una lectura (nota_lectura del pasaje 26.1a)."
+    estado: decidida
+    decision: "Sergio 30-nov: se acepta la propuesta."
+  - id: P-C3
+    pregunta: "Jamba de vano sin columna: ¿hallazgo, o solo 'ese tramo no es confinado y no cuenta'?"
+    propuesta_claude: "Hallazgo del tramo (no confinado → no cuenta en 19.2b, borde libre por 3.8) y derivar; no se exige columna si el tramo no se necesita, pero entonces es no portante."
+    estado: decidida
+    decision: "Sergio 30-nov: se acepta la propuesta."
+  - id: P-C4
+    pregunta: "'Distancia entre los elementos horizontales de refuerzo': ¿cimentación/sobrecimiento a solera (h del piso) o también refuerzo horizontal intermedio?"
+    propuesta_claude: "Elementos de concreto (cimentación, solera, viga intermedia), no las varillas de refuerzo horizontal. Con h = 2,40 m: s_max = 4,80 m; con h >= 2,50 m gobierna 5 m."
+  - id: P-C5
+    pregunta: "Tolerancia para dar por colocada una columna en un punto exigido."
+    propuesta_claude: "La misma que C-C5 (CO): la sección cubre el eje del muro que llega."
+  - id: P-C6
+    pregunta: "¿Salida de (c) como advertencia o solo informativa?"
+    propuesta_claude: "Advertencia con base en 17 c): el tramo no aporta a la densidad y la columna extra cuesta sin sumar."
+
+revision: {estado: borrador, revisor: null, fecha: 2026-11-30, motivo: "borrador de Claude; faltan respuestas P-C1..P-C6, pruebas independientes de Sergio (TC-COLUMNAS.yaml) e implementación en motor/"}
+publicacion: {afirmacion_normativa_permitida: false}
+generado_por: {borrador: claude-opus, fecha: 2026-11-30, aprobado_por: null}

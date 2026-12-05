@@ -1,0 +1,150 @@
+# Métodos deterministas CO — simetría y configuración en planta, NSR-10 Título E (doc 08).
+# CANDIDATOS redactados por Claude el 29-nov-2026; los aprueba Sergio comparándolos con la imagen de evidencia.
+# Texto literal de la copia local; ecuación, cifras y figura leídas de la IMAGEN (render PyMuPDF 200 dpi).
+# No repite pasajes existentes (ya están E.1.3.1, E.1.3.3, E.1.3.4.1.x, E.1.3.4.3, E.3.6.3, E.3.6.4,
+# Tabla-E.3.6-1, E.3.6.5).
+# Decretos revisados (.md del Drive): 092/2011 (solo modifica E.1.3.4.3), 340/2012, 945/2017 (solo E.1.1.1.1 y
+# E.7.2.2), 2113/2019 y 1711/2021: ninguno modifica los numerales de este archivo.
+# Relacionados (no modifican): anexos técnicos de los decretos 1401/2023 y 1580/2023 (evaluación/reforzamiento de
+# viviendas EXISTENTES) usan E.3.6-2 como "distancia estimada entre el centro de masa y el centro de rigidez" con
+# límite del 15 % de la mayor dimensión en planta (anexo 1580, num. 7.4.2, Figura 7.4.2-1). Lectura distinta a la
+# del Título E (que normaliza por B, no por la mayor dimensión); no aplica a vivienda nueva.
+# Actas: solo .md completos (no .notes.md); sin nombres de consultantes. El Acta 133 no está en el inventario.
+# Temas: S simetría / distribución de muros · P configuración en planta · L longitud de muros · V qué hacer si no cumple.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloE#E.3.6.6"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.6.6, ecuación E.3.6-2 y Figura E.3.6-1"
+    tema: S
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 14, pagina_impresa: "E-14"}
+    texto: >-
+      E.3.6.6 — DISTRIBUCIÓN SIMÉTRICA DE MUROS — Los muros deben estar distribuidos de manera
+      aproximadamente simétrica. Por lo tanto, debe cumplirse con la ecuación E.3.6-2, tomada en su valor absoluto:
+      | [ Σ(Lmi b) / ΣLmi − B/2 ] / B | ≤ 0.15   (E.3.6-2)
+      En donde:
+      Lmi = longitud de cada muro (en m) en la dirección i .
+      b = la distancia perpendicular (en m) desde cada muro en la dirección i, hasta un extremo del rectángulo menor
+      que contiene el área de la cubierta o entrepiso (véase figura E.3.6-1).
+      B = longitud del lado (en m), perpendicular a la dirección i , del rectángulo menor que contiene el área de la
+      cubierta o entrepiso.
+      Figura E.3.6-1 — Descripción del rectángulo menor que contiene el área de la cubierta o entrepiso
+    formula: "| [ Σ(Lmi·b)/ΣLmi − B/2 ] / B | ≤ 0,15"
+    formula_lectura: "abs((sum(Lmi[k]*b[k] for k in muros_dir_i) / sum(Lmi[k] for k in muros_dir_i) - B/2) / B) <= 0.15"
+    variables:
+      Lmi: "longitud de cada muro (en m) en la dirección i"
+      b: "distancia perpendicular (en m) desde cada muro en la dirección i hasta un extremo del rectángulo menor que contiene el área de la cubierta o entrepiso"
+      B: "longitud del lado (en m), perpendicular a la dirección i, del rectángulo menor que contiene el área de la cubierta o entrepiso"
+      "0.15": "límite adimensional (en la imagen: '≤ 0.15', punto decimal)"
+    figura: >-
+      Figura E.3.6-1 (descripción de Claude): rectángulo de borde grueso (el rectángulo menor) que contiene una planta
+      achurada rotulada "AP"; la planta no llena el rectángulo: le faltan un recorte cuadrado en la esquina superior
+      izquierda, un recorte pequeño en el centro del borde inferior y una franja angosta vertical en el borde derecho
+      (parte inferior). Rótulos: "Ap = Planta de la edificación" (flecha a la zona achurada) y "Rectángulo menor que
+      contiene el área de cubierta o entrepiso" (flecha al borde del rectángulo). La figura no muestra muros, ni b, ni B.
+    modificado_por: null
+    actas:
+      - "133 (2016, no está en el inventario): (1) para la longitud de los muros 'se incluyen los elementos de confinamiento' (respuesta dada para E.3.6.4 y repetida para Lmi de E.3.6.6); (2) el cálculo de simetría se hace para cada módulo e incluye todos los muros estructurales; los no estructurales se aíslan (cap. A.9) para que no aporten rigidez; (3) el rectángulo menor es 'el menor rectángulo que la contiene completamente' (la cubierta); si la cubierta es rectangular coincide con ella; con irregularidad grande, uno por módulo. Incluye un esquema con b1, b2, b3 medidos desde el mismo borde del rectángulo hasta cada muro de la dirección i, y Σ(Lmi×bi) = L1b1 + L2b2 + L3b3."
+      - "154 (2019): para una casa de 2 pisos con segundo piso parcial, 'el rectángulo menor mencionado se refiere al área del primer piso'; además deben cumplirse E.1.3.1 a E.1.3.5."
+    nota_lectura: >-
+      E.3.6 está dentro del alcance verificado (E.2–E.6). La ecuación es la posición del centroide de longitudes de los
+      muros de la dirección i, medida desde un borde del rectángulo menor, comparada con la mitad de B; el resultado es
+      una excentricidad relativa a B. El texto no dice: (a) si b se mide al eje o a una cara del muro (el esquema del
+      Acta 133 lo dibuja hasta la línea del muro, sin precisar); (b) si la verificación es por nivel — la norma no lo
+      fija aquí, pero E.3.6.8 habla de "cualquiera de los niveles" y el Acta 154 fija el rectángulo del primer piso
+      también para el segundo; (c) qué muros entran en Lmi: el texto dice "cada muro"; el Acta 133 dice "todos los
+      muros estructurales" (no solo los que cumplen E.3.6.5) e incluye las columnas de confinamiento.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloE_E.3.6.6-E.3.6.8_p14.png, 04_reglas/pasajes/revision/NSR10-TituloE_Figura-E.3.6-1_p14.png, 04_reglas/pasajes/revision/Acta133_p13_E.3.6.6-Lmi-modulos.png, 04_reglas/pasajes/revision/Acta133_p14_E.3.6.6-Lmi-confinamiento-rectangulo.png, 04_reglas/pasajes/revision/Acta133_p15_E.3.6.6-ejemplo-E.3.6-2.png, 04_reglas/pasajes/revision/Acta154_p23_E.3.6.6-rectangulo-primer-piso.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.3.6.7"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.6.7"
+    tema: [L, V]
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 14, pagina_impresa: "E-14"}
+    texto: >-
+      E.3.6.7 — VERIFICACIÓN DE LA RESISTENCIA DE MUROS — En los casos en los cuales no se cumplan los requisitos
+      expresados en E.3.6.4, deberá aumentarse la longitud total de muros en cada dirección, en cada nivel, a menos
+      que se demuestre, por medio de un procedimiento de análisis estructural, basado en los Títulos A y D del
+      presente Reglamento, que una longitud de muros inferior a la especificada por la ecuación E.3.6-1, es suficiente
+      para resistir las cargas horizontales calculadas.
+    modificado_por: null
+    actas: []
+    nota_lectura: >-
+      Confirma que E.3.6.4 se verifica "en cada dirección, en cada nivel". La vía alterna (análisis por Títulos A y D)
+      está fuera de la app: si no cumple, la app deriva al ingeniero.
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.3.6.6-E.3.6.8_p14.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.3.6.8"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.6.8"
+    tema: [S, V]
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 14, pagina_impresa: "E-14"}
+    texto: >-
+      E.3.6.8 — VERIFICACIÓN DE LA ASIMETRÍA DE MUROS EN PLANTA — En los casos en los cuales no se cumplan los
+      requisitos expresados en E.3.6.6, debe hacerse de nuevo la distribución de los muros en planta hasta lograr
+      cumplir con la ecuación E.3.6-2. Sí en este proceso se reduce la longitud total de muros en cualquier dirección
+      y cualquiera de los niveles, debe verificarse de nuevo el cumplimiento con la ecuación E.3.6-1, de acuerdo con
+      lo estipulado en E.3.6.5.
+    modificado_por: null
+    actas: []
+    nota_lectura: >-
+      "Sí" con tilde está así impreso. A diferencia de E.3.6.7, aquí no hay vía alterna por análisis: si no cumple
+      E.3.6-2 hay que redistribuir muros. Liga simetría y longitud mínima: al cambiar muros, recalcular E.3.6-1.
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.3.6.6-E.3.6.8_p14.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.3.6.1-E.3.6.2"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.6, E.3.6.1 y E.3.6.2"
+    tema: [L, S]
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 13, pagina_impresa: "E-13"}
+    texto: >-
+      E.3.6 — LONGITUD DE MUROS CONFINADOS
+      E.3.6.1 — GENERAL — Para poder garantizar que la edificación tenga capacidad de disipación de energía en el
+      rango inelástico, debe proveerse una longitud mínima de muros confinados en cada una de las direcciones
+      principales en planta. Los muros confinados pueden ser muros de carga o muros transversales de rigidez.
+      E.3.6.2 — LOCALIZACIÓN — Para poder garantizar que el comportamiento individual y de conjunto sea adecuado,
+      los muros confinados deben ubicarse buscando la mejor simetría y la mayor rigidez torsional de la edificación.
+      Esto se logra disponiendo muros confinados simétricos lo más cerca posible a la periferia.
+    modificado_por: null
+    actas: []
+    nota_lectura: >-
+      Sin cifras. E.3.6.2 es cualitativo ("lo más cerca posible a la periferia"): la norma no fija una medida de
+      rigidez torsional ni una distancia a la periferia; su único control numérico es E.3.6-2 (E.3.6.6).
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.3.6.1-E.3.6.2_p13.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloE#E.1.3.2"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.1.3.2"
+    tema: [P, L]
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 4, pagina_impresa: "E-4"}
+    texto: >-
+      E.1.3.2 — DISPOSICIÓN DE MUROS ESTRUCTURALES — Debido a que los muros individualmente resisten principalmente
+      las cargas laterales paralelas a su plano, es necesaria la colocación de muros en dos direcciones ortogonales,
+      o aproximadamente ortogonales, en planta. La longitud de los muros en las dos direcciones debe ser
+      aproximadamente igual.
+    modificado_por: null
+    actas:
+      - "154 (2019): E.1.3.1 a E.1.3.5 se deben cumplir."
+    nota_lectura: >-
+      E.1 fuera del alcance verificado (E.2–E.6). "Aproximadamente ortogonales" y "aproximadamente igual" no tienen
+      tolerancia numérica: la norma no la fija. La app puede mostrar la relación ΣLx/ΣLy como dato, no como cumple/no
+      cumple. E.1.3.5 (peso de los elementos) se revisó y no trata configuración en planta; la configuración en planta
+      cuantitativa está en E.1.3.4.1.2 (remite a la figura A.3-1, irregularidades 2P y 3P, Título A no cotejado) y en
+      la relación largo/ancho > 3:1 de E.1.3.4.3.1(a) (junta sugerida); ambos pasajes ya existen.
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.1.3.2_p04.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

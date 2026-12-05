@@ -1,0 +1,311 @@
+# Viento sobre la cubierta liviana (correas de tubo): Colombia NSR-10 Título B cap. B.6 (Método 1, simplificado, para
+# componentes y revestimientos) y Perú NT E.020 art. 12. Pedido de Sergio (3-dic-2026): verificar las correas también
+# con succión y con la presión mínima de viento.
+# CANDIDATOS redactados por Claude el 3-dic-2026 desde las imágenes renderizadas a 150 dpi (no desde la capa de texto,
+# que desordena tablas y ecuaciones). APROBADOS por Sergio (3-dic-2026) tras verificación independiente 6/6
+# (revision/VERIFICACION_VIENTO.md). Lecturas de Claude ACEPTADAS por Sergio (3-dic-2026): I = 1,00 para vivienda
+# (no 0,87); factor (V24/V23)^2 para usar pnet10 con las combinaciones de B.2.4; interpolación de lambda entre
+# alturas; E.020: velocidad sin reducir hasta 10 m, presión interior ±0,3 y 75 km/h por defecto; la franja de cumbrera
+# se trata como zona 2 también con 7° < θ ≤ 45° (lado seguro; la figura solo la dibuja con θ ≤ 7°).
+# Documentos:
+#   NSR10-TituloB: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf (página impresa B-n = página PDF n + 6) y Decreto 340 de
+#   2012 (pág. 5 del decreto, imagen ya en revision/Decreto-340-2012_p005_TituloB.png): reescribe la tabla y la nota de
+#   la Figura B.6.4-1 (velocidades para B.2.3 y para B.2.4) y corrige la Figura B.6.4-2. No se revisaron otros decretos
+#   para B.6 (el D.092/2011 reescribe B.2.4.2, que ya está en CARGAS_CUBIERTA_CO.yaml).
+#   E020-2006: 02_corpus/25_E020-2006_Cargas.pdf = 02_corpus/_cotejo_E020/MVCS_E020.pdf (mismo sha256, portal MVCS).
+# formula_lectura: notación de Python, kN/m², m/s, km/h. "tabla" = la tabla tal cual, en estructura; motor/correas.py
+# comprueba en su autoprueba que sus constantes son idénticas a esta "tabla".
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloB#B.6.1.3"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.6.1.3, B.6.1.3.1 y B.6.1.3.2"
+    tema: W
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: 27, pagina_impresa: "B-21"}
+    texto: >-
+      B.6.1.3 — CARGA DE VIENTO DE DISEÑO MÍNIMA — La carga de viento de diseño, determinada mediante cualquiera de los
+      procedimientos de la sección B.6.1.1, no deberá ser menor a la especificada a continuación.
+      B.6.1.3.1 — Sistema Principal Resistente a Cargas de Viento (SPRFV) — Para una edificación cerrada, parcialmente
+      cerrada o para cualquier estructura, la carga de viento a usarse en el diseño de SPRFV no será menor a la
+      multiplicación de 0.40 kN/m2 por el área de la edificación o estructura, proyectada a un plano vertical normal a
+      la dirección de viento en estudio.
+      B.6.1.3.2 — Componentes y Revestimientos — La presión de viento de diseño para los componentes y revestimientos de
+      la estructura no será menor a una presión neta de 0.40 kN/m2 actuando en cualquier dirección normal a la
+      superficie.
+    formula_lectura: "abs(p_net) >= 0.40  # kN/m2, componentes y revestimientos, en cualquier dirección normal a la superficie"
+    nota_lectura: >-
+      La correa es un componente de la cubierta: rige B.6.1.3.2 (0.40 kN/m2 de presión neta, hacia la cubierta y hacia
+      afuera). B.6.1.3.1 es para el sistema principal (muros), no se usa en la correa.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p027.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-03 (verificación independiente 6/6: revision/VERIFICACION_VIENTO.md)"
+
+  - pasaje_id: "NSR10-TituloB#B.6.4.1.2-B.6.4.2.2"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.6.4.1.2, B.6.4.2 (a)-(d), B.6.4.2.2 (ec. B.6.4-2), B.6.4.2.2.1 y definición de «Área efectiva» (B.6.2)"
+    tema: W
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: "28, 32, 33", pagina_impresa: "B-22, B-26, B-27"}
+    texto: >-
+      Área efectiva — El área usada para determinar GCp. Para elementos de componentes y paneles de revestimiento, el
+      área efectiva en las figs. B.6.5-8A a B.6.5-14 y en la Fig. B.6.5-16A, B, C y D y es la longitud de luz
+      multiplicada por un ancho efectivo que no debe ser menor que un tercio de la longitud del tramo. Para los
+      elementos de amarre de revestimientos, el área efectiva de viento no será mayor que el área tributaria de un
+      amarre individual. [...]
+      B.6.4.1.2 — Componentes y Revestimientos — Para el diseño de los componentes y elementos de revestimiento, el
+      edificio debe cumplir todas las siguientes condiciones:
+      (a) La altura promedio h es igual o menor a 18.0 m.
+      (b) El edificio es cerrado como se define en la sección B.6.2 y cumple las provisiones de zonas propensas a
+      huracanes de acuerdo con la sección B.6.5.9.3.
+      (c) El edificio es de forma regular como se define en la sección B.6.2.
+      (d) El edificio tiene una cubierta plana, una cubierta a dos aguas con θ ≤ 45° o una cubierta a cuatro aguas con
+      θ ≤ 27°.
+      B.6.4.2 — PROCEDIMIENTO DE DISEÑO
+      (a) La velocidad básica de viento V se determina de acuerdo con la sección B.6.5.4. Deberá suponerse que el viento
+      viene de cualquier dirección horizontal.
+      (b) El factor de importancia I se determina de acuerdo con la sección B.6.5.5.
+      (c) La categoría de exposición se determina de acuerdo con la sección B.6.5.6.
+      (d) Se determina un coeficiente de ajuste por altura y exposición, λ, de acuerdo con la fig. B.6.4-2. [...]
+      B.6.4.2.2 — Elementos de Revestimiento y Componentes — Para los elementos de revestimiento y componentes
+      diseñados usando el Método Simplificado, las presiones de viento de diseño netas, pnet representan la presión
+      neta (suma de presiones internas y externas) que se debe aplicar en dirección normal a cada superficie del
+      edificio como se muestra en la fig. B.6.4-3.
+      pnet = λ Kzt I pnet10 (B.6.4-2)
+      donde; λ = factor de ajuste por altura y exposición, de la fig. B.6.4-2; Kzt = factor topográfico como se define
+      en la sección B.6.5.7 evaluado a la altura promedio de la cubierta, h; I = factor de importancia como se define
+      en la sección B.6.2; pnet10 = presión neta de viento de diseño para la categoría de exposición B a h = 10.0 m
+      B.6.4.2.2.1 — Presiones Mínimas — Las presiones de viento de diseño positivas y negativas, pnet de la sección
+      B.6.4.2.2 no serán menores a +0.4 kN/m2 y -0.4 kN/m2, respectivamente.
+    formula_lectura: "A = L * max(s, L/3); p_net = lam * Kzt * I * p_net10(V, zona, A, theta); p_pos = max(p_net_pos, 0.4); p_neg = min(p_net_neg, -0.4)  # kN/m2"
+    variables:
+      A: "área efectiva de viento de la correa (m²): luz L por ancho efectivo ≥ L/3"
+      lam: "factor de ajuste por altura y exposición (Fig. B.6.4-2, tabla de la pág. B-46)"
+      Kzt: "factor topográfico (B.6.5.7.2: 1.0 si el sitio no cumple las condiciones de colina o escarpe de B.6.5.7.1)"
+      I: "factor de importancia (Tabla B.6.5-1)"
+      p_net10: "presión neta de la Fig. B.6.4-3 (continuación), exposición B, h = 10 m, I = 1, Kzt = 1"
+    nota_lectura: >-
+      La ecuación B.6.4-2 remite I a "la sección B.6.2" (errata de remisión: el factor de importancia está en B.6.5.5 y
+      la Tabla B.6.5-1). La Fig. B.6.4-3 (B-43) define las zonas de cubierta: 1 interior, 2 extremos (franja de ancho a
+      en aleros, cumbrera y culatas), 3 esquinas; a = 10 % de la menor dimensión horizontal o 0.4h, la menor, no menos
+      de 4 % de la menor dimensión ni 0.9 m. La correa del alero queda en la zona 2 en toda su luz; las esquinas (zona 3)
+      afectan los anclajes de la teja y los extremos de las correas de borde.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p028.png, 04_reglas/pasajes/revision/NSR10-TituloB_p032.png, 04_reglas/pasajes/revision/NSR10-TituloB_p033.png, 04_reglas/pasajes/revision/NSR10-TituloB_p049.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-03 (verificación independiente 6/6: revision/VERIFICACION_VIENTO.md)"
+
+  - pasaje_id: "NSR10-TituloB#FiguraB.6.4-1-D340"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "Figura B.6.4-1 (tabla y nota, texto del Decreto 340 de 2012) y B.6.5.4"
+    tema: W
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: "33, 45", pagina_impresa: "B-27, B-39"}
+    fuente_modificacion: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-340-2012", pagina_pdf: 5, pagina_impresa: "2/12"}
+    texto: >-
+      B.6.5.4 — VELOCIDAD DE VIENTO BÁSICA — La velocidad de viento básica, V usada en la determinación de las cargas
+      de viento de diseño edificios y otras estructuras se tomará de la Fig. B.6.4-1, excepto con lo especificado en
+      las secciones B.6.5.4.1 y B.6.5.4.2. Se supondrá que el viento proviene de cualquier dirección horizontal.
+      [Decreto 340 de 2012:] La tabla y la nota de la figura B.6.4-1 deben quedar así:
+      Región | Velocidad del viento, combinaciones de carga de B.2.3 (m/s, km/h) | de B.2.4 (m/s, km/h)
+      1 | 17 | 60 | 22 | 75
+      2 | 22 | 80 | 28 | 100
+      3 | 28 | 100 | 35 | 125
+      4 | 33 | 120 | 42 | 150
+      5 | 36 | 130 | 46 | 165
+      Nota: Estas zonas no han sido estudiadas y se recomienda ser conservador al evaluar las fuerzas eólicas que
+      puedan presentarse en ellas. Mientras no se disponga de datos confiables se calcularan con base en una velocidad
+      de 28 m/s (100 km/h) para las combinaciones de B.2.3 y de 35 m/s (125 km/h) para las combinaciones de B.2.4.
+    tabla:
+      region: {1: [17, 22], 2: [22, 28], 3: [28, 35], 4: [33, 42], 5: [36, 46]}   # [V para B.2.3, V para B.2.4] en m/s
+    texto_original_2010: "Región 1 17 m/s (60 km/h); 2 22 m/s (80 km/h); 3 28 m/s (100 km/h); 4 33 m/s (120 km/h); 5 36 m/s (130 km/h). Nota: zonas no estudiadas, 28 m/s (100 km/h)."
+    formula_lectura: "V23, V24 = tabla['region'][region]  # m/s"
+    nota_lectura: >-
+      El mapa asigna la región por la posición del sitio; leer la región de un municipio en el mapa NO es determinista
+      (muchas ciudades quedan sobre una línea de borde: Neiva, por ejemplo, entre las regiones 3 y 4): la app pide la
+      región o supone la región 3 (la de la Nota) y lo dice. LECTURA DE CLAUDE, por aprobar: la Fig. B.6.4-3 trae
+      columnas solo para las velocidades de B.2.3 (17 a 36 m/s); para usar la presión con las combinaciones de B.2.4
+      (factor 1.0W) se toma la columna de la velocidad B.2.3 de la región y se multiplica por (V24/V23)², porque la
+      presión es proporcional al cuadrado de la velocidad (B.6.5-13: qz = 0.613 Kz Kzt Kd V² I).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p045.png, 04_reglas/pasajes/revision/Decreto-340-2012_p005_TituloB.png, 04_reglas/pasajes/revision/NSR10-TituloB_p033.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-03 (verificación independiente 6/6: revision/VERIFICACION_VIENTO.md)"
+
+  - pasaje_id: "NSR10-TituloB#FiguraB.6.4-3-pnet10"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "Figura B.6.4-3 (continuación): presión neta pnet10 de cubiertas a dos aguas (0 a 45°) y factor λ"
+    tema: W
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: "50, 52", pagina_impresa: "B-44, B-46"}
+    texto: >-
+      Componentes y Revestimientos – Método 1. Figura B.6.4-3 (Continuación). Presiones Netas de Viento de Diseño.
+      Edificios Cerrados. h ≤ 18.0 m. Muros y Cubiertas.
+      Presión Neta de Viento de Diseño, pnet10 (kN/m2) (Exposición B a una altura h = 10.0 m, Kzt = 1.0, con I = 1.0).
+      Velocidad Básica de Viento V m/s (km/h): 17 (60) | 22 (80) | 28 (100) | 33 (120) | 36 (130); por cada una, presión
+      positiva y negativa. Filas: zona, área de viento efectiva (m²). [Las cifras de las tres bandas de pendiente se
+      transcriben en "tabla"; en la impresión, la fila zona 1 área 5 de 0 < θ ≤ 7 dice "-020" (= -0.20) y la fila zona
+      1 área 2 de 7 < θ ≤ 27 dice ".011" (= 0.11).]
+      [Pág. B-46] Factor de Ajuste por Altura del Edificio y Exposición, λ. Altura Media del Edificio (m) | Exposición
+      B | C | D: 4.5 | 1.00 | 1.21 | 1.47; 6.0 | 1.00 | 1.29 | 1.55; 7.5 | 1.00 | 1.35 | 1.61; 9.0 | 1.00 | 1.40 |
+      1.66; 10.5 | 1.05 | 1.45 | 1.70; 12.0 | 1.09 | 1.49 | 1.74; [...] 18.0 | 1.22 | 1.62 | 1.87.
+      Notas (Fig. B.6.4-3, B-43): 1. Las presiones mostradas se aplican en dirección normal a la superficie, para la
+      categoría de exposición B, a una altura, h = 10.0 m, I = 1.0 y Kzt = 1.0. Para ajustar a otras condiciones se
+      debe usar la Ecuación B.6.4.2. 2. Los signos positivos y negativos representan presiones y succiones sobre las
+      superficies respectivamente. [...] 4. Para valores de Áreas de Viento Efectivas entre los dados, se permite
+      interpolar o usar el valor asociado al Área de Viento efectivamente menor.
+    tabla:
+      velocidades_m_s: [17, 22, 28, 33, 36]
+      areas_m2: [1, 2, 5, 10]
+      # banda -> zona -> área -> [[+,-] por velocidad]
+      "0-7":
+        1: {1: [[0.05, -0.12], [0.09, -0.21], [0.14, -0.33], [0.20, -0.48], [0.23, -0.56]],
+            2: [[0.05, -0.12], [0.08, -0.21], [0.13, -0.32], [0.18, -0.47], [0.22, -0.55]],
+            5: [[0.04, -0.11], [0.07, -0.20], [0.12, -0.30], [0.17, -0.45], [0.19, -0.53]],
+            10: [[0.04, -0.11], [0.07, -0.19], [0.11, -0.30], [0.15, -0.44], [0.18, -0.51]]}
+        2: {1: [[0.05, -0.20], [0.09, -0.36], [0.14, -0.56], [0.20, -0.80], [0.23, -0.94]],
+            2: [[0.05, -0.18], [0.08, -0.32], [0.13, -0.50], [0.18, -0.72], [0.22, -0.84]],
+            5: [[0.04, -0.15], [0.07, -0.27], [0.12, -0.42], [0.17, -0.60], [0.19, -0.71]],
+            10: [[0.04, -0.13], [0.07, -0.23], [0.11, -0.36], [0.15, -0.52], [0.18, -0.61]]}
+        3: {1: [[0.05, -0.30], [0.09, -0.54], [0.14, -0.84], [0.20, -1.21], [0.23, -1.42]],
+            2: [[0.05, -0.25], [0.08, -0.45], [0.13, -0.70], [0.18, -1.00], [0.22, -1.18]],
+            5: [[0.04, -0.18], [0.07, -0.32], [0.12, -0.50], [0.17, -0.73], [0.19, -0.85]],
+            10: [[0.04, -0.13], [0.07, -0.23], [0.11, -0.36], [0.15, -0.52], [0.18, -0.61]]}
+      "7-27":
+        1: {1: [[0.07, -0.11], [0.12, -0.19], [0.19, -0.30], [0.28, -0.44], [0.32, -0.51]],
+            2: [[0.06, -0.11], [0.11, -0.19], [0.17, -0.30], [0.25, -0.43], [0.29, -0.50]],
+            5: [[0.06, -0.10], [0.10, -0.18], [0.15, -0.28], [0.22, -0.41], [0.26, -0.48]],
+            10: [[0.05, -0.10], [0.09, -0.18], [0.14, -0.28], [0.20, -0.40], [0.23, -0.47]]}
+        2: {1: [[0.07, -0.19], [0.12, -0.34], [0.19, -0.53], [0.28, -0.76], [0.32, -0.89]],
+            2: [[0.06, -0.17], [0.11, -0.31], [0.17, -0.49], [0.25, -0.70], [0.29, -0.82]],
+            5: [[0.06, -0.16], [0.10, -0.28], [0.15, -0.43], [0.22, -0.62], [0.26, -0.73]],
+            10: [[0.05, -0.14], [0.09, -0.25], [0.14, -0.39], [0.20, -0.56], [0.23, -0.66]]}
+        3: {1: [[0.07, -0.28], [0.12, -0.50], [0.19, -0.78], [0.28, -1.13], [0.32, -1.32]],
+            2: [[0.06, -0.26], [0.11, -0.47], [0.17, -0.73], [0.25, -1.05], [0.29, -1.24]],
+            5: [[0.06, -0.24], [0.10, -0.43], [0.15, -0.67], [0.22, -0.96], [0.26, -1.12]],
+            10: [[0.05, -0.22], [0.09, -0.39], [0.14, -0.61], [0.20, -0.88], [0.23, -1.04]]}
+      "27-45":
+        1: {1: [[0.11, -0.12], [0.19, -0.21], [0.30, -0.33], [0.44, -0.48], [0.51, -0.56]],
+            2: [[0.11, -0.11], [0.19, -0.20], [0.30, -0.31], [0.43, -0.45], [0.50, -0.53]],
+            5: [[0.10, -0.11], [0.18, -0.19], [0.28, -0.29], [0.41, -0.42], [0.48, -0.50]],
+            10: [[0.10, -0.10], [0.18, -0.18], [0.28, -0.28], [0.40, -0.40], [0.47, -0.47]]}
+        2: {1: [[0.11, -0.14], [0.19, -0.25], [0.30, -0.39], [0.44, -0.56], [0.51, -0.66]],
+            2: [[0.11, -0.13], [0.19, -0.24], [0.30, -0.37], [0.43, -0.53], [0.50, -0.63]],
+            5: [[0.10, -0.13], [0.18, -0.22], [0.28, -0.35], [0.41, -0.50], [0.48, -0.59]],
+            10: [[0.10, -0.12], [0.18, -0.21], [0.28, -0.33], [0.40, -0.48], [0.47, -0.56]]}
+        3: {1: [[0.11, -0.14], [0.19, -0.25], [0.30, -0.39], [0.44, -0.56], [0.51, -0.66]],
+            2: [[0.11, -0.13], [0.19, -0.24], [0.30, -0.37], [0.43, -0.53], [0.50, -0.63]],
+            5: [[0.10, -0.13], [0.18, -0.22], [0.28, -0.35], [0.41, -0.50], [0.48, -0.59]],
+            10: [[0.10, -0.12], [0.18, -0.21], [0.28, -0.33], [0.40, -0.48], [0.47, -0.56]]}
+      lambda:   # altura media (m): [B, C, D]
+        4.5: [1.00, 1.21, 1.47]
+        6.0: [1.00, 1.29, 1.55]
+        7.5: [1.00, 1.35, 1.61]
+        9.0: [1.00, 1.40, 1.66]
+        10.5: [1.05, 1.45, 1.70]
+        12.0: [1.09, 1.49, 1.74]
+    formula_lectura: "p = tabla[banda][zona][A] interpolada linealmente en A (A < 1 -> fila 1; A > 10 -> fila 10); lam = tabla['lambda'] interpolada en h (h < 4.5 -> fila 4.5)"
+    nota_lectura: >-
+      Bandas de pendiente: 0 < θ ≤ 7, 7 < θ ≤ 27 y 27 < θ ≤ 45 grados (rotuladas en vertical en la tabla). En la banda
+      27–45 la zona 3 repite la zona 2. Solo se transcriben las cubiertas (no la tabla de muros, zona 4, ni la de
+      aleros) y las filas de λ hasta 12 m. La interpolación de λ entre alturas tabuladas es lectura de Claude (la
+      figura no la menciona; la nota 4 solo permite interpolar en el área). La tabla de presiones de alero (B-46,
+      arriba) no se usa en la correa.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p049.png, 04_reglas/pasajes/revision/NSR10-TituloB_p050.png, 04_reglas/pasajes/revision/NSR10-TituloB_p052.png, 04_reglas/pasajes/revision/Decreto-340-2012_p005_TituloB.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-03 (verificación independiente 6/6: revision/VERIFICACION_VIENTO.md)"
+
+  - pasaje_id: "NSR10-TituloB#TablaB.6.5-1"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.6.5.5 y Tabla B.6.5-1"
+    tema: W
+    fuente_trabajo: {archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf, pagina_pdf: "34, 85", pagina_impresa: "B-28, B-79"}
+    texto: >-
+      B.6.5.5 — FACTOR DE IMPORTANCIA — El factor de importancia, I, para el edificio u otra estructura debe
+      determinarse de la tabla B.6.5-1. de acuerdo con los grupos de uso presentados en la sección A.2.5
+      Factor de Importancia. I (Cargas de Viento) Tabla B.6.5-1
+      Categoría | Regiones no propensas a huracanes, y regiones con posibilidad de huracanes de V = 40-45 m/s | Regiones
+      con posibilidades de huracanes y V > 45 m/s
+      I | 0.87 | 0.77
+      II | 1.00 | 1.00
+      III | 1.15 | 1.15
+      IV | 1.15 | 1.15
+      Notas: 1. Las categorías de los edificios y de las estructuras se listan en la sección A.2.5 del presente
+      reglamento.
+    formula_lectura: "I = {'I': 0.87, 'II': 1.00, 'III': 1.15, 'IV': 1.15}[categoria]  # regiones no propensas a huracanes"
+    nota_lectura: >-
+      La tabla habla de "Categoría" I a IV y remite a los grupos de uso de A.2.5. La vivienda es del Grupo I (ocupación
+      normal); leída al pie de la letra le corresponde I = 0.87, pero en el ASCE 7 del que viene la tabla la categoría I
+      es la de bajo riesgo y la vivienda es la II (I = 1.00). La app usa I = 1.00 (lado seguro) hasta que Sergio
+      decida.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p085.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-03 (verificación independiente 6/6: revision/VERIFICACION_VIENTO.md)"
+
+  - pasaje_id: "E020-2006#12"
+    doc_id: E020-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "12.1 a 12.5, Tabla 4 (rotulada «TABLA 5.4») y Tabla 5; Anexo 2"
+    tema: W
+    fuente_trabajo: {archivo: 02_corpus/25_E020-2006_Cargas.pdf, pagina_pdf: "11-13, 21"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E020/MVCS_E020.pdf, pagina_pdf: "11-13, 21"}
+    texto: >-
+      Artículo 12.- CARGAS DEBIDAS AL VIENTO
+      12.1 GENERALIDADES La estructura, los elementos de cierre y los componentes exteriores de todas las edificaciones
+      expuestas a la acción del viento, serán diseñados para resistir las cargas (presiones y/o succiones) exteriores e
+      interiores debidas al viento, suponiendo que éste actúa en dos direcciones horizontales perpendiculares entre sí.
+      En la estructura la ocurrencia de presiones y/o succiones exteriores serán consideradas simultáneamente.
+      12.2 CLASIFICACIÓN DE LAS EDIFICACIONES Tipo 1. Edificaciones poco sensibles a las ráfagas y a los efectos
+      dinámicos del viento, tales como edificios de poca altura o esbeltez y edificaciones cerradas con cobertura capaz
+      de soportar las cargas sin variar su geometría. Para este tipo de edificaciones se aplicará lo dispuesto en los
+      Artículos 12 (12.3) y 12 (12.4). [...]
+      12.3 VELOCIDAD DE DISEÑO La velocidad de diseño del viento hasta 10 m de altura será la velocidad máxima adecuada
+      a la zona de ubicación de la edificación (Ver Anexo 2) pero no menos de 75 Km/h. La velocidad de diseño del
+      viento en cada altura de la edificación se obtendrá de la siguiente expresión.
+      Vh = V (h/10)^0.22
+      Donde: Vh : es la velocidad de diseño en la altura h en Km/h; V : es la velocidad de diseño hasta 10 m de altura
+      en Km/h; h : es la altura sobre el terreno en metros
+      12.4 CARGA EXTERIOR DE VIENTO La carga exterior (presión o succión) ejercida por el viento se supondrá estática y
+      perpendicular a la superficie sobre la cual se actúa. Se calculará mediante la expresión:
+      Ph = 0.005 C Vh^2
+      Donde: Ph : presión o succión del viento a una altura h en Kg/m2; C : factor de forma adimensional indicado en la
+      Tabla 4; Vh : velocidad de diseño a la altura h, en Km/h, definida en el Artículo 12 (12.3)
+      TABLA 5.4 FACTORES DE FORMA (C) *
+      CONSTRUCCIÓN | BARLOVENTO | SOTAVENTO
+      Superficies verticales de edificios | +0.8 | -0.6
+      [...]
+      Superficies inclinadas a 15° o menos | +0.3 -0.7 | -0.6
+      Superficies inclinadas entre 15° y 60° | +0.7 -0.3 | -0.6
+      Superficies inclinadas entre 60° y la vertical | +0.8 | -0.6
+      Superficies verticales o inclinadas (planas o curvas) paralelas a la dirección del viento | -0,7 | -0,7
+      * El signo positivo indica presión y el negativo succión.
+      12.5 CARGA INTERIOR DE VIENTO Para el diseño de los elementos de cierre, incluyendo sus fijaciones y anclajes,
+      que limitan en cualquier dirección el nivel que se analiza, tales como paneles de vidrio, coberturas, alféizares
+      y elementos de cerramiento, se adicionará a las cargas exteriores calculadas según el Artículo 12 (12.4), las
+      cargas interiores (presiones y succiones) calculadas con los factores de forma para presión interior de la Tabla 5.
+      TABLA 5 FACTORES DE FORMA PARA DETERMINAR CARGAS ADICIONALES EN ELEMENTOS DE CIERRE (C)
+      ABERTURAS: Uniforme en lados a barlovento y sotavento | Principales en lado a barlovento | Principales en lado a
+      sotavento o en los costados
+      ±0,3 | +0,8 | -0,6
+      ANEXO 2 MAPA EÓLICO DEL PERÚ Este mapa sirve de guía, para establecer las velocidades básicas del viento en la zona
+      donde se ubica la estructura, se debe tener en cuenta la variabilidad debida a las condiciones locales
+      (topográficas, climáticas). Si hubiera mediciones confiables en la zona en cuestión, podrá adoptarse la velocidad
+      proveniente del estudio. [Mapa: velocidades de viento, km/h a 10 m sobre el suelo, período de retorno 50 años.]
+    tabla:
+      V_min_kmh: 75
+      C_inclinada_hasta_15: {barlovento: [0.3, -0.7], sotavento: -0.6}
+      C_inclinada_15_60: {barlovento: [0.7, -0.3], sotavento: -0.6}
+      C_interior: {uniforme: 0.3, barlovento: 0.8, sotavento: -0.6}
+    formula_lectura: "V = max(V_mapa, 75); Vh = V * (max(h, 10) / 10)**0.22; Ph_kgf_m2 = 0.005 * C * Vh**2; C_neto = C_exterior - C_interior (con signos: succión exterior y presión interior se suman hacia afuera)"
+    nota_lectura: >-
+      Lecturas de Claude, por aprobar: (1) hasta 10 m la velocidad es V (12.3 lo dice en la primera frase); la fórmula
+      Vh = V(h/10)^0.22 solo se aplica por encima de 10 m, porque por debajo daría menos que el mínimo de 75 km/h.
+      (2) La correa sostiene la cobertura: se le aplica la carga interior de 12.5 con aberturas uniformes (±0,3,
+      vivienda cerrada); con la abertura principal a barlovento (portón abierto) la succión neta sería mayor (+0,8).
+      (3) "TABLA 5.4" es la Tabla 4 que cita 12.4 (errata de rotulado). (4) El mapa del Anexo 2 no se puede leer con
+      precisión para una ciudad (isotacas a mano, sin escala fina): la app usa 75 km/h salvo que el propietario o el
+      ingeniero den otra velocidad, y lo advierte. Unidades: kgf/m² × 0,00980665 = kN/m². Las cargas del art. 12 son
+      de servicio; la E.090 1.4 las mayora (1,3W, 0,8W).
+    evidencia: [04_reglas/pasajes/revision/E020-2006_MVCS_p11.png, 04_reglas/pasajes/revision/E020-2006_MVCS_p12.png, 04_reglas/pasajes/revision/E020-2006_MVCS_p13.png, 04_reglas/pasajes/revision/E020-2006_MVCS_p21.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-03 (verificación independiente 6/6: revision/VERIFICACION_VIENTO.md)"

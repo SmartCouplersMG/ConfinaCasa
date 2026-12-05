@@ -1,0 +1,75 @@
+# Pasajes de evidencia de la regla R-CO-NSR10-E.3.6.4 (esquema §3.4). Estado "candidato".
+# Texto literal de la copia local del Título E (estado_version: pendiente_cotejo_oficial en el inventario).
+# Tabla E.3.6-1 revisada a ojo por Claude contra la imagen de la página (29-nov); la aprueba Sergio.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloE#E.3.6.4"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.6.4, ecuación E.3.6-1"
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 13, pagina_impresa: "E-13"}
+    texto: >-
+      E.3.6.4 — LONGITUD MÍNIMA DE MUROS CONFINADOS — La longitud de muros confinados requerida en cada una de
+      las direcciones principales de la edificación, en metros, no puede ser menor que la que se obtiene por
+      medio de la ecuación E.3.6-1:  Lmin = Mo·Ap / t  (E.3.6-1)
+      donde: Lmin = longitud mínima de muros estructurales en cada dirección (m); Mo = coeficiente que se lee
+      en la tabla E.3.6-1; t = espesor efectivo de muros estructurales en el nivel considerado (mm);
+      Ap = se considera en m2 como sigue:
+      (a) Igual al área de la cubierta en construcciones de un piso con cubierta en losa de concreto.
+      (b) Igual al área de cubierta para muros del segundo nivel en construcciones de dos pisos, cuando la
+      cubierta es una losa de concreto.
+      (c) Igual al área de cubierta más el área de entrepiso para muros de primer nivel en construcciones de
+      dos pisos con cubierta consistente en una losa de concreto.
+      (d) Cuando se emplee una cubierta liviana, los valores del área determinados para cubiertas de losa de
+      concreto según (a), (b), o (c), pueden multiplicarse por 2/3.
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.3.6.4-E.3.6.5_p13.png
+
+  - pasaje_id: "NSR10-TituloE#Tabla-E.3.6-1"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "Tabla E.3.6-1"
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 13, pagina_impresa: "E-13"}
+    texto: >-
+      Coeficiente Mo para longitud mínima de muros estructurales confinados (*).
+      Alta: Aa 0.40 → Mo 33.0; Aa 0.35 → 30.0; Aa 0.30 → 25.0; Aa 0.25 → 21.0.
+      Intermedia: Aa 0.20 → 17.0; Aa 0.15 → 13.0.
+      Baja: Aa 0.10 → 8.0; Aa 0.05 → 4.0.
+      (*) Los valores de Aa dependen de la zona sísmica en donde se construye el proyecto. Para ello consultar
+      el mapa de la figura A.2.3.2 y la tabla A.2.3-2.
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_Tabla-E.3.6-1_p13.png
+
+  - pasaje_id: "NSR10-TituloE#E.3.6.5"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.6.5"
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 13, pagina_impresa: "E-13"}
+    texto: >-
+      E.3.6.5 — MUROS QUE SE TIENEN EN CUENTA PARA CUMPLIR LA LONGITUD MÍNIMA — Para efectos de contabilizar
+      la longitud de muros confinados en cada dirección principal, sólo deben tenerse en cuenta aquellos muros
+      que están confinados, que son continuos desde la cimentación hasta la cubierta, y que no tienen ninguna
+      abertura entre columnas de confinamiento.
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.3.6.4-E.3.6.5_p13.png
+
+  - pasaje_id: "NSR10-TituloA#A.2.2.3"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.2.2.3"
+    fuente_trabajo: {archivo: 02_corpus/09_NSR-10_Titulo-A_Requisitos-sismo-resistencia.pdf, pagina_pdf: 14}
+    texto: >-
+      A.2.2.3 — Los valores de Aa y Av se obtienen de la tabla A.2.2-1, en función del número de la región
+      determinado en A.2.2.2. Para las ciudades capitales de departamento del país los valores se presentan en
+      la tabla A.2.3-2 y para todos los municipios del país en el Apéndice A-4 incluido al final del presente Título.
+    nota: >-
+      El Apéndice A-4 vigente incluye las correcciones del D.092/2011 (29 municipios) y las adiciones del
+      D.945/2017 (6 municipios); el dato por municipio sale de 04_reglas/tablas/TAB-CO-A4.csv.
+      Reemplaza al pasaje "NSR10-TituloA#Tabla-A.2.3-2", que era una nota de Claude y no texto literal.
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloA_A.2.2.3_p14.png

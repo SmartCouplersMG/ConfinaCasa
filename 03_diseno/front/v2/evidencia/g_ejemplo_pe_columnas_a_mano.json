@@ -1,0 +1,391 @@
+{
+ "version": 1,
+ "pais": "PE",
+ "ubicacion": {
+  "departamento": "JUNÍN",
+  "provincia": "HUANCAYO",
+  "distrito": "HUANCAYO"
+ },
+ "pisos": 2,
+ "uso": "vivienda",
+ "tipologia": "mamposteria_confinada",
+ "niveles": {
+  "1": {
+   "altura_libre": 2.4,
+   "t": 0.12
+  },
+  "2": {
+   "altura_libre": 2.4,
+   "t": 0.12
+  }
+ },
+ "muros": [
+  {
+   "id": "M1.1",
+   "piso": 1,
+   "x0": 0,
+   "y0": 0,
+   "x1": 2.5,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M1.2",
+   "piso": 1,
+   "x0": 3.5,
+   "y0": 0,
+   "x1": 4.3,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M1.3",
+   "piso": 1,
+   "x0": 5.5,
+   "y0": 0,
+   "x1": 6,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M6",
+   "piso": 1,
+   "x0": 6,
+   "y0": 0,
+   "x1": 6,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M8",
+   "piso": 1,
+   "x0": 6,
+   "y0": 4,
+   "x1": 6,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M10.1",
+   "piso": 1,
+   "x0": 0,
+   "y0": 8,
+   "x1": 0.9,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M10.2",
+   "piso": 1,
+   "x0": 2.1,
+   "y0": 8,
+   "x1": 3,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M14",
+   "piso": 1,
+   "x0": 3,
+   "y0": 8,
+   "x1": 6,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M15",
+   "piso": 1,
+   "x0": 0,
+   "y0": 0,
+   "x1": 0,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M17",
+   "piso": 1,
+   "x0": 0,
+   "y0": 4,
+   "x1": 0,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M18",
+   "piso": 1,
+   "x0": 0,
+   "y0": 4,
+   "x1": 3,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M20.1",
+   "piso": 1,
+   "x0": 3,
+   "y0": 4,
+   "x1": 3.4,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M20.2",
+   "piso": 1,
+   "x0": 4.3,
+   "y0": 4,
+   "x1": 6,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M22",
+   "piso": 1,
+   "x0": 3,
+   "y0": 4,
+   "x1": 3,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M23.1",
+   "piso": 2,
+   "x0": 0,
+   "y0": 0,
+   "x1": 2.4,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M23.2",
+   "piso": 2,
+   "x0": 3.6,
+   "y0": 0,
+   "x1": 6,
+   "y1": 0,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M27",
+   "piso": 2,
+   "x0": 6,
+   "y0": 0,
+   "x1": 6,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M29",
+   "piso": 2,
+   "x0": 6,
+   "y0": 4,
+   "x1": 6,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M31",
+   "piso": 2,
+   "x0": 0,
+   "y0": 8,
+   "x1": 6,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M33",
+   "piso": 2,
+   "x0": 0,
+   "y0": 0,
+   "x1": 0,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M35",
+   "piso": 2,
+   "x0": 0,
+   "y0": 4,
+   "x1": 0,
+   "y1": 8,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M36.1",
+   "piso": 2,
+   "x0": 0,
+   "y0": 4,
+   "x1": 1,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  },
+  {
+   "id": "M36.2",
+   "piso": 2,
+   "x0": 1.9,
+   "y0": 4,
+   "x1": 6,
+   "y1": 4,
+   "estructural": true,
+   "origen": "cota"
+  }
+ ],
+ "vanos": [
+  {
+   "id": "V4",
+   "piso": 1,
+   "tipo": "puerta",
+   "x0": 2.5,
+   "y0": 0,
+   "x1": 3.5,
+   "y1": 0,
+   "alto": 2.1,
+   "origen": "cota"
+  },
+  {
+   "id": "V5",
+   "piso": 1,
+   "tipo": "ventana",
+   "x0": 4.3,
+   "y0": 0,
+   "x1": 5.5,
+   "y1": 0,
+   "alto": 1.2,
+   "origen": "cota"
+  },
+  {
+   "id": "V13",
+   "piso": 1,
+   "tipo": "ventana",
+   "x0": 0.9,
+   "y0": 8,
+   "x1": 2.1,
+   "y1": 8,
+   "alto": 1.2,
+   "origen": "cota"
+  },
+  {
+   "id": "V21",
+   "piso": 1,
+   "tipo": "puerta",
+   "x0": 3.4,
+   "y0": 4,
+   "x1": 4.3,
+   "y1": 4,
+   "alto": 2.1,
+   "origen": "cota"
+  },
+  {
+   "id": "V26",
+   "piso": 2,
+   "tipo": "ventana",
+   "x0": 2.4,
+   "y0": 0,
+   "x1": 3.6,
+   "y1": 0,
+   "alto": 1.2,
+   "origen": "cota"
+  },
+  {
+   "id": "V37",
+   "piso": 2,
+   "tipo": "puerta",
+   "x0": 1,
+   "y0": 4,
+   "x1": 1.9,
+   "y1": 4,
+   "alto": 2.1,
+   "origen": "cota"
+  }
+ ],
+ "vanos_revisados": true,
+ "columnas": [
+  {
+   "piso": 1,
+   "x": 0,
+   "y": 0,
+   "bx": 0.15,
+   "by": 0.25,
+   "origen": "usuario"
+  },
+  {
+   "piso": 1,
+   "x": 0,
+   "y": 4,
+   "bx": 0.15,
+   "by": 0.25,
+   "origen": "usuario"
+  }
+ ],
+ "diafragmas": {
+  "1": [
+   {
+    "contorno": [
+     [
+      -0.06,
+      -0.06
+     ],
+     [
+      6.06,
+      -0.06
+     ],
+     [
+      6.06,
+      8.06
+     ],
+     [
+      -0.06,
+      8.06
+     ]
+    ]
+   }
+  ],
+  "2": [
+   {
+    "contorno": [
+     [
+      -0.06,
+      -0.06
+     ],
+     [
+      6.06,
+      -0.06
+     ],
+     [
+      6.06,
+      8.06
+     ],
+     [
+      -0.06,
+      8.06
+     ]
+    ]
+   }
+  ]
+ },
+ "perfil_suelo": "S1",
+ "supuestos": [
+  "Cimentación declarada por el propietario: vigas de concreto corridas bajo los muros"
+ ]
+}

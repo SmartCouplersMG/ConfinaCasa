@@ -1,0 +1,59 @@
+# Regla — contrato del esquema §3.2. BORRADOR de Claude (29-nov-2026), pendiente de preguntas y aprobación de Sergio.
+# Origen: revisión del plano 12 × 10 (05_demo/plano_usuario_12x10); ver R-CO-NSR10-E.4.4.3 (mismo chequeo geométrico).
+# En la E.070 el artículo 14 es una preferencia ("Debe preferirse") más la obligación de evaluar aberturas y
+# discontinuidades (14.2, 24.3): por eso la salida propuesta es advertencia, no incumplimiento.
+
+id: R-PE-E070-14
+titulo: "Diafragma rígido y continuo: bordes de losa sin muro con solera ni viga, y relación de lados del diafragma"
+jurisdiccion: PE
+alcance: {sistema: albanileria_confinada, pisos: [1, 2], uso: vivienda}
+naturaleza: recomendacion-con-evaluacion
+automatizacion: validador+confirmacion
+estado: borrador
+
+fuente:
+  doc_id: E070-2006
+  version_id: DS-011-2006-VIVIENDA
+  sha256_pdf: b5ca324a8bd8a546f2e47af72723a9f831500c55a5eda0f1fa6040e11a17f0f1
+  pagina_pdf: 28
+  numeral: "14.1, 14.2"
+  pasaje_id: "E070-2006#14.1-14.6"            # aprobado (DETALLES2_PE.yaml)
+  complementarios:
+    - "E070-2006#24.3-24.4"                    # aprobado: el análisis considera aberturas y discontinuidades de la losa
+    - "E070-2006#20.1"                         # aprobado: muro confinado enmarcado por columnas y vigas soleras
+
+texto_clave: >-
+  14.1: "Debe preferirse edificaciones con diafragma rígido y continuo, es decir, edificaciones en los que las losas
+  de piso, el techo y la cimentación, actúen como elementos que integran a los muros portantes y compatibilicen sus
+  desplazamientos laterales." 14.2: "Podrá considerarse que el diafragma es rígido cuando la relación entre sus lados
+  no excede de 4. Se deberá considerar y evaluar el efecto que sobre la rigidez del diafragma tienen las aberturas y
+  discontinuidades en la losa."
+
+criterio: >-
+  (a) relación entre lados del diafragma (planta envolvente) <= 4 → puede considerarse rígido (14.2);
+  (b) mismo chequeo geométrico que R-CO-NSR10-E.4.4.3: cada borde interior de paño de losa apoyado en muro con viga
+  solera o en viga. Un tramo sin apoyo es una discontinuidad que el ingeniero debe evaluar (14.2, 24.3).
+
+salidas:
+  cumple_requisito: "(a) <= 4 y (b) sin tramos libres"
+  advertencia: "(b) con tramos libres: 'discontinuidad del diafragma, evaluar (E.070 14.2)', con ubicación y longitud"
+  no_cumple_requisito: "(a) > 4: el diafragma no puede considerarse rígido (14.2); derivar"
+  no_evaluable: "paños sin definir o que no cubren la planta"
+
+aplicabilidad:
+  condiciones: [tipologia_confirmada, pais_confirmado_PE, pisos_en_alcance, uso_categoria_C, datos_geometricos_suficientes]
+  bloqueos: [entrada_sin_cota, panos_no_cubren_planta]
+
+interpretaciones_pendientes:   # para Sergio
+  - id: P-D1
+    pregunta: "¿La salida de (b) es advertencia (14.1 dice 'debe preferirse') o hallazgo, como en Colombia?"
+    propuesta_claude: "Advertencia con derivación; el texto no lo vuelve requisito."
+  - id: P-D2
+    pregunta: "En (a), ¿'relación entre sus lados' se mide sobre la planta envolvente o sobre cada tramo de diafragma entre aberturas grandes?"
+    propuesta_claude: "Planta envolvente en esta versión; si hay vacíos grandes, advertir."
+  - id: P-D3
+    pregunta: "Mismas que C-D1, C-D2 y C-D4 de la regla CO (viga sin muro, desfase de ejes, vacíos)."
+
+revision: {estado: borrador, revisor: null, fecha: 2026-11-29, motivo: "borrador de Claude; faltan respuestas a las preguntas, pruebas independientes de Sergio e implementación en motor/"}
+publicacion: {afirmacion_normativa_permitida: false}
+generado_por: {borrador: claude-opus, fecha: 2026-11-29, aprobado_por: null}

@@ -1,0 +1,137 @@
+# Pasajes de evidencia de la regla R-PE-E070-19.2b (esquema §3.4).
+# Estado "candidato": Sergio los compara contra la página original y los pasa a "aprobado".
+# Texto literal copiado de la copia UPN (texto de trabajo verificado, COTEJO_E070.md).
+# pagina_pdf = página del archivo PDF; pagina_impresa = número impreso en la hoja.
+
+pasajes:
+
+  - pasaje_id: "E070-2006#19.2b"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "19.2 b)"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 33}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 309, pagina_impresa: 307}
+    texto: >-
+      b) Densidad Mínima de Muros Reforzados. La densidad mínima de muros portantes (ver Artículo 17) a
+      reforzar en cada dirección del edificio se obtendrá mediante la siguiente expresión:
+      Área de Corte de los Muros Reforzados / Área de la Planta Típica = ΣL·t / Ap ≥ Z·U·S·N / 56   (19.2b)
+      Donde: "Z", "U" y "S" corresponden a los factores de zona sísmica, importancia y de suelo,
+      respectivamente, especificados en la NTE E.030 Diseño Sismorresistente.
+      "N" es el número de pisos del edificio;
+      "L" es la longitud total del muro (incluyendo columnas, sí existiesen); y,
+      "t" es el espesor efectivo del muro.
+      De no cumplirse la expresión (Artículo 19 (19.2b)), podrá cambiarse el espesor de algunos de los
+      muros, o agregarse placas de concreto armado, en cuyo caso, para hacer uso de la fórmula, deberá
+      amplificarse el espesor real de la placa por la relación Ec/Em, donde Ec y Em son los módulos de
+      elasticidad del concreto y de la albañilería, respectivamente.
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/E070-2006_19.2a-19.2b_p33.png
+
+  - pasaje_id: "E070-2006#19.2a"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "19.2 a)"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 33}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 309, pagina_impresa: 307}
+    texto: >-
+      a) Muros a Reforzar. En las Zonas Sísmicas 2 y 3 (ver la NTE E.030 Diseño Sismorresistente) se
+      reforzará cualquier muro portante (ver Artículo 17) que lleve el 10% ó más de la fuerza sísmica, y a
+      los muros perimetrales de cierre. En la Zona Sísmica 1 se reforzarán como mínimo los muros
+      perimetrales de cierre.
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/E070-2006_19.2a-19.2b_p33.png
+
+  - pasaje_id: "E070-2006#17"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "17"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 30}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      Artículo 17 MUROS PORTANTES. Los muros portantes deberán tener: a) Una sección transversal
+      preferentemente simétrica. b) Continuidad vertical hasta la cimentación. c) Una longitud mayor ó
+      igual a 1,20 m para ser considerados como contribuyentes en la resistencia a las fuerzas
+      horizontales. d) Longitudes preferentemente uniformes en cada dirección. [...]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/E070-2006_17_p30.png
+
+  - pasaje_id: "E070-2006#3.13"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "3.13"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 9}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 302, pagina_impresa: 300}
+    texto: >-
+      3.13 Espesor Efectivo. Es igual al espesor del muro sin tarrajeo u otros revestimientos descontando la
+      profundidad de bruñas u otras indentaciones. [...]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/E070-2006_3.13_p09.png
+
+  - pasaje_id: "E030-2026#Tabla1"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "11.1, Tabla N° 1"
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 9, pagina_impresa: 5}
+    texto: "Factores de zona Z: zona 4 = 0,45; zona 3 = 0,35; zona 2 = 0,25; zona 1 = 0,10."
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/E030-2026_Tabla1_p09.png
+
+  - pasaje_id: "E030-2026#Tabla7"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "19.1, Tabla N° 7 (categoría C)"
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 14, pagina_impresa: 10}
+    texto: >-
+      C Edificaciones comunes: Edificaciones comunes tales como: viviendas, oficinas, hoteles, restaurantes,
+      depósitos e instalaciones industriales cuya falla no acarree peligros adicionales de incendios o fugas
+      de contaminantes. U = 1,0.
+      19.2. Para edificaciones con áreas de usos combinados, se debe usar el mayor valor del factor de uso U,
+      siempre que el área correspondiente a dicho uso supere el 15% del área total de la edificación sin incluir sótanos.
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/E030-2026_Tabla7_p14.png
+
+  - pasaje_id: "E030-2026#Tabla2"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "14.6, Tabla N° 2 (perfiles S4 y S5)"
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: "10-11", pagina_impresa: "6-7"}
+    texto: >-
+      S4 Suelos blandos: Suelos flexibles con velocidades de propagación de onda de corte Vs30, menor que
+      200 m/s, incluyéndose los casos en los que se cimienta sobre: - Arena media a fina con valores del SPT
+      N60 menor que 15. - Suelo cohesivo blando, con una resistencia al corte en condición no drenada
+      [...] menor a 50 kPa (0,5 kgf/cm2) [...].
+      S5 Suelos excepcionales. Suelos y condiciones: suelos potencialmente licuables; suelos excepcionalmente
+      flexibles; suelos susceptibles de densificación por vibración; suelos colapsables; suelos orgánicos;
+      turba; suelos finos saturados; sitios donde las condiciones geológicas y/o topográficas son
+      particularmente desfavorables; sitios donde pueden existir fenómenos de amplificación local. [...]
+      Se prohíbe las construcciones apoyadas sobre estos perfiles, salvo que, se efectúe un estudio
+      específico para el sitio [...].
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/E030-2026_Tabla2_p10.png; 04_reglas/pasajes/revision/E030-2026_Tabla2_p11.png
+
+  - pasaje_id: "E030-2026#Tabla4"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "17, Tabla N° 4 y nota (*)"
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 13, pagina_impresa: 9}
+    texto: >-
+      Factor de suelo S (filas = zona; columnas S0, S1, S2(*), S3(*), S4):
+      Z4: 0,80 | 1,00 | 1,00–1,10 | 1,10–1,20 | Requiere un análisis de respuesta de sitio.
+      Z3: 0,80 | 1,00 | 1,00–1,15 | 1,15–1,20 | 1,30.
+      Z2: 0,80 | 1,00 | 1,00–1,30 | 1,30–1,40 | 1,70.
+      Z1: 0,80 | 1,00 | 1,00–1,30 | 1,30–1,60 | 2,40.
+      (*) Los valores de S, TP y TL deben definirse interpolando linealmente entre los extremos del intervalo
+      en función de las velocidades de ondas de corte, señaladas en la Tabla N° 3 de la presente Norma
+      Técnica. En caso no se disponga información relativa a la velocidad de ondas de corte (Vs30), se debe
+      considerar el mayor valor del intervalo para el factor "S" [...].
+    nota: "Transcrita por Claude desde la imagen de la página (el texto extraído sale ilegible). Revisión visual de la Tabla N° 4 hecha por Sergio al escribir las pruebas TC-PE-19.2b."
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+    evidencia: 04_reglas/pasajes/revision/E030-2026_Tabla4_p13.png

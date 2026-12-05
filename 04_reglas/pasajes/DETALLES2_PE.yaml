@@ -1,0 +1,389 @@
+# Detalles constructivos 2, Perú: unión entre muros, antepechos/tabiques/cercos, elemento horizontal intermedio,
+# aberturas, entrepiso/diafragma y junta sísmica. E.070-2006 (DS 011-2006-VIVIENDA) y E.030-2026 (RM 183-2026-VIVIENDA).
+# CANDIDATOS redactados por Claude el 30-nov-2026; falta revisión de Sergio contra la imagen de evidencia.
+# Texto de la copia UPN (versión verificada, COTEJO_E070.md opción A), cotejado con la compilación MVCS (página impresa
+# = PDF − 2). Las cifras se leyeron de la imagen. Fórmulas en forma lineal. No repite pasajes existentes
+# (2.3, 2.6-2.7, 2.8, 3.13, 3.25-3.27, 5.3-Tabla2, 6.4-Tabla4, 8.1-9.1, 10.x, 11.x, 17, 17e-17f, 19.1a, 19.2a,
+# 19.2b, 20.1, 20.3-20.6, 27.x, 31.1).
+# tema: A unión entre muros, B antepechos/parapetos/tabiques/cercos, C elemento horizontal intermedio,
+# D aberturas/vanos, E entrepiso/diafragma, F junta sísmica.
+
+pasajes:
+
+  - pasaje_id: "E070-2006#3.6-3.8"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "3.6, 3.7 y 3.8"
+    tema: [C, A]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 8}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 302, pagina_impresa: 300}
+    texto: >-
+      3.6 Altura Efectiva. Distancia libre vertical que existe entre elementos horizontales de arriostre. Para los
+      muros que carecen de arriostres en su parte superior, la altura efectiva se considerará como el doble de su
+      altura real.
+      3.7 Arriostre. Elemento de refuerzo (horizontal o vertical) o muro transversal que cumple la función de
+      proveer estabilidad y resistencia a los muros portantes y no portantes sujetos a cargas perpendiculares a su
+      plano.
+      3.8 Borde Libre. Extremo horizontal o vertical no arriostrado de un muro.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_3.6-3.21_p08.png, 04_reglas/pasajes/revision/E070-2006_3.6-3.21_MVCS_p302.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#3.14-3.16-3.21"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "3.14, 3.15, 3.16 y 3.21"
+    tema: [A, B]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 9}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 302, pagina_impresa: 300}
+    texto: >-
+      3.14 Muro Arriostrado. Muro provisto de elementos de arriostre.
+      3.15 Muro de Arriostre. Muro portante transversal al muro al que provee estabilidad y resistencia lateral.
+      3.16 Muro No Portante. Muro diseñado y construido en forma tal que sólo lleva cargas provenientes de su peso
+      propio y cargas transversales a su plano. Son, por ejemplo, los parapetos y los cercos.
+      3.21 Tabique. Muro no portante de carga vertical, utilizado para subdividir ambientes o como cierre
+      perimetral.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_3.6-3.21_p09.png, 04_reglas/pasajes/revision/E070-2006_3.6-3.21_MVCS_p302.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#14.1-14.6"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "14.1 a 14.6"
+    tema: E
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 28}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: "307-308", pagina_impresa: "305-306"}
+    texto: >-
+      Artículo 14 ESTRUCTURA CON DIAFRAGMA RÍGIDO
+      14.1 Debe preferirse edificaciones con diafragma rígido y continuo, es decir, edificaciones en los que las
+      losas de piso, el techo y la cimentación, actúen como elementos que integran a los muros portantes y
+      compatibilicen sus desplazamientos laterales.
+      14.2 Podrá considerarse que el diafragma es rígido cuando la relación entre sus lados no excede de 4. Se
+      deberá considerar y evaluar el efecto que sobre la rigidez del diafragma tienen las aberturas y
+      discontinuidades en la losa.
+      14.3 Los diafragmas deben tener una conexión firme y permanente con todos los muros para asegurar que
+      cumplan con la función de distribuir las fuerzas laterales en proporción a la rigidez de los muros y
+      servirles, además, como arriostres horizontales.
+      14.4 Los diafragmas deben distribuir la carga de gravedad sobre todos los muros que componen a la
+      edificación, con los objetivos principales de incrementarles su ductilidad y su resistencia al corte, en
+      consecuencia, es recomendable el uso de losas macizas o aligeradas armadas en dos direcciones. Es posible el
+      uso de losas unidireccionales siempre y cuando los esfuerzos axiales en los muros no excedan del valor
+      indicado en el Artículo 19 (19.1.b).
+      14.5 Los diafragmas formados por elementos prefabricados deben tener conexiones que permitan conformar, de
+      manera permanente, un sistema rígido que cumpla las funciones indicadas en los Artículos 14 (14.1 y 14.2).
+      14.6 La cimentación debe constituir el primer diafragma rígido en la base de los muros y deberá tener la
+      rigidez necesaria para evitar que asentamientos diferenciales produzcan daños en los muros.
+    nota_lectura: >-
+      No da espesor de losa ni detalle de la conexión losa–solera (solo "conexión firme y permanente"); el peralte
+      mínimo de la solera = espesor de la losa está en 20.4 (pasaje E070-2006#20.3-20.5).
+    evidencia: [04_reglas/pasajes/revision/E070-2006_14.1-18.3_p28.png, 04_reglas/pasajes/revision/E070-2006_14.1-18.3_MVCS_p307.png, 04_reglas/pasajes/revision/E070-2006_14.1-18.3_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#15.6-15.7"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "15.6 y 15.7"
+    tema: [D, B]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 29}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      15.6 Vigas dinteles preferentemente peraltadas (hasta 60 cm) para el caso en que el edificio se encuentre
+      estructurado por muros confinados, y con un peralte igual al espesor de la losa del piso para el caso en que
+      el edificio esté estructurado por muros armados (*).
+      (*) Este acápite está relacionado con el método de diseño que se propone en el Capítulo 9, donde para los
+      muros confinados se acepta la falla por corte, mientras que en los muros armados se busca la falla por
+      flexión.
+      15.7 Cercos y alféizares de ventanas aislados de la estructura principal, debiéndoseles diseñar ante acciones
+      perpendiculares a su plano, según se indica en el Capítulo 10.
+    nota_lectura: >-
+      La nota (*) se transcribe de la MVCS ("Capítulo 9"); la copia UPN dice "Capítulo 8". En ambas copias 15.7
+      remite al "Capítulo 10", pero el diseño ante acciones perpendiculares está en el Capítulo 9 (Artículos 29–31);
+      el Capítulo 10 es interacción tabique–pórtico. Es un encabezado del Artículo 15 ("debe tender a lograr"):
+      lenguaje de preferencia, no requisito verificable.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_14.1-18.3_p29.png, 04_reglas/pasajes/revision/E070-2006_14.1-18.3_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#16.1"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "16.1"
+    tema: [E, A]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 29}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      16.1 Las edificaciones sin diafragmas rígidos horizontales deben limitarse a un piso; asimismo, es aceptable
+      obviar el diafragma en el último nivel de las edificaciones de varios pisos. Para ambos casos, los muros
+      trabajarán fundamentalmente a fuerzas laterales perpendiculares al plano, y deberán arriostrarse
+      transversalmente con columnas de amarre o muros ortogonales y mediante vigas soleras continuas.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_14.1-18.3_p29.png, 04_reglas/pasajes/revision/E070-2006_14.1-18.3_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#16.3"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "16.3"
+    tema: B
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 30}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      16.3 De no aislarse adecuadamente los alféizares y tabiques de la estructura principal, se deberán contemplar
+      sus efectos en el análisis y en el diseño estructural.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_14.1-18.3_p30.png, 04_reglas/pasajes/revision/E070-2006_14.1-18.3_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#18.1-18.3"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "18.1, 18.2 y 18.3"
+    tema: A
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "30-31"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      Artículo 18 ARRIOSTRES
+      18.1 Los muros portantes y no portantes, de albañilería simple o albañilería confinada, serán arriostrados por
+      elementos verticales u horizontales tales como muros transversales, columnas, soleras y diafragmas rígidos de
+      piso.
+      18.2 Los arriostres se diseñarán como apoyos del muro arriostrado, considerando a éste como si fuese una losa
+      sujeta a fuerzas perpendiculares a su plano (Capítulo 10).
+      18.3 Un muro se considerará arriostrado cuando:
+      a) El amarre o anclaje entre el muro y sus arriostres garantice la adecuada transferencia de esfuerzos.
+      b) Los arriostres tengan la suficiente resistencia y estabilidad que permita transmitir las fuerzas actuantes
+      a los elementos estructurales adyacentes o al suelo.
+      c) Al emplearse los techos para su estabilidad lateral, se tomen precauciones para que las fuerzas laterales
+      que actúan en estos techos sean transferidas al suelo.
+      d) El muro de albañilería armada esté diseñado para resistir las fuerzas normales a su plano.
+    nota_lectura: >-
+      Exige "amarre o anclaje" entre muro y arriostre, pero no dice cómo (no menciona traba/endentado entre muros
+      de ladrillo ni conectores). 18.2 remite al "Capítulo 10"; el contenido está en el Capítulo 9 (Artículo 29).
+    evidencia: [04_reglas/pasajes/revision/E070-2006_14.1-18.3_p30.png, 04_reglas/pasajes/revision/E070-2006_14.1-18.3_p31.png, 04_reglas/pasajes/revision/E070-2006_14.1-18.3_MVCS_p308.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#24.3-24.4"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "24.3 y 24.4"
+    tema: [E, D, B]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 37}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 310, pagina_impresa: 308}
+    texto: >-
+      24.3 El análisis considerará las características del diafragma que forman las losas de techo; se deberá
+      considerar el efecto que sobre la rigidez del diafragma tienen las aberturas y las discontinuidades en la
+      losa.
+      24.4 El análisis considerará la participación de aquellos muros no portantes que no hayan sido aislados de la
+      estructura principal. Cuando los muros se construyan integralmente con el alféizar, el efecto de éste deberá
+      considerarse en el análisis.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_24.3-26.1_p37.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#24.6"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "24.6"
+    tema: A
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 37}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 310, pagina_impresa: 308}
+    texto: >-
+      24.6 Para el cálculo de la rigidez de los muros, se agregará a su sección transversal el 25% de la sección
+      transversal de aquellos muros que concurran ortogonalmente al muro en análisis ó 6 veces su espesor, lo que
+      sea mayor. Cuando un muro transversal concurra a dos muros, su contribución a cada muro no excederá de la
+      mitad de su longitud. La rigidez lateral de un muro confinado deberá evaluarse transformando el concreto de
+      sus columnas de confinamiento en área equivalente de albañilería, multiplicando su espesor real por la
+      relación de módulos de elasticidad Ec / Em; el centroide de dicha área equivalente coincidirá con el de la
+      columna de confinamiento.
+    nota_lectura: "Regla de análisis (rigidez con aletas), no de detalle constructivo; útil solo para explicar que los muros que se cruzan trabajan juntos."
+    evidencia: [04_reglas/pasajes/revision/E070-2006_24.3-26.1_p37.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#26.1a"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "26.1 a)"
+    tema: A
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 38}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 310, pagina_impresa: 308}
+    texto: >-
+      a) Para el diseño de los muros confinados ante acciones coplanares, podrá suponerse que los muros son de
+      sección rectangular (t.L). Cuando se presenten muros que se intercepten perpendicularmente, se tomará como
+      elemento de refuerzo vertical común a ambos muros (sección transversal de columnas, refuerzos verticales,
+      etc.) en el punto de intersección, al mayor elemento de refuerzo proveniente del diseño independiente de
+      ambos muros.
+    nota_lectura: >-
+      Presupone una columna común en la intersección de muros confinados perpendiculares; con 20.1 a) (muro
+      enmarcado en sus cuatro lados) es la base normativa para pedir columna en encuentros L y T. No hay texto
+      explícito que diga "columna obligatoria en toda intersección".
+    evidencia: [04_reglas/pasajes/revision/E070-2006_24.3-26.1_p38.png, 04_reglas/pasajes/revision/E070-2006_24.3-26.1_MVCS_p310.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#29.1-29.2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "29.1 y 29.2"
+    tema: [B, C]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 52}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 314, pagina_impresa: 312}
+    texto: >-
+      29.1 Los muros portantes y los no portantes (cercos, tabiques y parapetos) deberán verificarse para las
+      acciones perpendiculares a su plano provenientes de sismo, viento o de fuerzas de inercia de elementos
+      puntuales o lineales que se apoyen en el muro en zonas intermedias entre sus extremos superior o inferior.
+      29.2 Para el caso de fuerzas concentradas perpendiculares al plano de muros de albañilería simple, los muros
+      deberán reforzarse con elementos de concreto armado que sean capaces de resistir el total de las cargas y
+      trasmitirlas a la cimentación. Tal es el caso, por ejemplo, de una escalera, el empuje causado por una
+      escalera cuyo descanso apoya directamente sobre la albañilería, deberá ser tomado por columnas.
+      Para el caso de muros confinados o muros arriostrados por elementos de concreto, las fuerzas deberán
+      trasladarse a los elementos de arriostre o confinamiento por medio de elementos horizontales, vigas o losa.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_29.1-31.7_p52.png, 04_reglas/pasajes/revision/E070-2006_29.1-31.7_MVCS_p314.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#29.5-29.7-Tabla12"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "29.5, 29.6, 29.7 y Tabla 12"
+    tema: [B, C]
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "52-53"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 314, pagina_impresa: 312}
+    texto: >-
+      29.5 Los muros o tabiques desconectados de la estructura principal serán diseñados para resistir una fuerza
+      sísmica asociada a su peso, de acuerdo a lo indicado en el capítulo correspondiente de la NTE E.030. Diseño
+      Sismorresistente
+      29.6 El paño de albañilería se supondrá que actúa como una losa simplemente apoyada en sus arriostres, sujeta
+      a cargas sísmicas uniformemente distribuidas. La magnitud de esta carga (w, en kg/m2) para un metro cuadrado
+      de muro se calculará mediante la siguiente expresión:
+      w = 0,8 Z.U.C1 γ e   (29.6)
+      donde: Z = factor de zona especificado en la NTE E.030. Diseño Sismorresistente; U = factor de importancia
+      especificado en la NTE E.030. Diseño Sismorresistente; C1 = coeficiente sísmico especificado en la NTE E.030.
+      Diseño Sismorresistente; e = espesor bruto del muro (incluyendo tarrajeos), en metros; γ = peso volumétrico
+      de la albañilería.
+      29.7 El momento flector distribuido por unidad de longitud (Ms, en kg-m/m), producido por la carga sísmica
+      "w" (ver Artículo 29 (29.6)), se calculará mediante la siguiente fórmula:
+      Ms = m.w.a²   (29.7)
+      donde: m = coeficiente de momento (adimensional) indicado en la Tabla 12. a = dimensión crítica del paño de
+      albañilería (ver la Tabla 12), en metros.
+      TABLA 12 VALORES DEL COEFICIENTE DE MOMENTOS "m" y DIMENSION CRITICA "a"
+      CASO 1. MURO CON CUATRO BORDES ARRIOSTRADOS. a = Menor dimensión.
+      b/a = 1,0 | 1,2 | 1,4 | 1,6 | 1,8 | 2,0 | 3,0 | ∞;
+      m = 0,0479 | 0,0627 | 0,0755 | 0,0862 | 0,0948 | 0,1017 | 0,118 | 0,125.
+      CASO 2. MURO CON TRES BORDES ARRIOSTRADOS. a = Longitud del borde libre.
+      b/a = 0,5 | 0,6 | 0,7 | 0,8 | 0,9 | 1,0 | 1,5 | 2,0 | ∞;
+      m = 0,060 | 0,074 | 0,087 | 0,097 | 0,106 | 0,112 | 0,128 | 0,132 | 0,133.
+      CASO 3. MURO ARRIOSTRADO SOLO EN SUS BORDES HORIZONTALES. a = Altura del muro. m = 0,125.
+      CASO 4. MURO EN VOLADIZO. a = Altura del muro. m = 0,5.
+    nota_lectura: >-
+      El símbolo de la última columna de b/a es "∝" en la UPN y "µ" en la MVCS (defecto de fuente); se lee como
+      infinito. C1 de E.030 corresponde a la versión de la norma sísmica vigente en 2006; en E.030-2026 la fuerza
+      sobre elementos no estructurales está en el Artículo 57 (no transcrito aquí). La E.070 no da γ.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_29.1-31.7_p52.png, 04_reglas/pasajes/revision/E070-2006_29.1-31.7_p53.png, 04_reglas/pasajes/revision/E070-2006_29.1-31.7_MVCS_p314.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#29.8-29.10"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "29.8, 29.9 y 29.10"
+    tema: B
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 54}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 314, pagina_impresa: 312}
+    texto: >-
+      29.8 El esfuerzo admisible en tracción por flexión (f't) de la albañilería se supondrá igual a:
+      f't = 0,15 MPa (1,50 kg/cm2) para albañilería simple
+          = 0,30 MPa (3,00 kg/cm2) para albañilería armada rellena de concreto líquido.
+      29.9 Los arriostres podrán estar compuestos por la cimentación, las columnas de confinamiento, las losas
+      rígidas de techo (para el caso de muros portantes), las vigas soleras (para el caso de cercos, tabiques y
+      parapetos) y los muros transversales.
+      29.10 Para el análisis y diseño de los elementos de arriostres se emplearán métodos racionales y la armadura
+      que se obtenga por este concepto, no se sumará al refuerzo evaluado ante acciones sísmicas coplanares, sino
+      que se adoptará el mayor valor respectivo.
+    nota_lectura: "31.3 da para albañilería simple 0,147 MPa (1,5 kg/cm2); 29.8 da 0,15 MPa (1,50 kg/cm2). Ambas cifras son literales."
+    evidencia: [04_reglas/pasajes/revision/E070-2006_29.1-31.7_p54.png, 04_reglas/pasajes/revision/E070-2006_29.1-31.7_MVCS_p314.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#30.3"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "30.3"
+    tema: C
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 54}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 314, pagina_impresa: 312}
+    texto: >-
+      30.3 Los muros portantes confinados, así como los muros portantes armados, arriostrados en sus cuatro bordes,
+      que cumplan con las especificaciones indicadas en Artículo 19 (19.1.a) y Artículo 19 (19.1.b), no
+      necesitarán ser diseñados ante cargas sísmicas perpendiculares al plano de la albañilería, a no ser que
+      exista excentricidad de la carga gravitacional. En este paso culminará el diseño de estos muros.
+    nota_lectura: >-
+      Junto con 19.1 a) (t ≥ h/20 o h/25, h = altura libre entre arriostres horizontales) y 20.1 b) (columnas a
+      ≤ 2 veces la distancia entre elementos horizontales y ≤ 5 m), es lo que hace necesaria una viga o solera
+      intermedia: si el muro es más alto que 20 t (zonas 2 y 3), hay que reducir h con un arriostre horizontal o
+      diseñarlo fuera del plano (Capítulo 9). La norma no usa la palabra "vigueta".
+    evidencia: [04_reglas/pasajes/revision/E070-2006_29.1-31.7_p54.png, 04_reglas/pasajes/revision/E070-2006_29.1-31.7_MVCS_p314.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E070-2006#31.2-31.7"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "31.2 a 31.7"
+    tema: B
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "55-56"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 315, pagina_impresa: 313}
+    texto: >-
+      31.2 El momento flector en la albañilería (Ms) producido por la carga sísmica "w" (ver Artículo 29 (29.6)),
+      podrá ser obtenido utilizando la Tabla 12 o empleando otros métodos como el de líneas de rotura.
+      31.3 En la albañilería simple el esfuerzo normal producido por el momento flector "Ms", se obtendrá como:
+      fm = 6Ms/t² y no será mayor que f't = 0,147 MPa (1,5 Kg/cm2).
+      31.4 Los muros no portantes de albañilería armada serán reforzados de tal manera que la armadura resista el
+      íntegro de las tracciones producidas por el momento flector "Ms"; no admitiéndose tracciones mayores de 8
+      kg/cm2 (0,754 MPa) en la albañilería. La cuantía mínima de refuerzo horizontal y vertical a emplear en estos
+      muros será 0,0007 (ver Artículo 2 (2.8)).
+      31.5 Los arriostramientos serán diseñados por métodos racionales de cálculo, de modo que puedan soportar la
+      carga sísmica "w" (especificada en el Artículo 29 (29.6) actuante contra el plano del muro.
+      31.6 La cimentación de los cercos será diseñada por métodos racionales de cálculo. Los factores de seguridad
+      para evitar la falla por volcamiento y deslizamiento del cerco serán 2 y 1,5, respectivamente.
+      31.7 Están exonerados de las exigencias de arriostramiento los parapetos de menos de 1,00 m de altura, que
+      estén retirados del plano exterior de fachadas, ductos en los techos o patios interiores una distancia no
+      menor de una vez y media su altura.
+    nota_lectura: >-
+      Complementa el pasaje aprobado E070-2006#31.1. La E.070 no da espesor mínimo, separación de columnetas ni
+      dimensiones de arriostres para muros no portantes: todo se diseña "por métodos racionales" con w (29.6).
+    evidencia: [04_reglas/pasajes/revision/E070-2006_29.1-31.7_p55.png, 04_reglas/pasajes/revision/E070-2006_29.1-31.7_p56.png, 04_reglas/pasajes/revision/E070-2006_29.1-31.7_MVCS_p315.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E030-2026#52"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "52.1 a 52.4"
+    tema: F
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 28, pagina_impresa: 24}
+    texto: >-
+      Artículo 52.- Separación entre edificios (s)
+      52.1. Toda estructura está separada de las estructuras vecinas, desde el nivel del terreno natural, por una
+      distancia mínima s para evitar el contacto durante un movimiento sísmico.
+      52.2. La distancia mínima s no debe ser menor que los 2/3 de la suma de los desplazamientos máximos de los
+      edificios adyacentes, ni menor que:
+      s = 0,02 · Z · S · h ≥ 0,03 m
+      Donde h es la altura medida desde el nivel del terreno natural hasta el nivel considerado para evaluar s.
+      52.3. El edificio se debe distanciar de los límites de propiedad adyacentes a otros lotes edificables, o con
+      edificaciones, en una distancia no menor que 2/3 del desplazamiento máximo calculado según el artículo 50 de
+      la presente Norma Técnica; ni menor que s/2 si la edificación existente cuenta con una junta sísmica
+      reglamentaria.
+      52.4. En caso de que no exista la junta sísmica reglamentaria, el edificio se debe separar de la edificación
+      existente en una distancia que resulte del valor de s/2 que le corresponde, más el valor s/2 de la estructura
+      vecina.
+    nota_lectura: >-
+      A diferencia de Colombia (sugerida para 1–2 pisos), en Perú la separación es obligatoria para toda
+      estructura y sin excepción por número de pisos. Los desplazamientos (Artículo 50) salen del análisis; sin
+      análisis la app solo puede calcular el piso s = 0,02·Z·S·h ≥ 0,03 m y el retiro s/2 al lindero (52.3),
+      advirtiendo que es un mínimo.
+    evidencia: 04_reglas/pasajes/revision/E030-2026_52_p28.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

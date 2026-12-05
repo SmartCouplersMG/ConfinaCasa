@@ -1,0 +1,196 @@
+# Regla — contrato del esquema §3.2. Borrador de Claude, APROBADA por Sergio el 29-nov-2026.
+# Las preguntas de interpretación están al final (interpretaciones_pendientes): cada una necesita la decisión de Sergio.
+
+id: R-PE-E070-19.2b
+titulo: "Densidad mínima de muros reforzados, por dirección"
+jurisdiccion: PE
+alcance: {sistema: mamposteria_confinada, pisos: [1, 2], uso: vivienda}
+naturaleza: requisito-prescriptivo
+automatizacion: validador+confirmacion
+
+fuente:
+  doc_id: E070-2006
+  version_id: DS-011-2006-VIVIENDA
+  sha256_pdf: b5ca324a8bd8a546f2e47af72723a9f831500c55a5eda0f1fa6040e11a17f0f1
+  pagina_pdf: 33
+  cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_impresa: 307}
+  numeral: "19.2b"
+  pasaje_id: "E070-2006#19.2b"
+
+formula: >-
+  por cada piso p (1..N) y cada dirección d en {X, Y}:
+  sum(L_i * t_i para muros i del piso p en la dirección d que cuentan) / Ap_p >= Z * U * S * N / 56,
+  con N = número total de pisos del edificio en todos los pisos (P5)
+comparacion: "sin redondeo previo; la igualdad cumple (≥)"
+
+aplicabilidad:
+  condiciones:
+    - tipologia_confirmada            # albañilería confinada, confirmada por el usuario
+    - pais_confirmado_PE
+    - pisos_en_alcance                # N ∈ {1, 2}
+    - uso_categoria_C                 # vivienda u otro uso de categoría C (E.030 Tabla N° 7)
+    - ubicacion_resuelta              # distrito con fila aprobada en TAB-PE-E030-AnexoII
+    - datos_geometricos_suficientes
+  bloqueos:                           # cualquiera de estos → no_evaluable con su motivo
+    - version_normativa_no_aprobada   # hoy no aplica: E070-2006 verificada (COTEJO_E070.md)
+    - zona_no_aprobada                # fila del distrito sin aprobar en el Anexo II
+    - tabla_S_no_aprobada             # Tabla N° 4 pendiente de revisión visual de Sergio
+    - perfil_S5                       # suelo excepcional (EMS o cuestionario) → derivar
+    - perfil_S4_en_Z4                # E.030: "requiere un análisis de respuesta de sitio" → derivar
+    - entrada_sin_cota                # L, t o Ap leídos sin cota y no confirmados
+    - muro_sin_direccion              # muro inclinado o sin asignar a X/Y
+    - placas_de_concreto              # requiere Ec/Em; fuera de alcance → derivar
+    - uso_mixto_otra_categoria
+    - unidad_inconsistente            # ver validacion_unidades (aprobado por Sergio 29-nov tras TC-PE-19.2b-unidad)
+
+validacion_unidades:   # antes de calcular; cualquier falla → no_evaluable pidiendo corregir el dato
+  unidad_contrato: {t: m, L: m, Ap_p: m2}
+  unidad_declarada_distinta: "si la entrada trae unidad_t (o unidad_L) distinta de m → no_evaluable"
+  rangos_plausibles: {t: [0.08, 0.30], L: [0.10, 30.0]}   # m; propuesta de Claude aceptada por Sergio 29-nov
+  texto_usuario: "El espesor/longitud del muro {id} ({valor}) no parece estar en metros. Revíselo (por ejemplo, 13 cm = 0,13 m)."        # >15 % del área en uso de otra categoría (E.030 19.2)
+
+entradas:
+  - {id: N,  unidad: "-",  origen_permitido: [usuario_confirmado], requerido: true, nota: "número de pisos"}
+  - {id: Ap_p, unidad: m2, origen_permitido: [plano_acotado, usuario_confirmado], requerido: true,
+     nota: "área de la planta de cada piso p (P5: se evalúa cada planta)"}
+  - id: muros
+    requerido: true
+    nota: >-
+      lista; cada muro: {id, piso: 1|2, direccion: X|Y, L (m, incluye columnas), t (m, espesor efectivo sin
+      tarrajeo), confinado: bool, portante: bool, continuo_a_cimentacion: bool}. En el piso 2,
+      continuo_a_cimentacion = true solo si el muro está sobre un muro del piso 1 que llega a la cimentación.
+    origen_permitido: [plano_acotado, usuario_confirmado]
+  - id: t
+    nota: "espesor efectivo de cada muro (P4), en este orden de preferencia:"
+    origen_permitido:
+      - usuario_confirmado            # 1) el usuario lo da: espesor del ladrillo sin tarrajeo
+      - plano_acotado
+      - "cuestionario:tipo_ladrillo+aparejo → tabla:TAB-PE-ladrillos-tipicos"   # 2) si no lo da
+    si_origen_cuestionario: >-
+      el valor lleva origen "defecto" (esquema §4): el resultado se muestra como escenario condicionado
+      ("Si sus muros son de ladrillo {tipo} en {aparejo}, t = {t} m, entonces …").
+    tabla_pendiente: >-
+      TAB-PE-ladrillos-tipicos por crear (ficha técnica de fabricante muy usado en Perú). Candidatos ya en el
+      corpus, con medidas distintas: Aceros Arequipa (KK 18 huecos 0,23×0,13×0,09 m; publicar_datos "no")
+      y PUCP/SENCICO 2005 p. 91 (KK 10×14×24 cm; permisos por_confirmar).
+  - {id: zona, unidad: "-", origen_permitido: ["tabla:TAB-PE-E030-AnexoII"], requerido: true}
+  - {id: Z,  unidad: "-",  origen_permitido: ["tabla:E030-2026#Tabla1"], requerido: true}
+  - {id: U,  unidad: "-",  origen_permitido: ["tabla:E030-2026#Tabla7"], requerido: true, valor_alcance: 1.0}
+  - id: perfil_suelo
+    unidad: "-"
+    requerido: true
+    valores: [S0, S1, S2, S3, S4, S5]
+    origen_permitido: [estudio_suelos, "cuestionario:suelo (P3)"]
+    nota: "Si hay estudio de mecánica de suelos (EMS), manda su perfil. Si no, cuestionario_suelo (abajo)."
+  - {id: S,  unidad: "-",  origen_permitido: ["tabla:E030-2026#Tabla4"], requerido: true,
+     nota: "S2/S3 sin Vs30: mayor valor del intervalo (nota (*) de la Tabla N° 4). Es el valor que manda la norma, no un supuesto: el resultado es normal (cumple/no cumple), no condicionado — decisión de Sergio 29-nov."}
+
+cuestionario_suelo:   # P3, decisión de Sergio 29-nov. Preguntas SUGERIDAS por Claude, pendientes de revisión de Sergio.
+  base: "E.030-2026 Tabla N° 2 (perfiles S4 y S5), pasaje E030-2026#Tabla2"
+  respuestas: [si, "no", no_se]
+  preguntas:
+    - {id: Q1, senal: S5, texto: "¿Debajo de donde irán los cimientos hay relleno: desmonte, basura o tierra traída de otro lugar?"}
+    - {id: Q2, senal: S5, texto: "¿Al excavar alrededor de 1 m aparece agua, o el terreno es pantanoso o está cerca de un río, laguna, humedal o el mar?"}
+    - {id: Q3, senal: S5, texto: "¿El suelo es tierra negra con restos de plantas, o turba?"}
+    - {id: Q4, senal: S5, texto: "¿El lote está en ladera, al borde de una quebrada o junto a un talud o barranco?"}
+    - {id: Q5, senal: S4, texto: "¿El suelo es arcilla blanda (se marca fácil con el dedo, se pega al zapato) o arena fina suelta que se hunde al pisar?"}
+    - {id: Q6, senal: S4, texto: "¿Las casas vecinas tienen grietas por hundimiento, pisos hundidos o puertas que se traban?"}
+  decision:
+    - si: "alguna pregunta con senal S5 = si"
+      entonces: "derivar: necesita estudio de suelos (E.030 Tabla N° 2: se prohíbe construir sobre S5 sin estudio específico)"
+    - si: "alguna respuesta = si o no_se (y ninguna S5 = si)"
+      entonces: "S = valor S4 de la zona (Z3 1,30; Z2 1,70; Z1 2,40) → resultado condicionado; en Z4 → no_evaluable (requiere análisis de respuesta de sitio)"
+    - si: "todas = no"
+      entonces: "S = máximo del intervalo S3 de la zona (Z4 1,20; Z3 1,20; Z2 1,40; Z1 1,60) → resultado condicionado"
+  texto_supuesto: "Supuse un suelo {perfil} (S = {S}) según sus respuestas. Solo un estudio de suelos lo confirma."
+
+muro_cuenta_si: >-
+  portante = true, confinado = true (art. 20.1), continuo_a_cimentacion = true (art. 17b)
+  y L >= 1,20 m (art. 17c). Los demás muros se listan como "no cuentan" con el motivo.
+
+salidas: [cumple_requisito, no_cumple_requisito, no_evaluable, no_aplica]
+resultado_global: >-
+  cumple_requisito solo si X e Y cumplen en todos los pisos; no_cumple_requisito si alguna combinación
+  piso-dirección no cumple (se informa cuál y el déficit en m²); no_evaluable si algún bloqueo o entrada falta.
+  Si t o el perfil de suelo salieron de un cuestionario: condicionado (esquema §5), con el supuesto visible.
+severidad_si_no_cumple: alta
+
+texto_usuario:
+  cumple: >-
+    Se comprobó este requisito con estos datos: en cada dirección, el área de muros que cuentan
+    alcanza el mínimo de la Norma E.070 (art. 19.2b). Esto no significa que su casa cumpla la norma:
+    un ingeniero debe diseñarla.
+  no_cumple: >-
+    En el piso {piso}, dirección {dir}, faltan unos {deficit_m2} m² de muro (largo × espesor) para llegar al mínimo
+    de la Norma E.070 (art. 19.2b). Con poco muro en una dirección, la casa es débil ante un sismo en
+    esa dirección. Muestre este resultado al ingeniero: puede agregar muros, engrosarlos o usar placas
+    de concreto.
+  no_evaluable: "No puedo comprobar la cantidad de muros porque {motivo}."
+
+evidencias:
+  - "E070-2006#19.2b"
+  - "E070-2006#19.2a"
+  - "E070-2006#17"
+  - "E070-2006#3.13"
+  - "E030-2026#Tabla1"
+  - "E030-2026#Tabla4"
+  - "E030-2026#Tabla7"
+  - "E030-2026#Tabla2"
+
+pruebas_independientes:    # 04_reglas/pruebas/TC-PE-19.2b.yaml (autor: Sergio)
+  - TC-PE-19.2b-limite
+  - TC-PE-19.2b-encima
+  - TC-PE-19.2b-debajo
+  - TC-PE-19.2b-muro-corto
+  - TC-PE-19.2b-dato-ausente
+  - TC-PE-19.2b-suelo-S2-sin-Vs30
+  - TC-PE-19.2b-S4-Z4
+  - TC-PE-19.2b-cuestionario-todo-no
+  - TC-PE-19.2b-cuestionario-no-se
+  - TC-PE-19.2b-cuestionario-S5
+  - TC-PE-19.2b-unidad
+  - TC-PE-19.2b-cambio-pais
+  - TC-PE-19.2b-3-pisos
+
+interpretaciones_pendientes:   # decisiones de Sergio antes de aprobar
+  - id: P1
+    pregunta: >-
+      ¿Zona 4 bloquea esta regla? La fórmula usa el valor numérico de Z (0,45), así que no depende del
+      mapeo "zonas 2 y 3". La propuesta de Claude: 19.2b SÍ es evaluable en zona 4 (sin S4).
+      El bloqueo zona_4_sin_decision quedaría solo para reglas que citan "zonas 2 y 3" (19.1a, 19.2a, Tabla 2).
+    estado: decidida
+    decision: "Sergio 29-nov: no bloquea. Se quitó zona_4_sin_decision de esta regla (S4 en Z4 sigue bloqueado)."
+  - id: P2
+    pregunta: >-
+      ¿Qué muros cuentan? 19.2b dice "muros portantes (ver Artículo 17) a reforzar" (19.2a). La propuesta:
+      contar solo muros portantes confinados (20.1), continuos hasta la cimentación y con L ≥ 1,20 m.
+      En una vivienda confinada de 1–2 pisos se supone que todos los portantes están reforzados.
+    estado: decidida
+    decision: "Sergio 29-nov: propuesta aceptada; los muros discontinuos no cuentan."
+  - id: P3
+    pregunta: >-
+      Suelo desconocido: ¿no_evaluable (propuesta) o escenario condicionado con el peor S del rango
+      S1–S3 de esa zona, mostrando el supuesto?
+    estado: decidida
+    decision: >-
+      Sergio 29-nov: cuestionario + máximo de S3 (opción C). Preguntas sugeridas por Claude en
+      cuestionario_suelo; Sergio las revisa después. Agregado por Claude: la E.030-2026 tiene perfil S5
+      (suelos excepcionales) → las señales de S5 derivan a estudio de suelos.
+  - id: P4
+    pregunta: "Espesor t: ¿se pide al usuario el espesor sin tarrajeo, o se ofrecen valores típicos (soga 0,13 m / cabeza 0,23 m) que él confirma?"
+    estado: decidida
+    decision: >-
+      Sergio 29-nov: lo mejor es que el usuario dé t. Si no lo da: cuestionario (tipo de ladrillo, aparejo)
+      o ladrillo de ficha técnica muy usado en la región. Implementado en la entrada t; falta crear
+      TAB-PE-ladrillos-tipicos y elegir la ficha.
+  - id: P5
+    pregunta: "Vivienda de 2 pisos con plantas distintas: ¿bloquear (propuesta) o usar la planta del 1.er piso?"
+    estado: decidida
+    decision: >-
+      Sergio 29-nov: no bloquear. Se evalúan ambas plantas con el mismo criterio; en el 2.º piso solo cuentan
+      los muros con continuidad con el 1.º. Lectura aplicada por Claude, a confirmar: N = número total de
+      pisos (2) también en la planta del 2.º piso, porque 19.2b define N como "el número de pisos del edificio".
+
+revision: {estado: aprobada, revisor: Sergio, fecha: 2026-11-29, motivo: "aprobada por Sergio 29-nov: 12/12 evidencias y pasajes aprobados; 13 pruebas independientes coinciden (motor/correr_pruebas.py). N = 2 en ambos pisos quedó confirmado en sus pruebas. Observaciones: las 6 preguntas de suelo siguen siendo sugerencia de Claude; TAB-PE-ladrillos-tipicos no existe aún, así que t por cuestionario no está disponible (sin t → no_evaluable)"}
+publicacion: {afirmacion_normativa_permitida: true}   # solo con pasajes aprobados; nunca "su casa cumple"
+generado_por: {borrador: claude-opus, fecha: 2026-11-29, aprobado_por: Sergio}

@@ -1,0 +1,462 @@
+<title>Vivienda 12 × 10 — columnetas</title>
+<style>
+  /* Layout: herramienta de una pantalla. Panel de lectura a la izquierda (abajo en celular) y escenario 3D/planta. */
+  :root {
+    --bg:#eef0ee; --surface:#ffffff; --ink:#1c2321; --mut:#5c6662; --line:#d5dad7;
+    --accent:#2a6f97; --ok:#1d7a3a; --bad:#b3261e; --new:#e08a00; --col:#a51d1d; --viga:#5b6b7a;
+    --paper:#ffffff; --muro:#9c958a; --solera:#bdbdbd; --pano:#f4f3ee; --panoMal:#f8d9d4; --vig:#b9b2a3;
+    --vid:#3a7bbf; --madera:#8b5a2b; --focus:#005fcc;
+    --f-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#151a19; --surface:#1e2524; --ink:#e7ecea; --mut:#a3aeaa; --line:#34403d;
+    --accent:#6fb2d8; --ok:#5cc27e; --bad:#ff8a80; --paper:#1b2120; --muro:#8a847a; --solera:#5d6361;
+    --pano:#232a29; --panoMal:#4a2723; --vig:#4d5552; --vid:#7fb4e6; --madera:#c08b57; --focus:#8ab4ff; color-scheme:dark } }
+  :root[data-theme="dark"] {
+    --bg:#151a19; --surface:#1e2524; --ink:#e7ecea; --mut:#a3aeaa; --line:#34403d;
+    --accent:#6fb2d8; --ok:#5cc27e; --bad:#ff8a80; --paper:#1b2120; --muro:#8a847a; --solera:#5d6361;
+    --pano:#232a29; --panoMal:#4a2723; --vig:#4d5552; --vid:#7fb4e6; --madera:#c08b57; --focus:#8ab4ff; color-scheme:dark }
+  html, body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--ink); font:14px/1.45 var(--f-ui); display:grid; grid-template-columns:min(400px, 42vw) 1fr; overflow:hidden; }
+  #p { grid-column:1; grid-row:1; overflow:auto; background:var(--surface); border-right:1px solid var(--line); min-width:0; }
+  #stage { grid-column:2; grid-row:1; position:relative; min-width:0; min-height:0; background:var(--paper); }
+  @media (max-width: 820px) {
+    body { grid-template-columns:1fr; grid-template-rows:minmax(260px, 50%) 1fr; }
+    #stage { grid-column:1; grid-row:1; } #p { grid-column:1; grid-row:2; border-right:0; border-top:1px solid var(--line); }
+  }
+  #c, #plan { position:absolute; inset:0; width:100%; height:100%; }
+  #c canvas { display:block; }
+  .hd { position:sticky; top:0; z-index:2; background:var(--surface); border-bottom:1px solid var(--line);
+        display:grid; gap:8px; padding-block:12px; padding-inline:16px; }
+  .bd { display:grid; gap:14px; padding-block:14px 24px; padding-inline:16px; }
+  h1 { font-size:16px; margin:0; text-wrap:balance; }
+  h2 { font-size:12px; margin:0 0 6px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
+  .fila { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .fila .et { font-size:12px; color:var(--mut); min-width:56px; }
+  button { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:6px;
+           padding:6px 10px; min-height:36px; cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  label { font-size:12px; color:var(--mut); display:inline-flex; gap:4px; align-items:center; }
+  .res { border:1px solid var(--line); border-radius:8px; padding:10px 12px; display:grid; gap:4px; }
+  .res .t { font-weight:700; }
+  .pill { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px; border:1px solid currentColor; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .mut { color:var(--mut); }
+  .tbl { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:12px; font-variant-numeric:tabular-nums; }
+  td, th { border-bottom:1px solid var(--line); padding:4px 5px; text-align:left; }
+  th { color:var(--mut); font-weight:600; }
+  td.n, th.n { text-align:right; }
+  .ley { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--mut); }
+  .ley i { display:inline-block; width:11px; height:11px; margin-right:4px; vertical-align:-1px; border:1px solid var(--ink); }
+  details { border-top:1px solid var(--line); padding-top:8px; }
+  summary { cursor:pointer; font-weight:600; }
+  ul { margin:4px 0 0; padding-left:18px; }
+  .aviso { font-size:12px; padding:6px 8px; border-radius:6px; background:var(--bg); }
+  .aviso.fuerte { border:1px solid var(--bad); color:var(--bad); }
+  .nr { font-size:12px; display:grid; gap:8px; margin-top:6px; }
+  .nr h3 { font-size:11px; margin:6px 0 0; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
+  .nr p { margin:0; } .nr .src { color:var(--mut); }
+  .nr .ap { color:var(--accent); font-weight:600; }
+  .nr .apl { display:block; margin-top:2px; padding-left:8px; border-left:3px solid var(--line); }
+  .lbl { font:600 12px var(--f-ui); color:#1c2321; background:#ffffffd9; padding:1px 5px; border-radius:4px; white-space:nowrap; }
+  .lbl.bad { color:#fff; background:#b3261e; }
+  .solo-et .lbl:not(.bad) { display:none; }
+  #ayuda { position:absolute; right:10px; bottom:8px; font-size:11px; color:var(--mut); background:var(--surface); padding:2px 6px; border-radius:4px; opacity:.9; }
+  #err { position:absolute; inset:auto 10px 10px 10px; display:none; }
+  /* planta SVG */
+  #plan { display:none; }
+  #plan .muro { fill:var(--muro); } #plan .alf { fill:var(--paper); stroke:var(--mut); stroke-width:.01; }
+  #plan .vid { stroke:var(--vid); stroke-width:.025; } #plan .hoja { stroke:var(--madera); stroke-width:.04; }
+  #plan .arco { fill:none; stroke:var(--madera); stroke-width:1; vector-effect:non-scaling-stroke; stroke-dasharray:4 3; }
+  #plan .arriba { stroke:var(--ink); stroke-width:1; vector-effect:non-scaling-stroke; stroke-dasharray:6 4; }
+  #plan .arribaV { fill:none; stroke:var(--viga); stroke-width:1.5; vector-effect:non-scaling-stroke; stroke-dasharray:8 4; }
+  #plan .col { fill:var(--col); } #plan .col.nueva { fill:var(--new); stroke:var(--ink); stroke-width:.015; }
+  #plan .solera { fill:var(--solera); } #plan .dintel { fill:var(--accent); } #plan .viga { fill:var(--viga); }
+  #plan .pano { fill:var(--pano); stroke:var(--line); stroke-width:.01; }
+  #plan .pano.mal { fill:var(--panoMal); stroke:var(--bad); stroke-width:1; vector-effect:non-scaling-stroke; stroke-dasharray:6 3; }
+  #plan .vig { stroke:var(--vig); stroke-width:.025; }
+  #plan .cota { stroke:var(--mut); stroke-width:1; vector-effect:non-scaling-stroke; }
+  #plan .falla { fill:var(--bad); opacity:.85; }
+  #plan .abierto { stroke:var(--bad); stroke-width:3; vector-effect:non-scaling-stroke; stroke-dasharray:6 4; }
+  #plan text { font-family:var(--f-ui); text-anchor:middle; dominant-baseline:middle; fill:var(--ink); }
+  #plan .tr { font-size:.28px; font-weight:600; } #plan .tp { font-size:.2px; fill:var(--mut); }
+  #plan .malt { fill:var(--bad); font-weight:700; } #plan .td { font-size:.14px; fill:var(--accent); font-weight:700; }
+  #plan .tv { font-size:.18px; fill:var(--viga); font-weight:700; } #plan .tc { font-size:.2px; fill:var(--mut); }
+  #plan .tf { font-size:.2px; fill:var(--bad); font-weight:700; }
+  #plan.solo-et .tr { display:none; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+
+<div id="stage">
+  <div id="c" aria-hidden="true"></div>
+  <svg id="plan" role="img" aria-label="Planta de la vivienda" viewBox="-1.4 -1.6 14.8 12.7" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="ayuda">Arrastra para girar · rueda o pellizco para acercar</div>
+  <div id="err" class="aviso fuerte" role="alert">No se pudo iniciar el 3D en este equipo. Usa las vistas en planta.</div>
+</div>
+
+<aside id="p">
+  <div class="hd">
+    <h1>Vivienda 12 × 10 m · columnetas y muros</h1>
+    <div class="fila" role="group" aria-label="Esquema"><span class="et">Esquema</span>
+      <button id="b-o" aria-pressed="false">Original</button><button id="b-p" aria-pressed="true">Propuesto</button></div>
+    <div class="fila" role="group" aria-label="Vista"><span class="et">Vista</span>
+      <button id="v-3d" aria-pressed="true">3D</button><button id="v-media" aria-pressed="false">Planta media</button><button id="v-techo" aria-pressed="false">Planta de techo</button></div>
+    <div class="fila"><span class="et">Zoom</span>
+      <button id="z-mas" aria-label="Acercar">+</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-rst">Restablecer vista</button>
+      <label><input type="checkbox" id="etq" checked> Nombres</label></div>
+  </div>
+  <div class="bd">
+    <section><div id="resumen" class="res" role="status"></div></section>
+    <section><h2>Supuestos</h2><div id="sup" class="mut" style="font-size:12px"></div></section>
+    <section><h2>Separación de columnetas</h2><div id="sep"></div></section>
+    <section><h2>Densidad de muros</h2><div id="dens" class="tbl"></div></section>
+    <section><h2>Diafragma: anillos cerrados</h2><div id="diaf"></div></section>
+    <section id="cambios"></section>
+    <section><h2>Leyenda</h2><div id="ley" class="ley"></div></section>
+    <section><h2>Normas para columnetas</h2><div id="aviso-normas" class="aviso"></div><div id="normas"></div></section>
+  </div>
+</aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const D = /*DATOS*/;
+const H = D.H, T = D.T, VS = D.solera[1], PH = 2.10, SILL = 0.90;   // solera, alto de puerta, alféizar
+const R = D.revision, S = R.supuestos;
+const $ = id => document.getElementById(id);
+const fmt = v => v.toFixed(2).replace('.', ',');
+const cm = a => a.map(v => Math.round(v * 100)).join(' × ') + ' cm';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const estado = { k: 'p', vista: '3d' };
+const ORIG = new Set(D.col_orig.map(([x, y]) => x + ',' + y));        // claves por coordenada (no por sección)
+const esNueva = (x, y) => !ORIG.has(x + ',' + y);
+const fallasDe = k => (k === 'o' ? R.original : R.propuesto).separaciones.filter(s => s.PE === 'falla' || s.CO === 'falla');
+const MUROS_TODOS = D.muros.concat(D.muros_nuevos);
+const tramoXY = s => { const m = MUROS_TODOS.find(w => w[0] === s.muro), hor = m[2] === m[4];
+  return hor ? [s.desde, m[2], s.hasta, m[2]] : [m[1], s.desde, m[1], s.hasta]; };
+
+// ---------------- 3D ----------------
+const stage = $('stage'), el = $('c');
+let ren = null, lr, scene, cam, ctl, grupos;
+const CAM0 = [9, 15, 15];
+try {
+  ren = new THREE.WebGLRenderer({ antialias: true });
+  ren.setPixelRatio(Math.min(devicePixelRatio, 2)); el.appendChild(ren.domElement);
+  lr = new CSS2DRenderer(); lr.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none'; el.appendChild(lr.domElement);
+  scene = new THREE.Scene();
+  cam = new THREE.PerspectiveCamera(40, 1, 0.1, 200); cam.position.set(...CAM0);
+  ctl = new OrbitControls(cam, ren.domElement); ctl.target.set(0, 0, 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x888877, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(8, 20, 6); scene.add(sun);
+} catch (e) { ren = null; $('err').style.display = 'block'; }
+const fondo = () => { if (scene) scene.background = new THREE.Color(css('--paper') || '#ffffff'); };
+fondo(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fondo);
+function resize() {
+  if (!ren) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  ren.setSize(w, h); lr.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+const P = (x, y) => [x - 6, y - 5];
+const M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
+const mat = ren && { muro: M(0xd8d2c4), viga: M(0x9a9a9a), vigaE: M(0x5b6b7a), col: M(0xa51d1d), nueva: M(0xe08a00), piso: M(0xe9e6dc),
+  puerta: M(0x8b5a2b), vidrio: new THREE.MeshStandardMaterial({ color: 0x88bbdd, transparent: true, opacity: 0.45 }),
+  falla: new THREE.MeshBasicMaterial({ color: 0xb3261e }) };
+function caja(g, m, x0, y0, x1, y1, z0, z1, w = T) {
+  const L = Math.hypot(x1 - x0, y1 - y0), hor = y0 === y1;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(hor ? L : w, z1 - z0, hor ? w : L), m);
+  const [cx, cz] = P((x0 + x1) / 2, (y0 + y1) / 2); b.position.set(cx, (z0 + z1) / 2, cz); g.add(b); return b;
+}
+function etiqueta(g, txt, x, y, z, cls = 'lbl') {
+  const d = document.createElement('div'); d.className = cls; d.textContent = txt;
+  const o = new CSS2DObject(d); const [a, c] = P(x, y); o.position.set(a, z, c); g.add(o);
+}
+const CUARTOS = prop => [['Dormitorio 1', 1.65, 1.9], ['Dormitorio 2', 7.2, 1.9], ['Cocina', 10.4, 1.6], ['Sala', 2.15, 6.3],
+  ['Estar-comedor', 8.2, 7.0], ...(prop ? [['Baño', 4.47, 0.95], ['Pasillo', 4.47, 2.9]] : [['Pasillo', 4.47, 1.9]])];
+function construir(prop) {
+  const g = new THREE.Group();
+  for (const [id, x0, y0, x1, y1] of prop ? MUROS_TODOS : D.muros) {
+    const hor = y0 === y1, a0 = hor ? x0 : y0, a1 = hor ? x1 : y1, c = hor ? y0 : x0;
+    const pt = a => hor ? [a, c] : [c, a];
+    const vanos = D.ventanas.filter(v => v[0] === id).map(v => [v[1], v[2], 'v'])
+      .concat(prop ? D.puertas.filter(v => v[0] === id).map(v => [v[1], v[2], 'p']) : []).sort((a, b) => a[0] - b[0]);
+    let a = a0;
+    for (const [va, vb, tipo] of vanos.concat([[a1, a1, 'fin']])) {
+      if (va > a) caja(g, mat.muro, ...pt(a), ...pt(va), 0, H);
+      if (tipo === 'v') { caja(g, mat.muro, ...pt(va), ...pt(vb), 0, SILL); caja(g, mat.muro, ...pt(va), ...pt(vb), PH, H);
+                          caja(g, mat.vidrio, ...pt(va), ...pt(vb), SILL, PH, 0.03); }
+      if (tipo === 'p') { caja(g, mat.muro, ...pt(va), ...pt(vb), PH, H); caja(g, mat.puerta, ...pt(va), ...pt(vb), 0, PH - 0.02, 0.04);
+                          const [mx, my] = pt((va + vb) / 2); etiqueta(g, `puerta ${fmt(vb - va)}`, mx, my, PH + 0.5); }
+      a = Math.max(a, vb);
+    }
+    caja(g, mat.viga, x0, y0, x1, y1, H, H + VS, T + 0.01);
+  }
+  if (prop) for (const [, x0, y0, x1, y1] of D.vigas_amarre) caja(g, mat.vigaE, x0, y0, x1, y1, H, H + VS, T + 0.01);
+  if (prop) for (const [, x0, y0, x1, y1] of D.vigas) caja(g, mat.vigaE, x0, y0, x1, y1, H + VS - D.viga[1], H + VS + 0.005, D.viga[0]);
+  for (const [x, y, bx, by] of prop ? D.col_prop : D.col_orig) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(bx, H + VS + 0.02, by), esNueva(x, y) ? mat.nueva : mat.col);
+    const [cx, cz] = P(x, y); b.position.set(cx, (H + VS) / 2, cz); g.add(b);
+  }
+  for (const s of fallasDe(prop ? 'p' : 'o')) {
+    const [x0, y0, x1, y1] = tramoXY(s);
+    caja(g, mat.falla, x0, y0, x1, y1, H + VS, H + VS + 0.08, T + 0.12);
+    etiqueta(g, `${fmt(s.L)} m` + (s.sin_columna_en.length ? ' · sin columna' : ''), (x0 + x1) / 2, (y0 + y1) / 2, H + 0.9, 'lbl bad');
+  }
+  for (const [t, x, y] of CUARTOS(prop)) etiqueta(g, t, x, y, 0.3);
+  return g;
+}
+if (ren) {
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(13, 11), mat.piso); piso.rotation.x = -Math.PI / 2; scene.add(piso);
+  grupos = { o: construir(false), p: construir(true) };
+  for (const g of Object.values(grupos)) scene.add(g);
+  resize();
+}
+const bucle = on => ren && ren.setAnimationLoop(on ? () => { ctl.update(); ren.render(scene, cam); lr.render(scene, cam); } : null);
+
+// ---------------- Planta (SVG, metros, y hacia abajo) ----------------
+const LADO = { 'inf': -1, 'dorm1-der': -1, 'dorm2-izq': 1, 'cocina-inf': -1, 'sala-der': -1, 'bano-inf': -1 };
+// Paños de losa: [x0, y0, x1, y1, dirección de viguetas]. Dirección sugerida (luz corta); la define el ingeniero.
+const PANOS = { p: D.panos.propuesto, o: D.panos.original };   // fuente: revisar.py
+const LUZ_MAX = 4.50;   // ponytail: umbral visual de revisión de luz de vigueta, no es requisito normativo
+const VB0 = [-1.4, -1.6, 14.8, 12.7]; let vb = [...VB0];
+function dibujarPlanta() {
+  const sv = $('plan'), ver = estado.vista !== '3d';
+  sv.style.display = ver ? 'block' : 'none'; el.style.display = ver ? 'none' : 'block';
+  $('ayuda').textContent = ver ? 'Usa + y − para acercar' : 'Arrastra para girar · rueda o pellizco para acercar';
+  bucle(!ver);
+  if (!ver) return;
+  sv.setAttribute('viewBox', vb.join(' '));
+  const prop = estado.k === 'p', techo = estado.vista === 'techo';
+  const muros = prop ? MUROS_TODOS : D.muros, cols = prop ? D.col_prop : D.col_orig;
+  const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
+  const ln = (x0, y0, x1, y1, c) => `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="${c}"/>`;
+  const tx = (x, y, t, c = 'tc') => `<text x="${x}" y="${y}" class="${c}">${t}</text>`;
+  const tira = (hor, c, a, b, w, cls) => hor ? r(a, c - w / 2, b - a, w, cls) : r(c - w / 2, a, w, b - a, cls);
+  let h = '';
+  if (techo) for (const [x0, y0, x1, y1, d] of PANOS[estado.k]) {
+    const luz = d === 'X' ? x1 - x0 : y1 - y0, mal = luz > LUZ_MAX;
+    h += r(x0, y0, x1 - x0, y1 - y0, mal ? 'pano mal' : 'pano');
+    for (let v = (d === 'X' ? y0 : x0) + 0.40; v < (d === 'X' ? y1 : x1) - 0.1; v += 0.40)
+      h += d === 'X' ? ln(x0 + 0.06, v, x1 - 0.06, v, 'vig') : ln(v, y0 + 0.06, v, y1 - 0.06, 'vig');
+    h += tx((x0 + x1) / 2, (y0 + y1) / 2 - 0.12, `viguetas ${d === 'X' ? '↔' : '↕'} @ 0,40`, 'tp') +
+         tx((x0 + x1) / 2, (y0 + y1) / 2 + 0.22, `luz ${fmt(luz)} m${mal ? ' · revisar' : ''}`, mal ? 'tp malt' : 'tp');
+  }
+  for (const [id, x0, y0, x1, y1] of muros) {
+    const hor = y0 === y1, a0 = hor ? x0 : y0, a1 = hor ? x1 : y1, c = hor ? y0 : x0;
+    const P2 = (a, o = 0) => hor ? [a, c + o] : [c + o, a];
+    const vanos = D.ventanas.filter(v => v[0] === id).map(v => [v[1], v[2], 'v'])
+      .concat(prop ? D.puertas.filter(v => v[0] === id).map(v => [v[1], v[2], 'p']) : []).sort((a, b) => a[0] - b[0]);
+    if (techo) {
+      h += tira(hor, c, a0, a1, T, 'solera');
+      for (const [va, vb2] of vanos) { h += tira(hor, c, va, vb2, T, 'dintel'); const [mx, my] = P2((va + vb2) / 2, -0.28); h += tx(mx, my + 0.08, 'DINTEL', 'td'); }
+      continue;
+    }
+    let a = a0;
+    for (const [va, vb2, t] of vanos.concat([[a1, a1, 'fin']])) {
+      if (va > a) h += tira(hor, c, a, va, T, 'muro');
+      if (t === 'v') h += tira(hor, c, va, vb2, T, 'alf') + ln(...P2(va, -0.025), ...P2(vb2, -0.025), 'vid') + ln(...P2(va, 0.025), ...P2(vb2, 0.025), 'vid');
+      if (t === 'p') { const s = LADO[id] || 1, w = vb2 - va, [hx, hy] = P2(va), [ex, ey] = P2(va, s * w), [fx, fy] = P2(vb2);
+                       h += ln(hx, hy, ex, ey, 'hoja') + `<path d="M ${ex} ${ey} A ${w} ${w} 0 0 ${(hor ? s > 0 : s < 0) ? 0 : 1} ${fx} ${fy}" class="arco"/>`; }
+      if (t !== 'fin') h += ln(...P2(va, 0.10), ...P2(vb2, 0.10), 'arriba') + ln(...P2(va, -0.10), ...P2(vb2, -0.10), 'arriba');
+      a = Math.max(a, vb2);
+    }
+  }
+  if (prop) for (const [, x0, y0, x1, y1] of D.vigas) {
+    const hor = y0 === y1, c = hor ? y0 : x0;
+    h += tira(hor, c, hor ? x0 : y0, hor ? x1 : y1, D.viga[0], techo ? 'viga' : 'arribaV');
+    h += tx(...(hor ? [(x0 + x1) / 2 + 1.6, y0 - 0.2] : [x0 + 0.25, (y0 + y1) / 2 + 1.6]), `V ${cm(D.viga)}`, 'tv');
+  }
+  if (prop) for (const [, x0, y0, x1, y1] of D.vigas_amarre) {
+    const hor = y0 === y1, c = hor ? y0 : x0;
+    h += tira(hor, c, hor ? x0 : y0, hor ? x1 : y1, T, techo ? 'viga' : 'arribaV');
+    if (techo) h += tx(...(hor ? [(x0 + x1) / 2, y0 + 0.3] : [x0 + 0.45, (y0 + y1) / 2]), `VA ${cm(D.solera)}`, 'tv');
+  }
+  for (const b of (prop ? R.propuesto : R.original).diafragma) {          // bordes de losa sin muro ni viga (anillo abierto)
+    const hor = b.eje === 'X', L = b.hasta - b.desde;
+    h += hor ? ln(b.desde, b.coord, b.hasta, b.coord, 'abierto') : ln(b.coord, b.desde, b.coord, b.hasta, 'abierto');
+    if (techo && L >= 0.5) h += tx(...(hor ? [(b.desde + b.hasta) / 2, b.coord + 0.3] : [b.coord + 0.35, (b.desde + b.hasta) / 2]), 'sin viga', 'tf');
+  }
+  for (const [x, y, bx, by] of cols) h += r(x - bx / 2, y - by / 2, bx, by, esNueva(x, y) ? 'col nueva' : 'col');
+  for (const s of fallasDe(estado.k)) {                                  // tramos que fallan, en las dos plantas
+    const [x0, y0, x1, y1] = tramoXY(s), hor = y0 === y1, c = hor ? y0 : x0, o = 0.22;
+    h += tira(hor, c + (c > 5 ? o : -o), hor ? x0 : y0, hor ? x1 : y1, 0.09, 'falla');
+    h += tx(...(hor ? [(x0 + x1) / 2, c + (c > 5 ? 0.5 : -0.45)] : [c + (c > 5 ? 0.55 : -0.5), (y0 + y1) / 2]), `${fmt(s.L)} m`, 'tf');
+  }
+  if (!techo) for (const [t, x, y] of CUARTOS(prop)) h += tx(x, y, t, 'tr');
+  const xs = [...new Set(cols.filter(c => c[1] === 0).map(c => c[0]))].sort((a, b) => a - b);
+  const ys = [...new Set(cols.filter(c => c[0] === 0).map(c => c[1]))].sort((a, b) => a - b);
+  xs.forEach((x, i) => { h += ln(x, -0.75, x, -0.35, 'cota'); if (i) h += tx((xs[i - 1] + x) / 2, -0.9, fmt(x - xs[i - 1])); });
+  ys.forEach((y, i) => { h += ln(-0.75, y, -0.35, y, 'cota'); if (i) h += `<text x="-0.95" y="${(ys[i - 1] + y) / 2}" class="tc" transform="rotate(-90 -0.95 ${(ys[i - 1] + y) / 2})">${fmt(y - ys[i - 1])}</text>`; });
+  h += ln(xs[0], -0.55, xs.at(-1), -0.55, 'cota') + ln(-0.55, ys[0], -0.55, ys.at(-1), 'cota');
+  h += tx(6, -1.35, 'Cotas a ejes de columnetas (m) · total 12,00 × 10,00');
+  sv.innerHTML = h;
+  sv.setAttribute('aria-label', (techo ? 'Planta de techo: soleras, dinteles, vigas y viguetas' : 'Planta a media altura: muros, columnetas y vanos')
+    + ` del esquema ${prop ? 'propuesto' : 'original'}`);
+}
+
+// ---------------- Panel ----------------
+const NUM = { o: 'Original', p: 'Propuesto' };
+function leyenda() {
+  const it = (c, t) => `<span><i style="background:var(${c})"></i>${t}</span>`;
+  let h = it('--col', 'columneta existente') + (estado.k === 'p' ? it('--new', 'columneta nueva') + it('--viga', 'viga') : '') + it('--bad', 'tramo que falla');
+  if (estado.vista === 'media') h += it('--muro', 'muro cortado') + '<span>línea discontinua: dintel o viga sobre el corte</span>';
+  if (estado.vista !== '3d') h += '<span style="color:var(--bad)">- - - borde de losa sin viga</span>';
+  if (estado.vista === 'techo') h += it('--solera', 'solera') + it('--accent', 'dintel') + it('--panoMal', 'luz de vigueta > 4,50 m (umbral visual de revisión, no normativo)');
+  $('ley').innerHTML = h;
+}
+function panel() {
+  const k = estado.k, r = k === 'o' ? R.original : R.propuesto, L = R.limites_m;
+  const f = fallasDe(k), pe = r.densidad.PE, co = r.densidad.CO;
+  const okPE = pe.estado.startsWith('cumple'), okCO = Object.values(co).every(x => x.estado.startsWith('cumple'));
+  const pill = (ok, t) => `<span class="pill ${ok ? 'ok' : 'bad'}">${t}</span>`;
+  $('resumen').innerHTML = `<div class="t">${NUM[k]} · pre-chequeo</div>
+    <div>Separación: ${pill(!f.length, `${f.length} de ${r.separaciones.length} tramos con falla`)}</div>
+    <div>Diafragma: ${pill(!r.diafragma.length, r.diafragma.length ? `${r.diafragma.length} bordes de losa sin viga` : 'anillos cerrados')} <span class="mut" style="font-size:12px">(regla en borrador)</span></div>
+    <div>Densidad Perú ${pill(okPE, okPE ? 'cumple lo evaluado' : 'no cumple')} · Colombia ${pill(okCO, okCO ? 'cumple lo evaluado' : 'no cumple')}</div>
+    ${k === 'p' ? '<div class="mut">Pórtico del estar-comedor (vigas y columna aislada) pendiente de diseño por el ingeniero.</div>' : ''}
+    <div class="mut" style="font-size:12px">No reemplaza el diseño ni la firma de un ingeniero.</div>`;
+  $('sep').innerHTML = `<p class="mut" style="margin:0 0 6px;font-size:12px">Máximo entre columnetas: Perú ${fmt(L.PE)} m (E.070 20.1b) · Colombia ${fmt(L.CO)} m (NSR-10 E.4.3.3).</p>` +
+    (f.length ? `<div class="tbl"><table><tr><th>Muro</th><th>Tramo (m)</th><th class="n">L (m)</th><th>PE</th><th>CO</th></tr>` +
+      f.map(s => `<tr><td>${s.muro}</td><td>${fmt(s.desde)}–${fmt(s.hasta)}</td><td class="n">${fmt(s.L)}${s.sin_columna_en.length ? ' *' : ''}</td>` +
+        `<td class="${s.PE === 'ok' ? 'ok' : 'bad'}">${s.PE}</td><td class="${s.CO === 'ok' ? 'ok' : 'bad'}">${s.CO}</td></tr>`).join('') +
+      `</table></div><p class="mut" style="margin:4px 0 0;font-size:12px">* extremo sin columneta (esquina o borde libre). En el dibujo se marcan en rojo.</p>`
+      : `<p class="ok" style="margin:0">Sin fallas de separación en los ${r.separaciones.length} tramos evaluados.</p>`);
+  const est = ok => `<td class="${ok ? 'ok' : 'bad'}">${ok ? 'cumple' : 'no cumple'}</td>`;
+  let d = `<table><tr><th>Comprobación</th><th>Dir.</th><th class="n">Disponible</th><th class="n">Requerido</th><th>Estado</th></tr>`;
+  for (const dir of ['X', 'Y']) { const v = pe.detalle['piso1' + dir][0];
+    d += `<tr><td>${dir === 'X' ? 'PE E.070 19.2b (ΣLt/Ap)' : ''}</td><td>${dir}</td><td class="n">${v.toFixed(4)}</td><td class="n">${pe.requerido.toFixed(4)}</td>${est(v >= pe.requerido)}</tr>`; }
+  for (const [cub, rr] of Object.entries(co)) for (const dir of ['X', 'Y']) { const [Lm, Lmin] = rr.detalle['nivel1' + dir];
+    d += `<tr><td>${dir === 'X' ? `CO E.3.6.4, ${cub === 'liviana' ? 'cubierta liviana' : 'losa'} (m)` : ''}</td><td>${dir}</td><td class="n">${fmt(Lm)}</td><td class="n">${fmt(Lmin)}</td>${est(Lm >= Lmin)}</tr>`; }
+  $('dens').innerHTML = d + `</table><p class="mut" style="margin:4px 0 0;font-size:12px">1 piso, Ap = 120 m². Perú: razón sin unidades; Colombia: longitud de muro en metros.</p>`;
+  const dg = r.diafragma;
+  $('diaf').innerHTML = `<p class="mut" style="margin:0 0 6px;font-size:12px">Cada borde de losa debe apoyar en un muro con solera o en una viga
+    (NSR-10 E.4.4.3; E.070 14.1–14.2). Reglas en borrador, pendientes de aprobación.</p>` +
+    (dg.length ? `<div class="tbl"><table><tr><th>Borde</th><th>Tramo (m)</th><th class="n">L (m)</th></tr>` +
+      dg.map(b => `<tr><td>${b.eje === 'X' ? 'y' : 'x'} = ${fmt(b.coord)}</td><td>${b.eje === 'X' ? 'x' : 'y'} ${fmt(b.desde)}–${fmt(b.hasta)}</td>` +
+        `<td class="n bad">${fmt(b.L)}${b.L < 0.1 ? ' *' : ''}</td></tr>`).join('') + `</table></div>` +
+      (dg.some(b => b.L < 0.1) ? `<p class="mut" style="margin:4px 0 0;font-size:12px">* desfase entre ejes leídos de la imagen (3,80 y 3,85): confirmar la cota.</p>` : '')
+      : `<p class="ok" style="margin:0">Todos los bordes de losa apoyan en muro o viga.</p>`);
+  $('cambios').innerHTML = k === 'p' ? `<h2>Cambios propuestos</h2>
+    <details><summary>Secciones de concreto</summary><ul>
+      <li>Columnetas ${cm(S.columneta_m)}, alineadas con su muro y en los ejes de la grilla</li><li>Solera ${cm(D.solera)}</li>
+      <li>Vigas del estar ${cm(S.viga_m)} en y = 6,30 y x = 8,75; columna del cruce ${cm(S.col_aislada_m)}</li>
+      <li>Vigas de amarre ${cm(D.solera)} sin muro debajo, que cierran los anillos: y = 3,80 (x 4,30–5,65) y x = 4,30 (y 8,80–10,00)</li>
+      <li>Eje y = 3,85 leído de la imagen unificado en 3,80</li>
+      <li>Paños de losa de 4,45 × 3,70 m como máximo</li></ul></details>
+    <details><summary>Baño</summary><p style="margin:4px 0 0">2,35 × 1,90 m a ejes al fondo del pasillo, puerta de 0,70 m. Ventilación por definir.</p></details>
+    <details><summary>Puertas (${D.puertas.length})</summary><ul>${D.puertas.map(p => `<li>${p[3]}</li>`).join('')}</ul></details>` : '';
+  $('aviso-normas').className = k === 'o' ? 'aviso fuerte' : 'aviso';
+  $('aviso-normas').textContent = 'Las líneas "En este plano" describen el esquema Propuesto.' + (k === 'o' ? ' Estás viendo el Original.' : '');
+  if (grupos) for (const [kk, g] of Object.entries(grupos)) g.traverse(o => o.visible = kk === k);   // CSS2D mira su propio visible
+  leyenda();
+}
+$('sup').innerHTML = `${S.pisos} piso · h = ${fmt(S.h_m)} m entre cimiento y solera · muro t = ${fmt(S.t_m)} m · Perú: ${S.PE} · Colombia: ${S.CO}.
+  <details><summary>Más detalle</summary><p style="margin:4px 0 0">Medidas a ejes leídas de la imagen del plano (±5 cm). Ingreso por el muro inferior.
+  Densidad con losa de concreto y con cubierta liviana. Pre-chequeo: no reemplaza al ingeniero.</p></details>`;
+
+// Normas: [numeral, página, aprobado?, qué dice (resumen fiel), argumento técnico, aplicación en el esquema Propuesto]
+const NORMAS = {
+  'Perú — E.070-2006 (albañilería confinada)': {
+    'Separación': [
+      ['20.1b', 'p. 33–34', 1, 'Distancia máxima centro a centro entre columnas de confinamiento: dos veces la distancia entre los elementos horizontales de refuerzo, y no mayor que 5 m.',
+       'Con paños de proporción ≤ 2:1 y el espesor de 19.1a, la norma exime de diseñar la albañilería ante acciones sísmicas perpendiculares a su plano (lo dice el mismo 20.1b). El marco controla la grieta diagonal y sostiene el paño fuera del plano.',
+       'h = 2,40 m → máx. 4,80 m. Ningún tramo la supera.'],
+      ['19.1a', 'p. 32–33', 1, 'Espesor efectivo mínimo t ≥ h/20 en zonas sísmicas 2 y 3 (h = altura libre entre arriostres horizontales).',
+       'Limita la esbeltez del paño entre cimiento y solera; con la separación de 20.1b define el tamaño del paño confinado.',
+       't = 0,12 m = 2,40/20: cumple justo.'],
+    ],
+    'Localización': [
+      ['20.1a', 'p. 33–34', 1, 'Muro portante confinado: enmarcado en sus cuatro lados por columnas y vigas soleras; en el 1.er piso la cimentación cuenta como confinamiento horizontal.',
+       'Un paño con un borde libre pierde la acción de marco: se agrieta y vuelca sin control. Por eso hay columneta en cada extremo, esquina, encuentro de muros y borde de vano de un tramo que se quiere contar.',
+       'Se agregaron las esquinas inferiores y las jambas de puertas y ventanas.'],
+      ['19.2a', 'p. 33', 1, 'En zonas 2 y 3 se refuerza todo muro portante que lleve el 10 % o más de la fuerza sísmica, y los muros perimetrales de cierre.',
+       'El perímetro aporta la mayor rigidez torsional; un cierre sin confinar es el primero en volcar.',
+       'Todo el perímetro queda confinado (antes: 12 m inferiores y 6,65 m del derecho sin columnas).'],
+      ['17b, 17c', 'p. 30', 1, 'Muros portantes: continuidad vertical hasta la cimentación; solo contribuyen a la fuerza horizontal los de longitud ≥ 1,20 m.',
+       'Un tramo corto es muy flexible y no toma corte; uno sin continuidad descarga en algo que no está diseñado para ello.',
+       'Tramos < 1,20 m entre vanos se confinan pero no suman densidad.'],
+    ],
+    'Disposición y sección': [
+      ['20.3–20.5', 'p. 34', 1, 'Espesor mínimo de columnas y solera = espesor efectivo del muro; peralte mínimo de solera = espesor de la losa; peralte mínimo de columna = 15 cm.',
+       'La columna debe quedar al ras del muro para trabajar junto con él y alojar el anclaje de la solera.',
+       'Columnetas 12 × 20 cm (20 ≥ 15); solera 12 × 20 cm.'],
+      ['11.2', 'p. 21–22', 1, 'Conexión columna-albañilería dentada (diente ≤ 5 cm) o a ras con "chicotes" de 6 mm que entren 40 cm en el muro y 12,5 cm en la columna, con doblez de 10 cm.',
+       'Asegura que muro y columna trabajen integralmente (20.1e).', 'Detalle de obra.'],
+      ['11.7', 'p. 22', 1, 'El concreto de la columna se vacía después de levantar el muro, desde el borde superior del cimiento (no del sobrecimiento).',
+       'Vaciada contra el muro, la columna se adhiere al dentado; desde el cimiento, el anclaje es continuo.', 'Detalle de obra.'],
+      ['27.3 a.1', 'p. 42–45', 1, 'Área de la columna: la mayor entre diseño por compresión y por corte-fricción, y no menor que 15 t (cm²).',
+       'Referencia cuando el ingeniero diseña el muro; el pre-chequeo no lo sustituye.', '15 × 12 = 180 cm² ≤ 240 cm².'],
+    ],
+  },
+  'Colombia — NSR-10 Título E (mampostería confinada, método empírico)': {
+    'Separación': [
+      ['E.4.3.3', 'p. 15', 1, 'Columnas intermedias a distancias no mayores de 35 veces el espesor efectivo del muro, 1,5 veces la distancia vertical entre elementos horizontales de confinamiento, ni 4 m.',
+       'El método empírico no calcula el muro: el tamaño del paño es lo que garantiza su comportamiento. El 1,5 h controla la proporción del paño; el 35 t, su esbeltez horizontal.',
+       '35 × 0,12 = 4,20; 1,5 × 2,40 = 3,60; 4,00 → máx. 3,60 m. Ningún tramo la supera.'],
+      ['E.3.5.1–E.3.5.2', 'p. 12–13', 1, 'Distancia libre vertical entre diafragmas ≤ 25 t; distancia libre horizontal entre columnas de amarre o muros transversales trabados ≤ 35 t.',
+       'Limita la esbeltez del paño en las dos direcciones (pandeo y vuelco fuera del plano).',
+       '25 × 0,12 = 3,00 ≥ 2,40; 35 × 0,12 = 4,20 ≥ 3,60.'],
+    ],
+    'Localización': [
+      ['E.4.3.3', 'p. 15', 1, 'Columnas de amarre en los extremos de los muros estructurales y en las intersecciones con otros muros estructurales.',
+       'Extremos y encuentros concentran tracción y compresión cuando el muro se voltea en su plano.',
+       'Esquinas, encuentros en T y extremos de tramo con columneta.'],
+      ['E.3.4.1–E.3.4.3', 'p. 12', 1, 'Aberturas pequeñas, bien espaciadas, no en las esquinas; vanos ≤ 35 % del área del muro; distancia entre aberturas > 500 mm; vanos reforzados con vigas y columnas alrededor; longitud de vanos < la mitad del muro; sin aberturas continuas arriba junto a columnas (columna corta).',
+       'El vano corta el paño y concentra esfuerzos en sus esquinas; enmarcarlo evita grietas que nacen en ellas. Una abertura corrida bajo la viga acorta la columna y la hace fallar por corte.',
+       'Columneta en cada jamba; muro superior: vanos 4,45 m de 12 m (< 6 m).'],
+      ['E.3.6.3', 'p. 13–15', 1, 'Muros de cada dirección con longitudes similares; los de un mismo plano no suman más de la mitad del total de esa dirección.',
+       'Reparte la fuerza sísmica entre varios muros y evita depender de una sola línea.', 'Se cumple en X e Y.'],
+      ['E.3.6.2', 'p. 13–15', 0, 'Muros confinados ubicados buscando simetría y la mayor rigidez torsional, lo más cerca posible a la periferia.',
+       'Muros en el perímetro resisten la torsión en planta con menos longitud.', 'El estar-comedor sin muros interiores se apoya en el perímetro.'],
+    ],
+    'Disposición y sección': [
+      ['E.4.3.2', 'p. 15', 1, 'Sección de la columna de amarre ≥ 20 000 mm² (200 cm²), con espesor igual al del muro que confina.',
+       'Área mínima para alojar el refuerzo con recubrimiento; al ras del muro trabaja integralmente con él.',
+       '12 × 20 = 240 cm² ≥ 200 cm²; espesor 12 cm = muro.'],
+      ['E.4.3.4', 'p. 15', 1, 'Refuerzo mínimo: 4 N.° 3 (3/8") o 3 N.° 4 (1/2"); estribos cerrados N.° 2 (1/4") a 200 mm, los seis primeros a 100 mm junto a los elementos horizontales.',
+       'Los extremos de la columna son donde se forma la falla por corte: ahí va el estribo más cerrado.', 'Detalle de obra.'],
+      ['E.4.3.1', 'p. 15', 1, 'Columnas ancladas a la cimentación y rematadas anclando el refuerzo en la viga de amarre superior; se vacían después de alzar los muros, directamente contra ellos.',
+       'Continuidad de cimiento a cubierta y adherencia columna-muro.', 'Detalle de obra.'],
+      ['E.4.4.2–E.4.4.3', 'p. 15–16', 1, 'Viga de amarre: ancho mínimo igual al muro y área ≥ 200 cm²; formando anillos cerrados que entrelazan los muros en las dos direcciones.',
+       'El anillo cerrado amarra los muros y forma el diafragma con la cubierta o el entrepiso.', 'Solera 12 × 20 = 240 cm² en todo el perímetro y muros interiores.'],
+      ['E.4.2.1', 'p. 15', 0, 'Concreto de confinamiento f′c ≥ 17,5 MPa; acero de refuerzo fy ≥ 240 MPa.',
+       'Resistencia mínima del marco.', 'Especificación de materiales.'],
+    ],
+  },
+};
+$('normas').innerHTML = Object.entries(NORMAS).map(([pais, grupos]) => `<details><summary>${pais}</summary><div class="nr">` +
+  Object.entries(grupos).map(([g, filas]) => `<h3>${g}</h3>` + filas.map(([num, pag, ap, txt, arg, apl]) =>
+    `<p><b>${num}</b> <span class="src">(${pag}, ${ap ? '<span class="ap">pasaje aprobado</span>' : 'texto del corpus, pasaje sin aprobar'})</span> ${txt}` +
+    `<span class="apl"><span class="mut">Por qué:</span> ${arg}</span><span class="apl"><span class="mut">En este plano:</span> ${apl}</span></p>`).join('')).join('') +
+  `</div></details>`).join('');
+
+// ---------------- Controles ----------------
+const marcar = (ids, on) => ids.forEach(i => $(i).setAttribute('aria-pressed', String(i === on)));
+const ponEsquema = k => { estado.k = k; marcar(['b-o', 'b-p'], k === 'o' ? 'b-o' : 'b-p'); panel(); dibujarPlanta(); };
+const ponVista = v => { estado.vista = v; marcar(['v-3d', 'v-media', 'v-techo'], 'v-' + v); leyenda(); dibujarPlanta(); };
+$('b-o').onclick = () => ponEsquema('o'); $('b-p').onclick = () => ponEsquema('p');
+$('v-3d').onclick = () => ponVista('3d'); $('v-media').onclick = () => ponVista('media'); $('v-techo').onclick = () => ponVista('techo');
+function zoom(f) {
+  if (estado.vista === '3d') { if (!ren) return; const t = ctl.target, d = cam.position.clone().sub(t).multiplyScalar(f); cam.position.copy(t).add(d); return; }
+  const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2; vb = [cx - vb[2] * f / 2, cy - vb[3] * f / 2, vb[2] * f, vb[3] * f]; dibujarPlanta();
+}
+$('z-mas').onclick = () => zoom(0.8); $('z-menos').onclick = () => zoom(1.25);
+$('z-rst').onclick = () => { vb = [...VB0]; if (ren) { cam.position.set(...CAM0); ctl.target.set(0, 0, 0); } dibujarPlanta(); };
+// arrastre para mover la planta ampliada
+let drag = null;
+$('plan').addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, [...vb]]; $('plan').setPointerCapture(e.pointerId); });
+$('plan').addEventListener('pointermove', e => { if (!drag) return; const s = vb[2] / $('plan').clientWidth * Math.max(1, (vb[2] / vb[3]) / ($('plan').clientWidth / $('plan').clientHeight));
+  vb = [drag[2][0] - (e.clientX - drag[0]) * s, drag[2][1] - (e.clientY - drag[1]) * s, vb[2], vb[3]]; $('plan').setAttribute('viewBox', vb.join(' ')); });
+$('plan').addEventListener('pointerup', () => drag = null);
+$('etq').onchange = e => { stage.classList.toggle('solo-et', !e.target.checked); $('plan').classList.toggle('solo-et', !e.target.checked); };
+if (matchMedia('(max-width: 820px)').matches) { $('etq').checked = false; $('etq').onchange({ target: $('etq') }); }
+ponEsquema('p'); ponVista('3d');
+</script>

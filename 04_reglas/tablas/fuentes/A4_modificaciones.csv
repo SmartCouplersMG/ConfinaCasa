@@ -1,0 +1,36 @@
+tipo,decreto,pagina_pdf_decreto,departamento,municipio,divipola,Aa,Av,zona_amenaza,Ae,Ad
+correccion,D.092/2011,9,Antioquia,Anzá,05044,0.20,0.25,Alta,0.14,0.08
+correccion,D.092/2011,9,Antioquia,Caldas,05129,0.20,0.25,Alta,0.16,0.08
+correccion,D.092/2011,9,Antioquia,San Luis,05660,0.15,0.20,Intermedia,0.12,0.06
+correccion,D.092/2011,9,Antioquia,Santafé de Antioquia,05042,0.20,0.25,Alta,0.13,0.07
+correccion,D.092/2011,9,Antioquia,Titiribí,05809,0.20,0.25,Alta,0.15,0.08
+correccion,D.092/2011,10,Boyacá,Garagoa,15299,0.25,0.25,Alta,0.16,0.08
+correccion,D.092/2011,10,Boyacá,Maripí,15442,0.15,0.15,Intermedia,0.13,0.07
+correccion,D.092/2011,10,Boyacá,Miraflores,15455,0.25,0.25,Alta,0.16,0.08
+correccion,D.092/2011,10,Boyacá,Oicatá,15500,0.20,0.20,Intermedia,0.13,0.06
+correccion,D.092/2011,10,Boyacá,Pachavita,15511,0.20,0.25,Alta,0.16,0.07
+correccion,D.092/2011,10,Boyacá,Páez,15514,0.30,0.30,Alta,0.16,0.08
+correccion,D.092/2011,10,Boyacá,Ráquira,15600,0.15,0.20,Intermedia,0.09,0.05
+correccion,D.092/2011,10,Boyacá,Siachoque,15740,0.20,0.25,Alta,0.16,0.08
+correccion,D.092/2011,10,Caquetá,Cartagena del Chairá,18150,0.05,0.05,Baja,0.04,0.02
+correccion,D.092/2011,10,Casanare,Nunchía,85225,0.20,0.20,Intermedia,0.09,0.04
+correccion,D.092/2011,10,Casanare,Pore,85263,0.20,0.20,Intermedia,0.08,0.04
+correccion,D.092/2011,10,Casanare,Sácama,85315,0.35,0.25,Alta,0.16,0.08
+correccion,D.092/2011,10,Casanare,Támara,85400,0.35,0.20,Alta,0.16,0.08
+correccion,D.092/2011,10,Cauca,Piamonte,19533,0.25,0.25,Alta,0.09,0.05
+correccion,D.092/2011,10,Chocó,Lloró,27413,0.25,0.35,Alta,0.24,0.10
+correccion,D.092/2011,11,Chocó,Río Quito,27600,0.40,0.40,Alta,0.24,0.10
+correccion,D.092/2011,11,Córdoba,Montería,23001,0.10,0.15,Intermedia,0.07,0.04
+correccion,D.092/2011,11,Cundinamarca,Guachetá,25317,0.15,0.20,Intermedia,0.08,0.05
+correccion,D.092/2011,11,Cundinamarca,La Calera,25377,0.15,0.25,Alta,0.11,0.05
+correccion,D.092/2011,11,Cundinamarca,Paime,25518,0.15,0.15,Intermedia,0.12,0.06
+correccion,D.092/2011,11,Cundinamarca,Ubalá,25839,0.25,0.25,Alta,0.16,0.06
+correccion,D.092/2011,11,Meta,Villavicencio,50001,0.35,0.30,Alta,0.20,0.07
+correccion,D.092/2011,11,Norte de Santander,Cúcuta,54001,0.35,0.30,Alta,0.25,0.10
+correccion,D.092/2011,11,Norte de Santander,Abrego,54003,0.25,0.20,Alta,0.07,0.04
+adicion,D.945/2017,18,Bolívar,Norosí,13490,0.15,0.15,Intermedia,0.07,0.04
+adicion,D.945/2017,18,Cauca,Guachené,19300,0.25,0.20,Alta,0.16,0.07
+adicion,D.945/2017,18,Córdoba,San José de Uré,23682,0.15,0.20,Intermedia,0.08,0.04
+adicion,D.945/2017,18,Córdoba,Tuchín,23815,0.10,0.15,Intermedia,0.05,0.03
+adicion,D.945/2017,18,Nariño,Nariño,52480,0.25,0.25,Alta,0.16,0.08
+adicion,D.945/2017,18,Sucre,Coveñas,70221,0.10,0.15,Intermedia,0.05,0.04

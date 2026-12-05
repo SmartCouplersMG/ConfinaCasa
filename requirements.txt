@@ -1,0 +1,12 @@
+# Python 3.12. Instalar con: python -m pip install -r requirements.txt
+PyMuPDF==1.27.2.3   # fragmentar.py, extractores de tablas, imágenes de evidencia
+PyYAML==6.0.3       # reglas, pasajes, pruebas, set de evaluación, inventario
+matplotlib==3.10.9  # 05_demo/plano_prueba/dibujar_plano.py
+anthropic==2.16.0  # app/servidor.py: asistente por la API (clave en .env)
+ezdxf==1.4.4         # app: lector_dxf.py y DXF dibujado para la IA (servidor._dxf_bloques)
+python-multipart==0.0.29  # app: bosquejo + documentos de contexto (multipart/form-data)
+fastapi==0.136.3    # app/servidor.py
+uvicorn==0.47.0     # app/arrancar.py (servidor web)
+numpy==2.4.6        # app y motor (cálculos geométricos)
+shapely==2.1.2      # app/motor: geometría en planta
+playwright==1.60.0  # memoria en PDF (memoria.a_pdf) y pruebas de punta a punta; luego: python -m playwright install chromium

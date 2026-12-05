@@ -1,0 +1,123 @@
+{
+ "version": 1,
+ "pais": "CO",
+ "ubicacion": {
+  "departamento": "Meta",
+  "municipio": "Villavicencio"
+ },
+ "pisos": 1,
+ "uso": "vivienda",
+ "tipologia": "mamposteria_confinada",
+ "niveles": {
+  "1": {
+   "altura_libre": 2.4,
+   "t": 0.12
+  }
+ },
+ "muros": [
+  {
+   "id": "M3.1",
+   "piso": 1,
+   "x0": 0,
+   "y0": 0,
+   "x1": 0.1,
+   "y1": 0,
+   "estructural": true,
+   "origen": "usuario"
+  },
+  {
+   "id": "M3.2",
+   "piso": 1,
+   "x0": 1.1,
+   "y0": 0,
+   "x1": 4,
+   "y1": 0,
+   "estructural": true,
+   "origen": "usuario"
+  },
+  {
+   "id": "M5",
+   "piso": 1,
+   "x0": 4,
+   "y0": 0,
+   "x1": 4,
+   "y1": 3,
+   "estructural": true,
+   "origen": "usuario"
+  },
+  {
+   "id": "M7",
+   "piso": 1,
+   "x0": 4,
+   "y0": 3,
+   "x1": 0,
+   "y1": 3,
+   "estructural": true,
+   "origen": "usuario"
+  },
+  {
+   "id": "M8",
+   "piso": 1,
+   "x0": 0,
+   "y0": 3,
+   "x1": 0,
+   "y1": 0,
+   "estructural": true,
+   "origen": "usuario"
+  }
+ ],
+ "vanos": [
+  {
+   "id": "V9",
+   "piso": 1,
+   "tipo": "ventana",
+   "x0": 0.1,
+   "y0": 0,
+   "x1": 1.1,
+   "y1": 0,
+   "alto": 1.1,
+   "origen": "usuario"
+  }
+ ],
+ "vanos_revisados": true,
+ "columnas": [],
+ "diafragmas": {
+  "1": [
+   {
+    "contorno": [
+     [
+      -0.06,
+      -0.06
+     ],
+     [
+      4.06,
+      -0.06
+     ],
+     [
+      4.06,
+      3.06
+     ],
+     [
+      -0.06,
+      3.06
+     ]
+    ]
+   }
+  ]
+ },
+ "tipo_cubierta": "liviana",
+ "declaraciones": {
+  "A4": "si",
+  "T3": "no"
+ },
+ "cimentacion": {
+  "b_mm": 300,
+  "h_mm": 300,
+  "fondo_mm": 600,
+  "sobresale_mm": 100,
+  "ciclopeo": "no_aplica"
+ },
+ "supuestos": [
+  "Cimentación declarada por el propietario: vigas de concreto corridas bajo los muros"
+ ]
+}

@@ -1,0 +1,31 @@
+# Pruebas independientes de R-CO-NSR10-E.4.4.3 y R-PE-E070-14 (esquema §3.3). Plantilla de Claude, 29-nov-2026.
+# LAS ESCRIBE SERGIO a mano desde el texto original (NSR-10 E.4.4.3 y E.5.1.1; E.070 14.1, 14.2 y 24.3), sin mirar la regla.
+# Claude solo dejó la lista de casos y su intención. Llenar "entradas", "calculo_a_mano" y "salida_esperada".
+# Formato de entradas sugerido (medidas a ejes, m):
+#   planta: {ancho: 12, largo: 10}
+#   muros: [{id, x0, y0, x1, y1, viga_amarre: true}]
+#   vigas: [{id, x0, y0, x1, y1}]
+#   panos: [{x0, y0, x1, y1}]
+
+pruebas:
+  - id: TC-DIAF-cerrado
+    intencion: "Todos los bordes interiores de paño sobre muros con viga → cumple (CO y PE)."
+    autor: Sergio
+  - id: TC-DIAF-borde-libre
+    intencion: "Un borde interior de 1,35 m sin muro ni viga → CO no_cumple con el tramo; PE advertencia con el tramo."
+    autor: Sergio
+  - id: TC-DIAF-viga-sin-muro
+    intencion: "Borde cerrado solo por una viga sobre columnas (pórtico) → según C-D1."
+    autor: Sergio
+  - id: TC-DIAF-desfase-ejes
+    intencion: "Dos muros que deberían ser colineales con 5 cm de desfase → según C-D2 (no dar cumple sin confirmar cota)."
+    autor: Sergio
+  - id: TC-DIAF-cobertura
+    intencion: "Paños que no cubren la planta (falta un paño) → no_evaluable."
+    autor: Sergio
+  - id: TC-DIAF-relacion-lados
+    intencion: "PE: planta 4,5 × 20 m (relación 4,44) → no_cumple de 14.2 (a); 5 × 20 m (relación 4) → cumple."
+    autor: Sergio
+  - id: TC-DIAF-cubierta-liviana
+    intencion: "CO con cubierta liviana → según C-D3."
+    autor: Sergio

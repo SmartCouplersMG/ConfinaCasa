@@ -1,0 +1,10 @@
+{
+ "ok": true,
+ "descartada": true,
+ "modo": "prosa",
+ "modelo": "simulado: claude-haiku-5-5",
+ "texto_respuesta": "Los pasajes marcados abajo tratan su pregunta: léalos tal como están escritos. Qué significan para su casa lo dice el informe de revisión o un ingeniero civil, no este texto.",
+ "elegidas": [
+  "NSR10-TituloE#E.2.2.4"
+ ]
+}

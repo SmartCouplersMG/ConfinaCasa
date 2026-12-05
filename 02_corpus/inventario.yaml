@@ -1,0 +1,674 @@
+# Inventario congelado del corpus — ConstruThon 2026
+# Esquema: 03_diseno/ESQUEMA_CORPUS.md §3.1; niveles de procesamiento: §6; licencias: §11.
+# Congelado: 2026-11-28. Responsable: Sergio Medina. Borrador: Claude (pendiente de revisión de Sergio).
+#
+# Convenciones (supuestos de Claude, a confirmar por Sergio):
+# - sha256 de la copia local en 02_corpus/. Si el PDF cambia, el hash deja de coincidir y todo lo derivado se revisa.
+# - permisos: si | "no" | por_confirmar ("no" va entre comillas: YAML 1.1 lo lee como booleano). "por_confirmar" se trata como "no" al publicar.
+#   Las normas (texto oficial) se marcan "si" con atribución; los documentos sin licencia declarada, "no".
+# - procesamiento: completo | parcial | solo-busqueda | bibliografia (tabla §6).
+#   "alcance_secciones" limita qué partes de un documento se procesan a ese nivel (p. ej. Título A: solo A.2 y A-4).
+# - estado_version: verificada | pendiente_cotejo_oficial | no_vigente. Para cartillas y manuales se usa
+#   "no_aplica" (no son norma; su vigencia no bloquea reglas).
+# - url_origen: de dónde se descargó. En 08–11 la copia viene del archivo local de Sergio
+#   (C:\Sergio_Proyectos\00_APPS\normas\01-NSR-10\) y la URL es la fuente pública equivalente, no la del archivo hasheado.
+
+congelado: 2026-11-28
+total_documentos: 33   # +29 Título B, +30 Título F, +31 E.090 (2-dic-2026); +32 y +33 PlacaFácil Santafé (3-dic-2026)
+total_palabras: 527528   # pdftotext, recontado 28-nov
+
+documentos:
+
+  # ---------------- PERÚ: normas ----------------
+
+  - doc_id: E030-2026
+    archivo: 02_corpus/01_E030-2026_RM183-2026.pdf
+    sha256: 229b1d6929f5dad92fd850968e1325ab5696305521e8a5c987035aa1259b271f
+    paginas: 85
+    titulo: "NT E.030 Diseño Sismorresistente (modificada por RM 183-2026-VIVIENDA)"
+    version_id: RM-183-2026-VIVIENDA
+    estado_version: verificada   # contra PDF de gob.pe (A_normativa §1). RM 217-2026 solo cambia la disposición transitoria
+    jurisdiccion: PE
+    tipo: norma
+    referencias_cotejo:
+      - {archivo: 02_corpus/_cotejo_E030/ElPeruano_RM183-2026_2026-05-03.pdf, sha256: 5800f5a314d28d784fc80bb3ee41128526233b12e0f5c53f1e977e74fd6d8bac,
+         que_es: "Separata de Normas Legales, El Peruano 3-may-2026 (RM 183-2026-VIVIENDA), aportada por Sergio 30-nov-2026", resultado: "las cifras de los 21 pasajes aprobados coinciden (03_diseno/COTEJO_E030_ELPERUANO.md)"}
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "MVCS, NT E.030 Diseño Sismorresistente, RM N° 183-2026-VIVIENDA",
+               url_origen: "https://cdn.www.gob.pe/uploads/document/file/9902957/8081915-nt-e-030-diseno-sismorresistente-2026.pdf"}
+    procesamiento: completo
+    alcance_secciones: "solo lo aplicable a 1 y 2 pisos: Z (Anexo II), U, S (Tabla N°4), perfiles de suelo"
+    bloqueos_abiertos: ["Tabla N°4 de S: revisión visual pendiente"]
+
+  - doc_id: E070-2006
+    archivo: 02_corpus/02_E070-2006_copia-UPN.pdf
+    sha256: b5ca324a8bd8a546f2e47af72723a9f831500c55a5eda0f1fa6040e11a17f0f1
+    paginas: 58
+    titulo: "NT E.070 Albañilería (2006)"
+    version_id: DS-011-2006-VIVIENDA
+    estado_version: verificada   # decisión de Sergio 28-nov-2026 (opción A de 03_diseno/COTEJO_E070.md)
+    nota_version: >-
+      Texto de trabajo. 55 encabezados dicen "PROYECTO DE NTE E.070" (nombre del Word del redactor, autor
+      "asanbar", creado 24-ene-2008); portada dice "RM 011-2006" (es DS). Cotejada contra la compilación RNE
+      del MVCS (dic-2006) y la fe de erratas de El Peruano del 21-jun-2006: coincide en todo lo decisorio y ya
+      incorpora las erratas. Única diferencia: nota de 15.6 ("Capítulo 8" vs "9"), no decisoria.
+      No citar la edición SENCICO 2020 (renumerada: 19.2b = 7.1.2b; sin erratas).
+    referencia_cita:   # cada pasaje aprobado cita también la página MVCS
+      archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf
+      sha256: 8ebaefffe19e889595c32040843cc52811331f7dc5155a215a340f37d524eec3
+      paginas_pdf_E070: "301-315"
+      url: "https://ww3.vivienda.gob.pe/ejes/vivienda-y-urbanismo/documentos/Reglamento%20Nacional%20de%20Edificaciones.pdf"
+    referencias_cotejo:
+      - {archivo: 02_corpus/_cotejo_E070/FeErratas_20060621.pdf, sha256: e6c274955aa9d3bd1fc5c59b30907cb759d62f91495a7a6b7da951fe85707b13,
+         que_es: "Fe de erratas RNE, El Peruano 21-jun-2006 (copia de tercero)"}
+      - {archivo: 02_corpus/_cotejo_E070/Sergio_E070.pdf, sha256: 2310f847bab9f70cbd266f7f25bbfcbdbc97b43d7b9b693f3d0c047736f9ad08,
+         que_es: "SENCICO, edición digital dic-2020, ISBN 978-612-48427-6-4; no usar para citar"}
+    jurisdiccion: PE
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "MVCS, NT E.070 Albañilería (2006)",
+               url_origen: "https://repositorio.upn.edu.pe/backend/api/core/bitstreams/7d579503-6352-44b6-a86b-561767f8b808/content"}
+    procesamiento: completo
+    bloqueos_abiertos: ["tratamiento de zona 4"]
+
+  # ---------------- PERÚ: cartillas, manuales, informes ----------------
+
+  - doc_id: PUCP-SENCICO-2004
+    archivo: 02_corpus/03_PUCP-SENCICO_Blondet_Costa-2004.pdf
+    sha256: 193bdbf0109b396de424ac6730fef526498561047a63ccddd2a9b6fe4f15e3bb
+    paginas: 62
+    titulo: "Construcción y mantenimiento de viviendas de albañilería (Costa), PUCP/SENCICO, M. Blondet ed."
+    version_id: "2004"
+    estado_version: no_aplica
+    jurisdiccion: PE
+    tipo: cartilla
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Blondet, M. (ed.), PUCP/SENCICO (2004)",
+               url_origen: "https://repositorio.pucp.edu.pe/server/api/core/bitstreams/d6b2ddc9-4408-4567-a841-9b77e727762c/content",
+               nota: "README: reproducible citando la fuente"}
+    procesamiento: parcial
+
+  - doc_id: CMN-2018
+    archivo: 02_corpus/04_ConfinedMasonryNetwork_Manual-1y2pisos-2018.pdf
+    sha256: c313817fb417e6148edb264830a6dcc63650e37e34eaa499fe2d6e22e18df670
+    paginas: 130
+    titulo: "Construyendo Viviendas de Mampostería Confinada de Uno y Dos Pisos, Schacher y Hart (CMN/EERI)"
+    version_id: "2018"
+    estado_version: no_aplica
+    jurisdiccion: INT
+    tipo: manual
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Schacher, T. y Hart, T., Confined Masonry Network (2018), CC BY-NC-SA 4.0",
+               url_origen: "https://www.confinedmasonry.org/wp-content/uploads/2018/08/ConstruyendoViviendasdeMamposteriaManualdeunoydospisos-c.pdf",
+               licencia: "CC BY-NC-SA 4.0",
+               nota: "lo derivado se publica bajo CC BY-NC-SA 4.0; uso no comercial"}
+    procesamiento: parcial
+
+  - doc_id: SENCICO-Comentarios-E070-cap4
+    archivo: 02_corpus/05_SENCICO-SanBartolome_Comentarios-E070-cap4.pdf
+    sha256: 7ff82e3ee8b67401ec877c1394addfeebc1be58eb1210c72b49be04b69dfa9c5
+    paginas: 21
+    titulo: "Comentarios a la Norma E.070, cap. 4 Procedimiento de construcción, SENCICO / Á. San Bartolomé"
+    version_id: "sin fecha"
+    estado_version: no_aplica
+    jurisdiccion: PE
+    tipo: manual
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "San Bartolomé, Á., SENCICO, Comentarios a la Norma E.070",
+               url_origen: "https://www.confinedmasonry.org/wp-content/uploads/2009/09/Peru_C04-Construccion.pdf",
+               nota: "licencia no indicada: solo resúmenes propios con cita"}
+    procesamiento: parcial
+
+  - doc_id: MVCS-Kuroiwa-2016
+    archivo: 02_corpus/06_MVCS-Kuroiwa_Reduccion-riesgo-sismico-2016.pdf
+    sha256: edb0efbaa0bd9ef3f8d20cb0458041c01af05d6bb632f554e97dbf7e5b3fe5c6
+    paginas: 112
+    titulo: "Manual para la Reducción del Riesgo Sísmico de Viviendas en el Perú, MVCS / J. Kuroiwa"
+    version_id: "2016"
+    estado_version: no_aplica
+    jurisdiccion: PE
+    tipo: manual
+    permisos: {publicar_texto: por_confirmar, publicar_imagen: por_confirmar, publicar_datos: por_confirmar,
+               atribucion: "Kuroiwa, J., MVCS (2016)",
+               url_origen: "https://sigrid.cenepred.gob.pe/sigridv3/documento/1934/descargar",
+               nota: "documento oficial; licencia de reproducción no verificada"}
+    procesamiento: parcial
+
+  - doc_id: AcerosArequipa-Maestros
+    archivo: 02_corpus/07_AcerosArequipa_Manual-Maestros-de-Obra.pdf
+    sha256: 337b4642421ae7fc1684d6803de95c460c7706412a6d0425c8743a032a95dd80
+    paginas: 56
+    titulo: "Manual de Construcción para Maestros de Obra, Corporación Aceros Arequipa"
+    version_id: "~2020"
+    estado_version: no_aplica
+    jurisdiccion: PE
+    tipo: manual
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Corporación Aceros Arequipa, Manual de Construcción para Maestros de Obra",
+               url_origen: "https://acerosarequipa.com/pe/es/download/file/VF_AA-AUTOCONSTRUCCION-Manual%20de%20Construccion%20para%20Maestros%20de%20Obra_completo.pdf/manuales/archivos/2020-06",
+               nota: "licencia no declarada: solo resúmenes propios con cita; no redistribuir"}
+    procesamiento: parcial
+
+  # ---------------- COLOMBIA: normas ----------------
+
+  - doc_id: NSR10-TituloE
+    archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf
+    sha256: ab56accc3c99f654c1ab9628ed34cc7ab45533ce77c6be3fbb0fd9e55a532795
+    paginas: 40
+    titulo: "NSR-10 Título E — Casas de uno y dos pisos"
+    version_id: NSR-10-Decreto-926-2010
+    estado_version: verificada   # decisión de Sergio 29-nov-2026 (opción A de 03_diseno/COTEJO_NSR10_E.md)
+    alcance_verificacion: "capítulos E.2 a E.6"
+    nota_version: >-
+      Copia local de Sergio (= Drive 03_CORPUS/01-NSR-10/01-Titulos/Titulo-E.pdf, mismo sha256); PDF de
+      20-oct-2010. Sin modificaciones en E.2–E.6 según los decretos 2525/2010, 092/2011, 340/2012, 945/2017,
+      2113/2019, 1711/2021, 1401/2023 y 1580/2023. Del D.092/2011 tiene la Tabla E.1.3-1 y E.1.3.4.3.3, pero NO el cambio a juntas
+      "sugeridas" de E.1.3.4.3.1-2: ese numeral se cita del D.092 (pág. 37).
+      NO incluye los del D.945/2017: E.1.1.1.1 y E.7.2.2 (alcance) se citan del doc Decreto-945-2017.
+      Límite: sin copia independiente, no se descartan errores de transcripción.
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Reglamento Colombiano de Construcción Sismo Resistente NSR-10, Título E",
+               url_origen: "https://www.idrd.gov.co/sites/default/files/documentos/Construcciones/5titulo-e-nsr-100.pdf"}
+    procesamiento: completo
+    bloqueos_abiertos: []   # Mo para Aa 0,45–0,50: decidido extrapolar (falta aprobar los valores 38,0 / 42,0)
+
+  - doc_id: NSR10-TituloC
+    archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf
+    sha256: 4fd536239f2dc210954813b75ef16c1dd9df191f1848b80795acad7be28db891
+    paginas: 578
+    titulo: "NSR-10 Título C — Concreto estructural (edición AIS con Comentario)"
+    version_id: NSR-10-Decreto-926-2010
+    estado_version: verificada   # decisión de Sergio 30-nov-2026, solo para alcance_verificacion
+    alcance_verificacion: "los 6 pasajes de TITULOC_CO.yaml: C.7.1, C.7.2 y Tabla C.7.2, C.7.7.1, C.12.2.1-C.12.2.4 (con D.092/2011), C.12.5.1-C.12.5.3 (con D.945/2017 y D.092/2011), C.12.15.1-C.12.15.2"
+    nota_cotejo: >-
+      Sin copia oficial independiente (igual que Títulos A y E). Verificación 30-nov: transcripción desde la imagen,
+      verificación independiente 6/6 sin diferencias decisorias (04_reglas/pasajes/revision/VERIFICACION_TITULOC.md) y
+      revisión de todos los decretos modificatorios del Drive (cambios aplicados en los pasajes).
+    nota_version: >-
+      Copia de Sergio (= Drive 03_CORPUS/01-NSR-10/01-Titulos/Titulo-C.pdf, mismo sha256); PDF del 20-oct-2010, texto
+      original. Traído al corpus el 30-nov-2026 por la decisión D-12 (recubrimientos, ganchos, anclajes y traslapos que
+      el Título E no fija). Decretos revisados el 30-nov: el D.092/2011 modifica C.12.2.3, C.12.2.4 (b), C.12.3.3,
+      C.12.5.3, C.12.14.2.1, C.12.16.2 y C.7.7.6 (pág. PDF 29 y 24); el D.945/2017 reescribe C.12.5.2 (pág. PDF 33);
+      el D.340/2012 solo toca C.7.12; 2525/2010, 2113/2019, 1711/2021, 1401/2023 y 1580/2023 no tocan C.7 ni C.12.
+      Esos cambios se aplican en los pasajes (04_reglas/pasajes/TITULOC_CO.yaml), no en esta copia.
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: "no", publicar_datos: si,
+               atribucion: "Reglamento Colombiano de Construcción Sismo Resistente NSR-10, Título C (Reglamento)",
+               url_origen: null,
+               nota: "Solo la columna REGLAMENTO es texto oficial. El Comentario (columna derecha, CR…) es © AIS y no se reproduce. Las capturas de página mezclan ambas columnas: no se publican."}
+    procesamiento: solo-pasajes   # no se fragmenta: la doble columna mezclaría Reglamento y Comentario en el índice
+    alcance_secciones: "C.7.1, C.7.2, C.7.7.1, C.12.2, C.12.5, C.12.15"
+
+  - doc_id: NSR10-TituloA
+    archivo: 02_corpus/09_NSR-10_Titulo-A_Requisitos-sismo-resistencia.pdf
+    sha256: f34bfd189e4df7a9f206b526f733e850c5e9044e8d939d58b393307f1d4915e7
+    paginas: 175
+    titulo: "NSR-10 Título A — Requisitos generales de diseño y construcción sismo resistente"
+    version_id: NSR-10-Decreto-926-2010
+    estado_version: verificada
+    alcance_verificacion: 'A.2.2.3, Apéndice A-4 (con D.092/2011 y D.945/2017 aplicados en TAB-CO-A4.csv), A.6.5.2.3 (c) (texto del D.340/2012) y Tabla A.6.5-1 (cotejo 30-nov, pasajes aprobados por Sergio); A.3.6.7.1, Tabla A.3-6 (filas 1aP y 1bP con el D.092/2011) y Figura A.3-1 (pasajes aprobados por Sergio 4-dic-2026, TITULOD_A_ANALISIS.yaml); A.2.4.1-A.2.4.2, Tablas A.2.4-1, A.2.4-3 y A.2.4-4 (con D.092/2011), A.2.5, A.2.6.1, A.4.2 (con D.092/2011 y D.945/2017), A.4.3.1, A.4.3.2, A.3.3.3 y Tabla A.3-1 fila 2.g (verificación independiente 11/11, aprobados por Sergio 4-dic-2026, SISMO_TITULOA_CO.yaml); A.3.0 (E), A.3.1.1 (e)-(f), Tabla A.1.3-1 paso 11 y A.4.4 (verificación 4/4, aprobados por Sergio 4-dic-2026, SISMO_COMBINACIONES_CO.yaml)'
+    nota_cotejo: 'Cotejado 29-nov contra el Acta 193 (A.2.2.3 idéntico) y la revisión de todos los decretos (03_diseno/COTEJO_NSR10_A_D945.md). Decisión de Sergio: verificada solo para ese alcance.'
+    nota_version: >-
+      Metadatos: "Titulo-A-NSR-10-Decreto-Final-2010-01-13" = texto original 2010, SIN las correcciones del
+      D.092/2011. Apéndice A-4: 29 municipios corregidos por el D.092/2011 y 6 agregados por el D.945/2017;
+      el A-4 vigente está en 04_reglas/tablas/TAB-CO-A4.csv (ver 04_reglas/tablas/README.md). Para A.2 no se
+      ha revisado qué cambió el D.092.
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Reglamento Colombiano de Construcción Sismo Resistente NSR-10, Título A",
+               url_origen: "https://www.idrd.gov.co/sites/default/files/documentos/Construcciones/titulo-a-nsr-100.pdf"}
+    procesamiento: completo
+    alcance_secciones: "solo lo que remite el Título E: A.2 (zonas, Aa/Av) y Apéndice A-4"
+
+  - doc_id: Decreto-945-2017
+    archivo: 02_corpus/10_Decreto-945-2017_modifica-NSR-10.pdf
+    sha256: ceb82ea761eebe0d5dbfc986a20e855bd5611f136109e9e2f2331eb0ebc1e946
+    paginas: 47
+    titulo: "Decreto 945 de 2017, modifica parcialmente la NSR-10"
+    version_id: Decreto-945-2017
+    estado_version: verificada
+    alcance_verificacion: 'A.1.3.11 (y A-4: 6 municipios agregados)'
+    nota_cotejo: 'Cotejado 29-nov contra el Acta 185 (A.1.3.11 idéntico). E.1.1.1.1 dice ''máximo 5'' y las actas 161–197 ''máximo 4'': se cita A.1.3.11 (decisión de Sergio, 03_diseno/COTEJO_NSR10_A_D945.md).'
+    nota_version: "copia escaneada (OCR con ruido en la primera página); cotejar con minvivienda.gov.co"
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Ministerio de Vivienda, Ciudad y Territorio, Decreto 945 de 2017",
+               url_origen: "https://minvivienda.gov.co/sites/default/files/normativa/0945%20-%202017.pdf"}
+    procesamiento: completo
+    alcance_secciones: "solo cambios que afecten el Título E y el Apéndice A-4"
+
+  - doc_id: Ley-400-1997
+    archivo: 02_corpus/11_Ley-400-1997.pdf
+    sha256: 0faf849edca8c28eb954cbfd4754ab28fb14fc30426cd5df0fd94bc4bc1c2454
+    paginas: 24
+    titulo: "Ley 400 de 1997, normas sobre construcciones sismo resistentes"
+    version_id: Ley-400-1997-compilada-Funcion-Publica-2025-05
+    estado_version: pendiente_cotejo_oficial
+    nota_version: "Gestor Normativo de Función Pública (versión compilada, generada 12-may-2025); declara fin informativo"
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Congreso de Colombia, Ley 400 de 1997 (compilación Función Pública)",
+               url_origen: null}
+    procesamiento: solo-busqueda
+    alcance_secciones: "alcance del Título E y responsabilidades profesionales"
+
+  # ---------------- COLOMBIA y regionales: cartillas, manuales, informes ----------------
+
+  - doc_id: AIS-LARED-2001
+    archivo: 02_corpus/12_AIS-LARED_Manual-mamposteria-2001.pdf
+    sha256: 85fb40260fada402229ef1c11f6354a0ed1837b3dedaee2526579ea3e904e1fe
+    paginas: 173
+    titulo: "AIS/LA RED/FOREC, Manual de construcción, evaluación y rehabilitación sismo resistente de viviendas de mampostería"
+    version_id: "2001 (base NSR-98)"
+    estado_version: no_aplica
+    jurisdiccion: CO
+    tipo: manual
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "AIS / LA RED / FOREC (2001)",
+               url_origen: "https://www.confinedmasonry.org/wp-content/uploads/2009/09/Colombia_mamposteria_lared1.pdf",
+               nota: "licencia no indicada: resúmenes con cita; contrastar con NSR-10"}
+    procesamiento: solo-busqueda
+
+  - doc_id: Javeriana-PROSOFI-2013
+    archivo: 02_corpus/13_Javeriana-PROSOFI_Cartilla-autoconstruccion-2013.pdf
+    sha256: f82300dc2d3977589e549ad37bbcc551c7f61da842aba84356766181e598e859
+    paginas: 39
+    titulo: "PUJ PROSOFI, Cartilla de autoconstrucción vivienda de uno o dos pisos (NSR-10)"
+    version_id: "2013"
+    estado_version: no_aplica
+    jurisdiccion: CO
+    tipo: cartilla
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Pontificia Universidad Javeriana, PROSOFI (2013)",
+               url_origen: "https://medicina.javeriana.edu.co/documents/664630/679421/CartillaProsofi1+Cartilla+de+Autoconstrucci%C3%B3n+para+la+vivienda+de+Uno+o+Dos+Pisos.pdf",
+               nota: "derechos reservados: solo resúmenes con cita; no subir al repo"}
+    procesamiento: parcial
+
+  - doc_id: BuildChange-2015
+    archivo: 02_corpus/14_BuildChange-Swisscontact_Manual-evaluacion-reforzamiento-2015.pdf
+    sha256: 80469af3375b8dc39929f0d094835407f1ebc86baa0eac861d29784ad64a7362
+    paginas: 73
+    titulo: "Build Change/Swisscontact, Manual de evaluación y reforzamiento sísmico de viviendas"
+    version_id: "2015"
+    estado_version: no_aplica
+    jurisdiccion: CO
+    tipo: manual
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Build Change / Swisscontact (2015)",
+               url_origen: "https://get.buildchange.org/wp-content/uploads/2016/04/15-11-05-BC_Manual-de-Evaluacion-y-Reforzamiento.pdf",
+               nota: "licencia no indicada"}
+    procesamiento: bibliografia   # vivienda existente: fase 2
+
+  - doc_id: Minvivienda-Rural-2026
+    archivo: 02_corpus/15_Minvivienda_Guia-vivienda-rural-2026.pdf
+    sha256: 421c90e849e42ab0b5cde61b0ad9620c6039792a7fc6c687c56d02804154af8d
+    paginas: 92
+    titulo: "Minvivienda, Guía de construcción sostenible para vivienda rural (ficha MC-01)"
+    version_id: "2026"
+    estado_version: no_aplica
+    jurisdiccion: CO
+    tipo: cartilla
+    permisos: {publicar_texto: por_confirmar, publicar_imagen: por_confirmar, publicar_datos: por_confirmar,
+               atribucion: "Ministerio de Vivienda, Ciudad y Territorio (2026)",
+               url_origen: "https://minvivienda.gov.co/sites/default/files/documentos/guia-construccion-vivienda-rural-2026_web-version.pdf",
+               nota: "publicación estatal; licencia de reproducción no verificada"}
+    procesamiento: solo-busqueda
+
+  - doc_id: Swisscontact-Bogota-2011
+    archivo: 02_corpus/16_Swisscontact_Vivienda-informal-Bogota-2011.pdf
+    sha256: 51bea827c00a0e289fd66b41933c04ed0ebc7ed888925fb00c779ecf05b4b2b1
+    paginas: 94
+    titulo: "Swisscontact, Caracterización del sistema constructivo de vivienda informal en Bogotá"
+    version_id: "2011"
+    estado_version: no_aplica
+    jurisdiccion: CO
+    tipo: informe
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Swisscontact (2011)",
+               url_origen: "https://www.swisscontact.org/_Resources/Persistent/a/7/d/5/a7d5abb5d0a78b332944290f57a68eef68015770/Caracterizacion_del_sistema_constructivo_de_vivienda_informal_en_Bogota.pdf",
+               nota: "licencia no indicada"}
+    procesamiento: parcial   # "Swisscontact (errores)" en §6
+
+  - doc_id: COSUDE-Guia-2017
+    archivo: 02_corpus/17_COSUDE_Guia-constructores-mamposteria-confinada-2017.pdf
+    sha256: 7d089512b418119450e5aaea8bab5d32221eaf0cd90ee4dfa329d04fd8a006ff
+    paginas: 148
+    titulo: "COSUDE, Guía para la construcción de viviendas sismo-resistentes en mampostería confinada (Ecuador)"
+    version_id: "2017"
+    estado_version: no_aplica
+    jurisdiccion: INT
+    tipo: cartilla
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "COSUDE (2017)",
+               url_origen: "https://www.confinedmasonry.org/wp-content/uploads/2018/05/guia-albaniles-COSUDE-A5-Ecuador.compressed.pdf",
+               nota: "licencia no indicada; casi todo imagen"}
+    procesamiento: solo-busqueda
+
+  - doc_id: COSUDE-Construir-mejor
+    archivo: 02_corpus/18_COSUDE_Construir-mejor-mamposteria-confinada.pdf
+    sha256: 4db43d52cbdd8399e7bc72c6f1ef8f82fc29284a703ae08470aa5de5bfdc5a7a
+    paginas: 36
+    titulo: "COSUDE, Construir mejor con mampostería confinada (cartilla ilustrada, Ecuador)"
+    version_id: "sin fecha"
+    estado_version: no_aplica
+    jurisdiccion: INT
+    tipo: cartilla
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "COSUDE, Construir mejor con mampostería confinada",
+               url_origen: "https://www.confinedmasonry.org/wp-content/uploads/2018/05/Construir-mejor-mamp-conf-Ecuador.pdf",
+               nota: "licencia no indicada; casi todo imagen"}
+    procesamiento: solo-busqueda
+
+  - doc_id: AIS-410-23
+    archivo: 02_corpus/19_AIS-410-23_Anexo-Decreto-1580-2023.pdf
+    sha256: 449b5bdb4716b4839690c579788103abe7bfbe1480751d2c36247f9e994cb06d
+    paginas: 102
+    titulo: "AIS 410-23, Evaluación y reducción de la vulnerabilidad sísmica de viviendas de mampostería (anexo técnico Decreto 1580/2023)"
+    version_id: Decreto-1580-2023
+    estado_version: pendiente_cotejo_oficial
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Minvivienda, Anexo técnico Decreto 1580 de 2023 (Norma AIS 410-23)",
+               url_origen: "https://minvivienda.gov.co/sites/default/files/normativa/anexo-tecnico-decreto-1580_2023.pdf"}
+    procesamiento: bibliografia   # vivienda existente: fase 2
+
+  # ---------------- PERÚ: errores documentados, cartillas, tesis ----------------
+
+  - doc_id: Swisscontact-Construya-2023
+    archivo: 02_corpus/20_Swisscontact_Construyendo-viviendas-mas-seguras-2023.pdf
+    sha256: b7af4a51c3db3066dc25501b8c183071111c08b445b9ab2a23baeb6f991101c4
+    paginas: 62
+    titulo: "Swisscontact Construya Perú, Construyendo viviendas más seguras (medición de resultados; anexo línea base 2016)"
+    version_id: "2023"
+    estado_version: no_aplica
+    jurisdiccion: PE
+    tipo: informe
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Swisscontact (2023)",
+               url_origen: "https://www.swisscontact.org/_Resources/Persistent/5/2/5/e/525ec29e454ad5fcc0153b9b6a8c83943aa7d3b6/ConstruyendoViviendasMasSeguras_DIGITAL%20%281%29.pdf",
+               nota: "licencia no indicada"}
+    procesamiento: parcial
+
+  - doc_id: Swisscontact-Construya-2025
+    archivo: 02_corpus/21_Swisscontact_Practicas-constructivas-Construya-2025.pdf
+    sha256: 0be43bf8f7238e4ac46aaa09cf195ee50ca8a258fad0ad68891e8e2bc2cbe71e
+    paginas: 52
+    titulo: "Swisscontact, Actualización de prácticas constructivas, Proyecto Construya (2025)"
+    version_id: "2025"
+    estado_version: no_aplica
+    jurisdiccion: PE
+    tipo: informe
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Swisscontact (2025)",
+               url_origen: "https://www.swisscontact.org/_Resources/Persistent/2/b/a/1/2ba121cff7a6818b52f93ba73af03ed969067581/INFORME%20PROYECTO%20CONSTRUYA_web.pdf",
+               nota: "licencia no indicada"}
+    procesamiento: parcial
+
+  - doc_id: PUCP-SENCICO-2005
+    archivo: 02_corpus/22_PUCP-SENCICO_Cartilla-costa-v3-2005.pdf
+    sha256: a64e23b397f69c10da7d26ac00e6a528f43bdb9b7b439f06c345c605b86d1ec3
+    paginas: 92
+    titulo: "PUCP/SENCICO, cartilla de construcción (Costa), 2.ª ed. v3.0"
+    version_id: "2005-v3.0"
+    estado_version: no_aplica
+    jurisdiccion: PE
+    tipo: cartilla
+    permisos: {publicar_texto: por_confirmar, publicar_imagen: por_confirmar, publicar_datos: por_confirmar,
+               atribucion: "PUCP/SENCICO (2005)",
+               url_origen: "https://repositorio.pucp.edu.pe/server/api/core/bitstreams/53af6feb-c5f3-435d-96df-c11b4e919c94/content",
+               nota: "verificar si aplica la misma condición de 03 (reproducible citando la fuente)"}
+    procesamiento: parcial
+    pendiente: "comparar con PUCP-SENCICO-2004 y quedarse con la más completa"
+
+  - doc_id: UNGRD-2021
+    archivo: 02_corpus/23_UNGRD_Guia-mamposteria-confinada-2021.pdf
+    sha256: 034d775459ec7c1ccab7d05c91c7728e9b6461ff4831705783e4f19a3955fd63
+    paginas: 111
+    titulo: "UNGRD, Guía para la construcción de viviendas sismo resistentes de mampostería confinada de uno y dos pisos en Colombia"
+    version_id: "2021"
+    estado_version: no_aplica
+    jurisdiccion: CO
+    tipo: cartilla
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: "no",
+               atribucion: "UNGRD (2021), CC BY-NC-ND 2.5 CO",
+               url_origen: "https://repositorio.gestiondelriesgo.gov.co/handle/20.500.11762/32754",
+               licencia: "CC BY-NC-ND 2.5 CO",
+               nota: "cita textual e imagen sin modificar, con atribución; sin obras derivadas (por eso datos: no)"}
+    procesamiento: parcial
+
+  - doc_id: Mosqueira-Tarque-2005
+    archivo: 02_corpus/24_PUCP_Mosqueira-Tarque_Tesis-seguridad-sismica-costa-2005.pdf
+    sha256: bb31b8905acba306b82b60bb2884ad814d076acc4cac5a0bf801a9335c033551
+    paginas: 142
+    titulo: "Mosqueira y Tarque, Recomendaciones técnicas para mejorar la seguridad sísmica de viviendas de albañilería confinada de la costa peruana (tesis PUCP)"
+    version_id: "2005"
+    estado_version: no_aplica
+    jurisdiccion: PE
+    tipo: tesis
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: si,
+               atribucion: "Mosqueira, M. y Tarque, N., tesis de maestría PUCP (2005)",
+               url_origen: "Repositorio PUCP",
+               nota: "cifras citadas con fuente (pitch); texto solo en cita corta"}
+    procesamiento: parcial
+
+  # ---------------- PERÚ: normas complementarias (aportadas por Sergio, 30-nov-2026) ----------------
+
+  - doc_id: E020-2006
+    archivo: 02_corpus/25_E020-2006_Cargas.pdf
+    sha256: 94a80fbbc4733f6fdf7bcf94c55a6b6c2a1d24606014f67aaf741097134e5ec7
+    paginas: 21
+    titulo: "NT E.020 Cargas (RNE 2006)"
+    version_id: DS-011-2006-VIVIENDA
+    estado_version: verificada   # decisión de Sergio 30-nov-2026, solo para alcance_verificacion
+    alcance_verificacion: "los 6 pasajes de CARGAS_E020.yaml: art. 2-5, Anexo 1 (filas extraídas y aligerados), 6.1/6.3/6.4 y Tabla 1, art. 7, art. 10 y Tabla 3, art. 19"
+    nota_version: >-
+      Es el archivo Word del portal del MVCS (autor "Pmedina", creado 2015, modificado 2017): mismo sha256 que
+      02_corpus/_cotejo_E020/MVCS_E020.pdf, bajado por Sergio de gob.pe el 30-nov-2026. Cotejado cifra por cifra contra la
+      compilación RNE publicada en El Peruano (02_corpus/_cotejo_E070/MVCS_RNE.pdf, págs. PDF 206-212): el archivo del portal
+      trae erratas (7.1 b "59 kgf/m²" por 50; Bronce 5000 por 8500); prevalece la lectura de El Peruano.
+    referencias_cotejo:
+      - {archivo: 02_corpus/_cotejo_E020/MVCS_E020.pdf, sha256: 94a80fbbc4733f6fdf7bcf94c55a6b6c2a1d24606014f67aaf741097134e5ec7,
+         que_es: "NT E.020 del portal MVCS (gob.pe), idéntica a la copia de trabajo"}
+      - {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, sha256: 8ebaefffe19e889595c32040843cc52811331f7dc5155a215a340f37d524eec3,
+         que_es: "RNE (DS 011-2006) publicado en El Peruano, E.020 en págs. PDF 206-212"}
+    jurisdiccion: PE
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "MVCS, Reglamento Nacional de Edificaciones, NT E.020 Cargas",
+               url_origen: null}
+    procesamiento: completo
+    alcance_secciones: "cargas muertas (pesos unitarios, Anexo 1), carga viva de vivienda y techos (Tabla 1), combinaciones"
+    uso: "Pm, Pg y P para E.070 19.1b, 26.3 y E.030 art. 31"
+
+  - doc_id: E050-2018
+    archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf
+    sha256: 883616ad21798f5eea6c49d8e42302fb7adf6efd4c75167599c5380625e3867b
+    paginas: 82
+    titulo: "NT E.050 Suelos y Cimentaciones (RM 406-2018-VIVIENDA), edición digital SENCICO dic-2020"
+    version_id: RM-406-2018-VIVIENDA
+    estado_version: verificada   # decisión de Sergio 30-nov-2026, solo para alcance_verificacion
+    alcance_verificacion: "los 11 pasajes de SUELOS_E050.yaml: 4.3-4.4, 5.33-5.36, 5.51, art. 6, 10, 24, 25, 26.1/26.2/26.5, 35, 37 (Tabla 11), 38 (Tablas 13 y 13A)"
+    nota_cotejo: >-
+      Cotejo 30-nov contra la Separata Especial de El Peruano del 3-dic-2018 (RM 406-2018, págs. 22-68): 6 idénticos, 5 solo
+      forma, 0 decisorios (03_diseno/COTEJO_E050_ELPERUANO.md). La separata imprime "35.34." y "35.5.5." por 35.3.4 y 35.3.5.
+    referencias_cotejo:
+      - {archivo: 02_corpus/_cotejo_E050/MVCS_E050_RM406-2018.pdf, sha256: 1877822c786a8747b9520934b97bdab5b3e505ab37ec9cbb28625442756160a3,
+         que_es: "Separata Especial El Peruano 3-dic-2018 (RM 400-2018 y RM 406-2018)"}
+    nota_version: >-
+      Edición digital SENCICO (ISBN 978-612-48427-3-3) con la nota "Derechos Reservados" de la edición. La edición SENCICO
+      2020 de la E.070 resultó renumerada: verificar la numeración contra la RM 406-2018 publicada en El Peruano antes de citar.
+    jurisdiccion: PE
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: "no", publicar_datos: si,
+               atribucion: "MVCS, NT E.050 Suelos y Cimentaciones, RM N° 406-2018-VIVIENDA (El Peruano, Separata Especial 3-dic-2018)",
+               url_origen: "https://www.gob.pe/sencico",
+               nota: "Decidido 30-nov-2026 (Sergio): el texto de la norma es texto oficial administrativo, excluido del derecho de autor (DL 822, art. 9; criterio de la Res. 1924-2007/TPI-INDECOPI), y el de los 11 pasajes coincide con la separata oficial. El 'Derechos Reservados' de SENCICO protege su edición (diagramación), no la norma: no publicar capturas de páginas SENCICO; si hace falta una imagen, usar la separata de El Peruano (_cotejo_E050)."}
+    procesamiento: completo
+    alcance_secciones: "cuándo es obligatorio el EMS, cimentaciones superficiales, rellenos, suelos colapsables y expansivos"
+
+  - doc_id: E060-2009
+    archivo: 02_corpus/27_E060-2009_Concreto-armado_SENCICO-2020.pdf
+    sha256: 7c1210cbd2e94dee87940988dcc633c26de0729362c3fd00602e6d8b4286ebe9
+    paginas: 205
+    titulo: "NT E.060 Concreto Armado (DS 010-2009-VIVIENDA), edición digital SENCICO dic-2020"
+    version_id: DS-010-2009-VIVIENDA
+    estado_version: verificada   # decisión de Sergio 30-nov-2026, solo para alcance_verificacion
+    alcance_verificacion: "los 13 pasajes de CONCRETO_E060.yaml: 3.5, 7.1, 7.2 y Tabla 7.1, 7.7.1, 8.5, 9.6.2.1 y Tabla 9.1, 12.1.2-12.2.4 y Tablas 12.1-12.2, 12.3, 12.5, 12.14-12.15 y Tabla 12.3, 12.16"
+    nota_cotejo: >-
+      Cotejo 30-nov contra el texto del portal MVCS (el DS 010-2009 art. 4 manda publicar ahí las normas): 12 idénticos, 1 solo
+      forma, 0 decisorios (03_diseno/COTEJO_E060_OFICIAL.md). El texto oficial también dice "Ψt Ψs ≤ 1,7" en la Tabla 12.2
+      (ver cotejo_errata del pasaje). La compilación RNE 2006 (MVCS_RNE.pdf) trae la E.060 de 1989: no sirve para esta versión.
+    referencias_cotejo:
+      - {archivo: 02_corpus/_cotejo_E060/MVCS_E060_DS010-2009.pdf, sha256: d88983aff04777551fe4997efef1429c37fdf46226a54acd8fe0e08aa9246e24,
+         que_es: "NT E.060 (DS 010-2009) del portal MVCS (gob.pe)"}
+    nota_version: >-
+      Edición digital SENCICO (ISBN 978-612-48427-4-0) con la nota "Derechos Reservados" de la edición. La numeración de
+      capítulos (7.7 recubrimiento, 12.2 desarrollo, 21.10 ductilidad limitada) es la del DS 010-2009; falta cotejo oficial.
+    jurisdiccion: PE
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: "no", publicar_datos: si,
+               atribucion: "MVCS, NT E.060 Concreto Armado, DS N° 010-2009-VIVIENDA (texto del portal MVCS)",
+               url_origen: "https://www.gob.pe/sencico",
+               nota: "Decidido 30-nov-2026 (Sergio): el texto de la norma es texto oficial administrativo, excluido del derecho de autor (DL 822, art. 9; criterio de la Res. 1924-2007/TPI-INDECOPI), y el de los 13 pasajes coincide con el del portal MVCS. El 'Derechos Reservados' de SENCICO protege su edición (diagramación), no la norma: no publicar capturas de páginas SENCICO; si hace falta una imagen, usar la copia del portal MVCS (_cotejo_E060)."}
+    procesamiento: parcial
+    alcance_secciones: "módulo Ec (8.5), recubrimientos (7.7), ganchos (7.1-7.2), desarrollo y empalmes (12), losas (9.6, 17), cimentaciones (15)"
+    uso: "lo que la E.070 remite a la E.060: anclajes (20.1 d), Ec/Em (24.6), espesor de losa"
+
+  # ---------------- 2-dic-2026: cargas de cubierta y acero de correas (pedido de Sergio: memoria de cálculo) ----------------
+
+  - doc_id: NSR10-TituloB
+    archivo: 02_corpus/29_NSR-10_Titulo-B_Cargas.pdf
+    sha256: a45d7e1e74ef442febd517c6a6991ded197ddb65743c28823d6bed64b33ac82d
+    titulo: "NSR-10 Título B — Cargas"
+    version_id: NSR-10-Decreto-926-2010
+    estado_version: pendiente_cotejo_oficial
+    nota_version: >-
+      Copia del Drive de Sergio (03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-B.pdf, mismo sha256), texto de 2010 SIN
+      las modificaciones. Decretos revisados el 2-dic (agente redactor): el D.092/2011 reescribe B.2.4.2 y la Tabla
+      B.4.2.1-2 y cambia 15° por 15 % en B.4.8.3.2; el D.340/2012 solo cita B.2.3/B.2.4 en la tabla de viento; 2525/2010,
+      945/2017, 2113/2019, 1711/2021, 1401/2023 y 1580/2023 no tocan lo transcrito. Los cambios están aplicados en los
+      pasajes (04_reglas/pasajes/CARGAS_CUBIERTA_CO.yaml), no en esta copia. Página PDF = página impresa B-n + 6.
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Reglamento Colombiano de Construcción Sismo Resistente NSR-10, Título B", url_origen: null}
+    procesamiento: solo-pasajes
+    alcance_secciones: "B.2.3.1, B.2.4.2, B.3.2, B.3.4.1-B.3.4.3, B.4.2.1, B.4.8.3"
+
+  - doc_id: NSR10-TituloF
+    archivo: 02_corpus/30_NSR-10_Titulo-F_Estructuras-metalicas.pdf
+    sha256: fa9a994158e28caefc4009c982bcbb0c95be25ddc4801ccaf66a9d580b9c0c47
+    titulo: "NSR-10 Título F — Estructuras metálicas"
+    version_id: NSR-10-Decreto-926-2010
+    estado_version: pendiente_cotejo_oficial
+    nota_version: >-
+      Copia del Drive de Sergio (Titulo-F.pdf, mismo sha256), texto de 2010. El D.092/2011 corrige el caso 19 de la Tabla
+      F.2.2.4-1b (b/t → h/t) y la ecuación F.2.6.7-2 (b/t → b/tf), aplicados en los pasajes; el D.945/2017 solo cambia
+      "interventor" en F.2.1.5.1.2; D.1711/2021, 1401 y 1580/2023 tocan F.4 (lámina delgada), no F.2. Página PDF = impresa.
+      El Título F cita ASTM A500-07 y no da Fy del Grado C (duda abierta: 317 frente a 345 MPa).
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Reglamento Colombiano de Construcción Sismo Resistente NSR-10, Título F", url_origen: null}
+    procesamiento: solo-pasajes
+    alcance_secciones: "F.2.1.5.1.1, F.2.2.4, Tabla F.2.2.4-1b (PTE), F.2.6.1, F.2.6.7, F.2.7.1-F.2.7.5, F.2.8.1.1, F.2.12.3"
+
+  - doc_id: NSR10-TituloD
+    archivo: 02_corpus/35_NSR-10_Titulo-D_Mamposteria-estructural.pdf
+    sha256: 471db34074a6c61c36832a13386511b5451e431f939f780ab07919aa17c7689d
+    paginas: 74
+    titulo: "NSR-10 Título D — Mampostería estructural"
+    version_id: NSR-10-Decreto-926-2010
+    estado_version: verificada   # decisión de Sergio 4-dic-2026, solo para alcance_verificacion
+    alcance_verificacion: "los 8 pasajes de TITULOD_A_ANALISIS.yaml del Título D: D.1.4.2, D.5.3.2, D.5.4.1-D.5.4.5, D.10.3.1-D.10.3.2.2 (con Tabla D.10.3-1), D.10.3.4 (con D.10.0), D.10.7.2, D.10.7.7; D.10.1.1, D.10.1.2 y D.10.2.1 (SISMO_COMBINACIONES_CO.yaml, aprobado 4-dic-2026)"
+    nota_cotejo: >-
+      Fuente: el corpus de Sergio en G:/My Drive/03_CORPUS (decisión de Sergio 4-dic: no se busca ni descarga otra copia).
+      Sin copia oficial independiente (igual que los Títulos A, C y E). Pasajes transcritos de la imagen a 200 dpi,
+      D.10.7-18 releída por Claude contra la imagen, y revisados los decretos modificatorios del Drive.
+    nota_version: >-
+      Copia del Drive de Sergio (03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-D.pdf, mismo sha256), PDF del
+      20-oct-2010 (Acrobat Distiller 7.0.5), texto original. Traído al corpus el 4-dic-2026 a pedido de Sergio para el
+      análisis de muros inclinados y el reparto por rigidez (03_diseno/diagonales_fem/PROPUESTA.md). Página PDF = página
+      impresa D-n. Decretos revisados el 4-dic (búsqueda en los .md del Drive, no contra imagen): el D.340/2012 modifica
+      D.10.7.4 (ecuación D.10.7-1); el D.945/2017 toca D.1.3.1, D.2.1, D.7.2.1 y D.11.4.3; ninguno toca D.1.4.2, D.5.3.2,
+      D.5.4, D.10.3.4, D.10.7.2 ni D.10.7.7. Pasajes en borrador: 04_reglas/pasajes/TITULOD_A_ANALISIS.yaml.
+    jurisdiccion: CO
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "Reglamento Colombiano de Construcción Sismo Resistente NSR-10, Título D", url_origen: null,
+               nota: "sin columna de Comentario © AIS en este PDF (búsqueda de 'COMENTARIO' y 'C-D.': sin resultados)"}
+    procesamiento: solo-pasajes
+    alcance_secciones: "D.1.4.2, D.5.3.2, D.5.4.1-D.5.4.5, D.10.3.4, D.10.7.2, D.10.7.7"
+
+  - doc_id: E090-2006
+    archivo: 02_corpus/31_E090-2006_Estructuras-metalicas_MVCS-RNE.pdf
+    sha256: b5286d1781e7636ce7698cf0da72ef7aa1d809e102e1ce31d484ab71983ca68e
+    paginas: 53
+    titulo: "NT E.090 Estructuras Metálicas (DS 011-2006-VIVIENDA)"
+    version_id: DS-011-2006-VIVIENDA
+    estado_version: pendiente_cotejo_oficial
+    nota_version: >-
+      Extracto (págs. PDF 322-374) de la compilación oficial del RNE de mayo-2006 (02_corpus/_cotejo_E070/MVCS_RNE.pdf,
+      sha256 8ebaefff…); página n del extracto = página n+321 de la compilación = página impresa n+319. VIGENCIA POR
+      CONFIRMAR: la misma compilación trae la E.060 de 1989, ya derogada; no se buscó ni descargó una versión posterior de
+      la E.090. La E.090 no da Fy del A500 (solo nombra los grados A y B en la Tabla 13.2.4.2, ASTM A500-90a).
+    jurisdiccion: PE
+    tipo: norma
+    permisos: {publicar_texto: si, publicar_imagen: si, publicar_datos: si,
+               atribucion: "MVCS, NT E.090 Estructuras Metálicas, DS N° 011-2006-VIVIENDA (RNE, El Peruano 2006)", url_origen: null}
+    procesamiento: solo-pasajes
+    alcance_secciones: "1.3.1a, 1.4, 1.5.3-1.5.4, 2.5.1 y Tabla 2.5.1, 6.1, 6.2, 8.1.1, 12.3.1, Apéndice A-6.1"
+
+  # ---------------- COLOMBIA: literatura del fabricante (aportada por Sergio, 3-dic-2026) ----------------
+
+  - doc_id: Santafe-PlacaFacil-2026
+    archivo: 02_corpus/32_Santafe_Manual-PlacaFacil-Colombia-2026.pdf
+    sha256: 36b3663b4ec54bf1931fd0605d668aa7a798df6dc672324c91b6056e8843d9c4
+    paginas: 32
+    titulo: "Manual PlacaFácil Santafé (perfil entrepiso, bloquelón y torta de concreto), Ladrillera Santafé, Colombia"
+    version_id: "2026-02-17"   # metadatos del PDF (versión web, feb. 2026)
+    estado_version: no_aplica   # dato comercial del fabricante, no norma
+    jurisdiccion: CO
+    tipo: manual
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Ladrillera Santafé, Manual PlacaFácil Santafé, Colombia, febrero de 2026",
+               url_origen: null,
+               nota: "licencia no declarada (el PDF no trae aviso de derechos); descargado por Sergio, URL por confirmar. Solo resúmenes propios con cita de página; no redistribuir"}
+    procesamiento: parcial
+    alcance_secciones: "datos del sistema que usa la lámina (opciones de losa): perfil, bloquelón, torta y malla, luces, puntales, apoyos, tabla de carga viva p. 12"
+
+  - doc_id: Santafe-FT-Bloquelon
+    archivo: 02_corpus/33_Santafe_FT-Bloquelon-2026.pdf
+    sha256: 55bc752c7db4477551c28b053671e2e97d61e25371f37f1a21536d35cdede4e2
+    paginas: 1
+    titulo: "Ficha técnica Bloquelón (FT-BLQLN), Ladrillera Santafé"
+    version_id: "2026-02-05"   # metadatos del PDF
+    estado_version: no_aplica
+    jurisdiccion: CO
+    tipo: ficha_tecnica
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Ladrillera Santafé, Ficha técnica Bloquelón FT-BLQLN, 2026",
+               url_origen: null,
+               nota: "licencia no declarada; descargada por Sergio, URL por confirmar"}
+    procesamiento: parcial
+  - doc_id: Santafe-FT-Bloque5
+    archivo: 02_corpus/34_Santafe_FT-Bloque5-2026.pdf
+    sha256: f7e1ed5d266f2ddefc1bd9d31b6d92311169421654e5be08029f6fb0210c8f3f
+    paginas: 1
+    titulo: "Ficha técnica Bloque N° 5 (BL5, cód. 00000204), Ladrillera Santafé"
+    version_id: "2026"   # fecha del pie de la ficha
+    estado_version: no_aplica
+    jurisdiccion: CO
+    tipo: ficha_tecnica
+    permisos: {publicar_texto: "no", publicar_imagen: "no", publicar_datos: "no",
+               atribucion: "Ladrillera Santafé, Ficha técnica Bloque N° 5 (BL5), 2026",
+               url_origen: null,
+               nota: "licencia no declarada; aportada por Sergio (3-dic-2026) desde Descargas, URL por confirmar"}
+    procesamiento: solo-datos   # 33 x 11,5 x 23 cm; 6,2 kg/un; 12,25 un/m2 con junta de 1 cm; PH, muros divisorios; 3,0 MPa prom.; C56/C212/C216

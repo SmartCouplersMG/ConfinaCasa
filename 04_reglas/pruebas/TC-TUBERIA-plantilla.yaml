@@ -1,0 +1,706 @@
+# Casos de las piezas que preparan y resumen los datos del motor. Los `esperado` los calcula un tercero sin ver motor/.
+# Geometría y propuesta APROBADOS por Sergio (30-nov-2026). Conversión y estados rehechos tras sus decisiones D1-D6:
+# Estados APROBADOS por Sergio (30-nov-2026), con los efectos de cada respuesta. Conversión (rehecha) APROBADA por Sergio (30-nov-2026) con las tres lecturas de la hoja. Medidas en m. Muros y vigas paralelos a X o Y.
+#
+# ---------------- pieza `conversion` (del plano confirmado a las entradas del motor)
+# muros: [id, piso, x0, y0, x1, y1, estructural]   columnas: [piso, x, y, bx, by] (centro y sección)
+# Salida: {id_del_muro: [[desde, hasta, confinado, continuo_cimentacion, continuo_cubierta], ...]}. `desde` y `hasta` son
+#   la coordenada x (muro paralelo a X) o y (paralelo a Y) de cada tramo, ordenados.
+#   Una columna "está en un punto" si el punto dista del centro de la columna, en x y en y, no más que la media sección
+#     en esa dirección más 0,02.
+#   Confinado (un tramo) = el muro es estructural Y hay DOS columnas DISTINTAS de su piso que sirven, una en cada
+#     extremo del tramo, Y la longitud del tramo es mayor que la suma de sus medias secciones a lo largo del muro.
+#     En el piso 1 sirve toda columna del piso 1. En el piso 2 solo sirve una columna emparejada con una del piso 1
+#     alineada: centros separados 0,05 o menos en x y en y. El emparejamiento es uno a uno (primero el par más cercano).
+#   Piso 1: un solo tramo (el segmento dado). continuo_cimentacion = true.
+#   Piso 2, muro estructural: apoyo = partes de su segmento con muro CONFINADO del piso 1 debajo (paralelo, ejes a 0,05
+#     o menos); se unen las partes separadas por 0,02 o menos, y una parte de 0,02 o menos no es apoyo.
+#       sin apoyo → un tramo (todo el segmento): confinado false, continuo_cimentacion false;
+#       lo no apoyado suma 0,02 o menos → un tramo (todo el segmento), continuo_cimentacion true;
+#       apoyado en parte → se parte en tramos apoyados (continuo_cimentacion true; confinado según columnas) y tramos sin
+#       apoyo (confinado false, continuo_cimentacion false). Un tramo de menos de 0,10 se descarta.
+#   Piso 2, muro no estructural: un tramo, confinado false; continuo_cimentacion según su primera parte (true si todo o
+#     el comienzo está apoyado).
+#   continuo_cubierta = último piso: true. Piso 1 de una casa de 2 pisos: true si al menos el 95 % del tramo tiene
+#     encima tramos CONFINADOS del piso 2 (paralelos, ejes a 0,05 o menos; se unen sin sumar dos veces).
+#
+# ---------------- pieza `geometria` (áreas y rectángulo desde contornos)
+# diafragmas: {nivel: [{contorno: [[x,y],...], vacios: [[[x,y],...]]}]}; nivel n = losa o cubierta sobre el piso n.
+# esperado.areas = {nivel: [bruta, neta]}; esperado.rect = [xmin, ymin, xmax, ymax] del nivel 1 (también sirve al 2.º).
+# Con pais CO: area_cubierta = bruta del último nivel; si N = 2, area_entrepiso = bruta del nivel 1.
+# Con pais PE: Ap_p = {nivel: bruta}. Si los vacíos ocupan todo el contorno, o falta un nivel: esperado = {error: true}.
+# También {error: true} (revisión de Codex, 30-nov) si un contorno se cruza a sí mismo o vuelve sobre su propio borde, si
+# dos partes de un nivel se solapan, o si un vacío sale de su contorno o se solapa con otro.
+#
+# ---------------- pieza `estados` (estado de cada requisito de Colombia; decisiones D1-D4)
+# entradas: resultados = {chequeo: [estado, faltas]} con estado cumple | hallazgo | falta_dato | sin_liberar | no_aplica;
+#   los chequeos que no se listan valen `cumple` sin faltas. pisos (2 si no se dice). ciclopeo: dado | no_aplica | null
+#   (dado si no se dice). respuestas = {id: si | no | no_se} que reemplazan a las respuestas por defecto; sin_responder =
+#   ids sin respuesta. Respuestas por defecto: A4, A8, E1 = si; todas las demás preguntas = no.
+# Preguntas (categoría dato del CSV). "no_se" o sin respuesta → falta_dato. E1 con pisos = 1 → no_aplica.
+#   Efecto si responde si / si responde no:
+#     A4 declarado / deriva           A8 declarado / deriva          C8 deriva / declarado
+#     SC2 especificado / no_aplica    M18 hallazgo / declarado       M20 deriva / no_aplica
+#     E1 declarado / bloquea          E3 falta_dato / no_aplica      E5 falta_dato / no_aplica
+#     T3 especificado / no_aplica     T8 falta_dato / no_aplica      J2 especificado / no_aplica
+# Requisito de categoría especificado o ingeniero → ese estado. Categoría chequeo: toma el estado de su chequeo (columna
+# `chequeo` del CSV), salvo que un hallazgo solo cae en los requisitos a los que pertenece la falta:
+#     E.2.1.4→C4, E.2.1.5→C5; E.2.2.1→C6, E.2.2.4→SC1, E.2.2.4.2→SC3; E.3.5.3→A7 y M4, E.3.5.1→M5;
+#     aberturas: más del 35 % del área o vano en esquina→M14, separación entre vanos→M15, longitud de vanos→M16;
+#     columnas: columna que falta→K5; separación excesiva→K6 (venga de co_columnas o de co_separacion_columnas_E433);
+#     co_separacion_columnas_E433: además M6 solo si la falta dice que supera 35 t.
+#   Un requisito que comparte chequeo y no recibe falta queda como cumple. Si un hallazgo no cae en ningún requisito,
+#   cae en todos los de su chequeo. K6, con dos fuentes, sin hallazgo toma la peor (falta_dato o sin_liberar).
+#   Un `cumple` de regla_E364 con motivo "condicionado" es cumple_parcial. (En estos casos faltas = [] salvo que se diga;
+#   para regla_E364 condicionado se escribe resultados: {regla_E364: [cumple, condicionado]}.)
+#   Se comprueban solo en parte, así que su `cumple` se escribe cumple_parcial:
+#     M1 M5 M8 M9 M10 M14 M16 T7 K4 K5 K11 C4 C5 C6 C11 SC1 SC3 E6
+#   SC3 (D3), salvo que esté sin_liberar: ciclopeo no_aplica → no_aplica; ciclopeo null → falta_dato (salvo que tenga
+#   hallazgo); ciclopeo dado → lo que resulte del chequeo.
+# esperado.global, en este orden: algún bloquea → fuera_de_alcance; si no, algún hallazgo → con_hallazgos; si no, algún
+#   deriva → requiere_ingeniero; si no, algún falta_dato o sin_liberar → verificacion_incompleta; si no,
+#   sin_hallazgos_en_lo_automatico. Se calcula sobre los 81 requisitos.
+#
+# ---------------- pieza `propuesta` (columnas que faltan)
+# muros: igual que en conversion; vanos: [id, piso, x0, y0, x1, y1]; columnas ya puestas (sección 0,15 × 0,15 si no se dice);
+# h = altura libre; t = espesor de todos los muros. Solo los muros estructurales piden columnas.
+# Puntos exigidos: extremos de cada tramo continuo (piezas colineales que se tocan forman un tramo), intersecciones
+#   entre tramos y jambas de vanos. Un mismo nudo pide una sola columna, puesta en el cruce de los ejes. No se propone
+#   donde una columna existente ya cubre el punto.
+# Después, si entre dos columnas consecutivas de un tramo la separación a ejes supera min(35 t; 1,5 h; 4 m), se agregan
+#   las menos posibles, repartidas en partes iguales.
+# esperado.columnas = lista de [piso, x, y] de las columnas PROPUESTAS (en cualquier orden, redondeadas a 0,01).
+# Si el caso trae `con_seccion: true`, cada columna es [piso, x, y, bx, by] (m) con la sección propuesta (decisión de
+#   Sergio, 30-nov): a lo largo del muro bx o by; espesor = t del muro; área ≥ 0,02 m². Columna sobre muros X y Y:
+#   by = t del muro X, bx = t del muro Y y, si bx·by < 0,02, bx = 0,02 / by. Sobre un solo muro X: by = t,
+#   bx = 0,02 / t; sobre un solo muro Y: bx = t, by = 0,02 / t. Las longitudes calculadas se redondean HACIA ARRIBA a
+#   0,005 m. Con varios muros en una dirección, se toma el mayor t.
+
+#
+# ---------------- pieza `vanos_pisos` (qué del 2.º piso queda sobre una abertura del 1.er piso)
+# muros: [id, piso, x0, y0, x1, y1, estructural]   vanos: [id, piso, x0, y0, x1, y1, tipo]   columnas: [piso, x, y]
+#   (todas las columnas de sección 0,15 × 0,15). Muros y vanos van paralelos a X o a Y.
+# Reglas:
+#   Una columna "está en un punto" si dista del punto, en x y en y, no más de 0,075 + 0,02 = 0,095.
+#   Muro CONFINADO del piso 1 = estructural con dos columnas distintas del piso 1, una en cada extremo (y largo > 0,15).
+#   Muro estructural del piso 2: su "apoyo" son las partes de su segmento que tienen debajo un muro CONFINADO del piso 1
+#     paralelo con eje a 0,05 o menos (se unen partes separadas por 0,02 o menos; una parte de 0,02 o menos no es apoyo).
+#     El muro se parte en tramos apoyados y tramos SIN apoyo (si todo lo no apoyado suma 0,02 o menos, es un solo tramo
+#     apoyado). Tramos de menos de 0,10 se descartan.
+#   Un tramo SIN apoyo queda "sobre la abertura V" si en el piso 1 hay un vano V paralelo, con eje a 0,05 o menos, que se
+#     solapa con el tramo más de 0,02 (solape = min(fines) − max(inicios)). Si hay varios, el primero de la lista de vanos.
+#   Columnas del piso 2: cada una se empareja con UNA del piso 1 cuyo centro esté a 0,05 o menos en x y en y (uno a uno,
+#     primero el par más cercano). Una columna del piso 2 SIN pareja queda "sobre la abertura V" si en el piso 1 hay un vano
+#     V cuyo eje dista 0,05 o menos de la columna (en y si el vano va en X; en x si va en Y) y cuya posición a lo largo del
+#     vano está estrictamente entre (inicio + 0,02) y (fin − 0,02).
+# Salida: {tramos: {id_muro_piso2: [[desde, hasta, V], ...]}, columnas: [[x, y, V], ...]}
+#   desde/hasta = coordenada x (muro en X) o y (muro en Y), ordenados; solo tramos sobre abertura; columnas ordenadas.
+#   Si no hay nada: {tramos: {}, columnas: []}.
+#
+# ---------------- pieza `inclinados` (muros que no van en X ni en Y)
+# muros (en X o Y): como arriba. inclinados: [id, piso, x0, y0, x1, y1, estructural]. columnas: [piso, x, y] (0,15 × 0,15).
+# Datos de cada piso: altura libre h = 2,4 y grosor t = 0,12 (salvo que el caso diga otra cosa).
+# Reglas:
+#   Error ({error: true}) si un "inclinado" tiene x0 = x1 o y0 = y1 (va en X o en Y), o mide menos de 0,10.
+#   Columnas que cuentan: todas las del piso 1; del piso 2 solo las emparejadas con una del piso 1 (regla de arriba).
+#   Un muro inclinado NO estructural no da ningún chequeo.
+#   Para cada inclinado estructural, con L = su longitud:
+#     Una columna está SOBRE él si su distancia perpendicular a la recta del muro es ≤ 0,05 y su posición a lo largo
+#       (proyección desde (x0, y0)) está entre −0,05 y L + 0,05. Posiciones redondeadas a 3 decimales, sin repetir.
+#     Chequeo "Columna en los extremos del muro inclinado": cumple_requisito si hay posición a ≤ 0,05 de 0 Y a ≤ 0,05 de L;
+#       si no, hallazgo.
+#     Si hay 2 o más posiciones: s = mayor diferencia entre posiciones consecutivas. País CO: criterio "Separación de
+#       columnas", límite = min(35 t; 1,5 h; 4). País PE: criterio "Separación de columnas 20.1b", límite = min(2 h; 5).
+#       cumple_requisito si s ≤ límite; si no, hallazgo.
+#     Si el muro es del piso 2: chequeo "Muro inclinado del 2.º piso sobre muro del 1.º": cumple_requisito si algún
+#       inclinado ESTRUCTURAL del piso 1 tiene los dos extremos del muro de arriba sobre él (regla de "sobre" de arriba);
+#       si no, hallazgo.
+# Salida: {chequeos: [[id_muro, criterio, estado], ...]} ordenada (por id, luego criterio en orden alfabético).
+# Casos de vanos_pisos e inclinados (2-dic-2026): cálculo ciego 12/12, APROBADOS por Sergio (2-dic-2026).
+
+pruebas:
+  - id: TC-TUB-conv-basico
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 1
+      muros: [[a, 1, 0, 0, 3, 0, true], [b, 1, 3, 0, 3, 2, true], [c, 1, 0, 2, 3, 2, false]]
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 3, 0, 0.15, 0.15], [1, 0, 2, 0.15, 0.15], [1, 3, 2, 0.15, 0.15]]
+    esperado: {muros: {a: [[0, 3, true, true, true]], b: [[0, 2, true, true, true]], c: [[0, 3, false, true, true]]}}
+  - id: TC-TUB-conv-extremos
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 1
+      muros: [[caras, 1, -0.075, 0, 3.075, 0, true], [corto, 1, 0, 1, 0.5, 1, true], [falta, 1, 0, 2, 3, 2, true], [lejos, 1, 0, 3, 3, 3, true]]
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 3, 0, 0.15, 0.15], [1, 0.25, 1, 0.60, 0.15], [1, 0, 2, 0.15, 0.15], [1, 0, 3, 0.15, 0.15], [1, 3.12, 3, 0.15, 0.15]]
+    esperado: {muros: {caras: [[-0.075, 3.075, true, true, true]], corto: [[0, 0.5, false, true, true]], falta: [[0, 3, false, true, true]], lejos: [[0, 3, false, true, true]]}}
+  - id: TC-TUB-conv-continuidad
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      muros:
+        - [p1a, 1, 0, 0, 4, 0, true]
+        - [p1b, 1, 0, 2, 2, 2, true]
+        - [p1c, 1, 2.0, 2.04, 4, 2.04, true]
+        - [p1div, 1, 0, 4, 4, 4, false]
+        - [p1d, 1, 0, 6, 3.8, 6, true]
+        - [p2a, 2, 0, 0, 4, 0, true]
+        - [p2b, 2, 0, 2, 4, 2, true]
+        - [p2div, 2, 0, 4, 4, 4, true]
+        - [p2d, 2, 0, 6, 4, 6, true]
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 4, 0, 0.15, 0.15], [1, 0, 2, 0.15, 0.15], [1, 2, 2, 0.15, 0.15], [1, 2.0, 2.04, 0.15, 0.15], [1, 4, 2.04, 0.15, 0.15], [1, 0, 6, 0.15, 0.15], [1, 3.8, 6, 0.15, 0.15], [2, 0, 0, 0.15, 0.15], [2, 4, 0, 0.15, 0.15], [2, 0, 2, 0.15, 0.15], [2, 4, 2, 0.15, 0.15], [2, 0, 4, 0.15, 0.15], [2, 4, 4, 0.15, 0.15], [2, 0, 6, 0.15, 0.15], [2, 4, 6, 0.15, 0.15]]
+    esperado: {muros: {p1a: [[0, 4, true, true, true]], p1b: [[0, 2, true, true, true]], p1c: [[2.0, 4, true, true, true]], p1div: [[0, 4, false, true, false]], p1d: [[0, 3.8, true, true, false]], p2a: [[0, 4, true, true, true]], p2b: [[0, 4, true, true, true]], p2div: [[0, 4, false, false, true]], p2d: [[0, 3.8, false, true, true], [3.8, 4, false, false, true]]}}
+  - id: TC-TUB-conv-peru-desalineado
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: PE
+      pisos: 2
+      muros: [[a1, 1, 0, 0, 0, 5, true], [b1, 1, 3, 0, 3, 2, true], [a2, 2, 0.10, 0, 0.10, 5, true], [b2, 2, 3, 0, 3, 4, true]]
+      columnas: [[1, 0, 0, 0.30, 0.30], [1, 0, 5, 0.30, 0.30], [1, 3, 0, 0.30, 0.30], [1, 3, 2, 0.30, 0.30], [2, 0.10, 0, 0.30, 0.30], [2, 0.10, 5, 0.30, 0.30], [2, 3, 0, 0.30, 0.30], [2, 3, 2, 0.30, 0.30], [2, 3, 4, 0.30, 0.30]]
+    esperado: {muros: {a1: [[0, 5, true, true, false]], b1: [[0, 2, true, true, true]], a2: [[0, 5, false, false, true]], b2: [[0, 2, true, true, true], [2, 4, false, false, true]]}}
+  - id: TC-TUB-conv-apoyo-parcial
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      muros:
+        - [base, 1, 0, 0, 3.0, 0, true]
+        - [sinconf, 1, 0, 2, 5.0, 2, true]
+        - [largo, 2, 0, 0, 5.0, 0, true]
+        - [aire, 2, 0, 2, 5.0, 2, true]
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 3.0, 0, 0.15, 0.15], [2, 0, 0, 0.15, 0.15], [2, 5.0, 0, 0.15, 0.15]]
+    esperado: {muros: {base: [[0, 3, true, true, false]], sinconf: [[0, 5, false, true, false]], largo: [[0, 3, false, true, true], [3, 5, false, false, true]], aire: [[0, 5, false, false, true]]}}
+  - id: TC-TUB-conv-corte-sin-columna
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      muros: [[base, 1, 0, 0, 3.0, 0, true], [arriba, 2, 0, 0, 5.0, 0, true]]
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 3.0, 0, 0.15, 0.15], [2, 0, 0, 0.15, 0.15], [2, 5.0, 0, 0.15, 0.15]]
+    esperado: {muros: {base: [[0, 3, true, true, false]], arriba: [[0, 3, false, true, true], [3, 5, false, false, true]]}}
+  - id: TC-TUB-conv-corte-con-columna
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      muros: [[base, 1, 0, 0, 3.0, 0, true], [arriba, 2, 0, 0, 5.0, 0, true]]
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 3.0, 0, 0.15, 0.15], [2, 0, 0, 0.15, 0.15], [2, 3.0, 0, 0.15, 0.15], [2, 5.0, 0, 0.15, 0.15]]
+    esperado: {muros: {base: [[0, 3, true, true, true]], arriba: [[0, 3, true, true, true], [3, 5, false, false, true]]}}
+  - id: TC-TUB-conv-columna-sin-apoyo
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      muros: [[base, 1, 0, 0, 4.0, 0, true], [arriba, 2, 0, 0, 4.0, 0, true]]
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 4.0, 0, 0.15, 0.15], [2, 0, 0, 0.15, 0.15], [2, 2.0, 0, 0.15, 0.15]]
+    esperado: {muros: {base: [[0, 4, true, true, false]], arriba: [[0, 4, false, true, true]]}}
+  - id: TC-TUB-conv-centro-apoyado
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      muros: [[base, 1, 1.0, 0, 3.0, 0, true], [arriba, 2, 0, 0, 5.0, 0, true]]
+      columnas: [[1, 1.0, 0, 0.15, 0.15], [1, 3.0, 0, 0.15, 0.15], [2, 1.0, 0, 0.15, 0.15], [2, 3.0, 0, 0.15, 0.15]]
+    esperado: {muros: {base: [[1.0, 3.0, true, true, true]], arriba: [[0, 1.0, false, false, true], [1.0, 3.0, true, true, true], [3.0, 5, false, false, true]]}}
+  - id: TC-TUB-conv-columnas-desalineadas
+    pieza: conversion
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      muros: [[base, 1, 0, 0, 3.0, 0, true], [arriba, 2, 0, 0, 3.0, 0, true], [base2, 1, 0, 2, 3.0, 2, true], [arriba2, 2, 0, 2, 3.0, 2, true]]
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 3.0, 0, 0.60, 0.15], [2, 0, 0, 0.15, 0.15], [2, 2.93, 0, 0.15, 0.15], [1, 0, 2, 0.15, 0.15], [1, 3.0, 2, 0.20, 0.15], [2, 0.04, 2, 0.15, 0.15], [2, 2.96, 2, 0.15, 0.15]]
+    esperado: {muros: {base: [[0, 3.0, true, true, false]], arriba: [[0, 3.0, false, true, true]], base2: [[0, 3.0, true, true, true]], arriba2: [[0, 3.0, true, true, true]]}}
+  - id: TC-TUB-geo-CO-ele
+    pieza: geometria
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      diafragmas:
+        1: [{contorno: [[0, 0], [6, 0], [6, 12], [3, 12], [3, 9], [0, 9]], vacios: [[[0, 3], [1, 3], [1, 6.5], [0, 6.5]]]}]
+        2: [{contorno: [[0, -1], [6, -1], [6, 9], [0, 9]]}]
+    esperado: {areas: {1: [63.0, 59.5], 2: [60.0, 60.0]}, rect: [0, 0, 6, 12], derivado: {area_cubierta: 60.0, area_entrepiso: 63.0}}
+  - id: TC-TUB-geo-PE-dos-partes
+    pieza: geometria
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: PE
+      pisos: 1
+      diafragmas:
+        1: [{contorno: [[0, 0], [4, 0], [4, 3]]}, {contorno: [[5, 0], [8, 0], [8, 2.5], [5, 2.5]]}]
+    esperado: {areas: {1: [13.5, 13.5]}, rect: [0, 0, 8, 3], derivado: {Ap_p: {1: 13.5}}}
+  - id: TC-TUB-geo-error
+    pieza: geometria
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 2
+      diafragmas:
+        1: [{contorno: [[0, 0], [6, 0], [6, 9], [0, 9]]}]
+    esperado: {error: true}
+  - id: TC-TUB-geo-autocruzado
+    pieza: geometria
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: CO
+      pisos: 1
+      diafragmas:
+        1: [{contorno: [[0, 0], [12, 0], [12, 12], [0, 12], [0, 6], [1, 6], [1, 7], [0, 7]]}]
+    esperado: {error: true}
+  - id: TC-TUB-geo-partes-solapadas
+    pieza: geometria
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      pais: PE
+      pisos: 1
+      diafragmas:
+        1: [{contorno: [[0, 0], [4, 0], [4, 3], [0, 3]]}, {contorno: [[3, 0], [6, 0], [6, 3], [3, 3]]}]
+    esperado: {error: true}
+  - id: TC-TUB-est-limpio
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {consultar: [A1, K4, K5, K6, M1, M4, M6, M9, T7, C11, C6, SC3, A8, M18, K2, A9]}
+    esperado: {estados: {A1: cumple, K4: cumple_parcial, K5: cumple_parcial, K6: cumple, M1: cumple_parcial, M4: cumple, M6: cumple, M9: cumple_parcial, T7: cumple_parcial, C11: cumple_parcial, C6: cumple_parcial, SC3: cumple_parcial, A8: declarado, M18: declarado, K2: especificado, A9: ingeniero}, global: sin_hallazgos_en_lo_automatico}
+  - id: TC-TUB-est-bajante-si
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {respuestas: {M18: si}, consultar: [M18, K5]}
+    esperado: {estados: {M18: hallazgo, K5: cumple_parcial}, global: con_hallazgos}
+  - id: TC-TUB-est-no-se-y-sin-responder
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {respuestas: {C8: no_se}, sin_responder: [E1], consultar: [C8, E1, A8]}
+    esperado: {estados: {C8: falta_dato, E1: falta_dato, A8: declarado}, global: verificacion_incompleta}
+  - id: TC-TUB-est-sin-diafragma
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {respuestas: {E1: no, M18: si}, consultar: [E1, M18]}
+    esperado: {estados: {E1: bloquea, M18: hallazgo}, global: fuera_de_alcance}
+  - id: TC-TUB-est-un-piso
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {pisos: 1, respuestas: {E1: no}, consultar: [E1]}
+    esperado: {estados: {E1: no_aplica}, global: sin_hallazgos_en_lo_automatico}
+  - id: TC-TUB-est-ampliacion
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {respuestas: {A8: no, J2: si, A4: no}, consultar: [A8, J2, A4]}
+    esperado: {estados: {A8: deriva, J2: especificado, A4: deriva}, global: requiere_ingeniero}
+  - id: TC-TUB-est-placas
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {respuestas: {E3: si, T3: si, SC2: si}, consultar: [E3, T3, SC2, E5, T8]}
+    esperado: {estados: {E3: falta_dato, T3: especificado, SC2: especificado, E5: no_aplica, T8: no_aplica}, global: verificacion_incompleta}
+  - id: TC-TUB-est-ciclopeo-sin-dato
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {ciclopeo: null, consultar: [SC3, SC1, C6]}
+    esperado: {estados: {SC3: falta_dato, SC1: cumple_parcial, C6: cumple_parcial}, global: verificacion_incompleta}
+  - id: TC-TUB-est-ciclopeo-no-hay
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {ciclopeo: no_aplica, consultar: [SC3]}
+    esperado: {estados: {SC3: no_aplica}, global: sin_hallazgos_en_lo_automatico}
+  - id: TC-TUB-est-solo-profundidad
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {resultados: {co_cimentacion_medidas: [hallazgo, ["E.2.2.4: profundidad del fondo de la viga 420 (mínimo 500)"]]}, consultar: [C6, SC1, SC3]}
+    esperado: {estados: {C6: cumple_parcial, SC1: hallazgo, SC3: cumple_parcial}, global: con_hallazgos}
+  - id: TC-TUB-est-separacion-menor-35t
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {resultados: {co_separacion_columnas_E433: [hallazgo, ["m1: separación 3.70 m"]]}, consultar: [K5, K6, M6]}
+    esperado: {estados: {K5: cumple_parcial, K6: hallazgo, M6: cumple}, global: con_hallazgos}
+  - id: TC-TUB-est-aberturas-longitud
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {resultados: {co_aberturas: [hallazgo, ["piso 1 eje X 0.00: vanos 2.50 m de 4.00 m (deben ser menos de la mitad)"]], co_losa_aligerada: [no_aplica, []]}, consultar: [M14, M15, M16, E6]}
+    esperado: {estados: {M14: cumple_parcial, M15: cumple, M16: hallazgo, E6: no_aplica}, global: con_hallazgos}
+  - id: TC-TUB-est-sin-liberar
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {resultados: {co_columnas: [sin_liberar, []]}, consultar: [K5, K6]}
+    esperado: {estados: {K5: sin_liberar, K6: sin_liberar}, global: verificacion_incompleta}
+  - id: TC-TUB-est-condicionado
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {resultados: {regla_E364: [cumple, condicionado]}, consultar: [M1, M7, T7]}
+    esperado: {estados: {M1: cumple_parcial, M7: cumple_parcial, T7: cumple_parcial}, global: sin_hallazgos_en_lo_automatico}
+  - id: TC-TUB-est-hallazgo-no-atribuible
+    pieza: estados
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {resultados: {co_cimentacion_malla: [hallazgo, []]}, consultar: [C4, C5]}
+    esperado: {estados: {C4: hallazgo, C5: hallazgo}, global: con_hallazgos}
+  - id: TC-TUB-prop-largo
+    pieza: propuesta
+    revision: aprobada    # Sergio 2026-11-30
+    entradas: {muros: [[l, 1, 0, 0, 9.0, 0, true]], vanos: [], columnas: [], h: 2.4, t: 0.12}
+    esperado: {columnas: [[1, 0, 0], [1, 3.0, 0], [1, 6.0, 0], [1, 9.0, 0]]}
+  - id: TC-TUB-prop-T-y-vano
+    pieza: propuesta
+    revision: aprobada    # Sergio 2026-11-30
+    entradas:
+      muros: [[a, 1, 0, 0, 1.5, 0, true], [b, 1, 2.7, 0, 5.0, 0, true], [c, 1, 4.0, 0, 4.0, 3.0, true], [d, 1, 0.8, 0, 0.8, 2.0, false]]
+      vanos: [[V1, 1, 1.5, 0, 2.7, 0]]
+      columnas: [[1, 0, 0, 0.15, 0.15]]
+      h: 2.4
+      t: 0.12
+    esperado: {columnas: [[1, 1.5, 0], [1, 2.7, 0], [1, 4.0, 0], [1, 5.0, 0], [1, 4.0, 3.0]]}
+  - id: TC-TUB-prop-35t-dos-pisos
+    pieza: propuesta
+    # Sergio aprobó el 2026-11-30 el esperado [[1, 2.4, 0], [1, 4.8, 0], [2, 0, 0], [2, 3.5, 0]]. El 2026-12-01 decidió que también se
+    # proponga la columna del 1.er piso bajo cada columna del 2.º: el esperado de abajo lo recalculó Claude (no es un cálculo
+    # ciego): (3,5; 0) baja al 1.er piso y el tramo 3,5–7,2 = 3,7 m > 35 t = 3,5 m se parte en dos (5,35).
+    revision: aprobada    # Sergio 2026-12-01 (esperado nuevo)
+    entradas:
+      muros: [[a, 1, 0, 0, 7.2, 0, true], [b, 2, 0, 0, 3.5, 0, true]]
+      vanos: []
+      columnas: [[1, 0, 0, 0.15, 0.15], [1, 7.2, 0, 0.15, 0.15]]
+      h: 2.5
+      t: 0.10
+    esperado: {columnas: [[1, 3.5, 0], [1, 5.35, 0], [2, 0, 0], [2, 3.5, 0]]}
+  - id: TC-TUB-prop-secciones
+    pieza: propuesta
+    revision: aprobada    # Sergio 2026-11-30
+    con_seccion: true
+    entradas:
+      muros: [[a, 1, 0, 0, 3.0, 0, true], [b, 1, 3.0, 0, 3.0, 2.5, true], [c, 1, 0, 0, 0, 2.5, true], [d, 1, 0, 2.5, 3.0, 2.5, true]]
+      vanos: []
+      columnas: []
+      h: 2.4
+      t: 0.15
+    esperado: {columnas: [[1, 0, 0, 0.15, 0.15], [1, 3.0, 0, 0.15, 0.15], [1, 3.0, 2.5, 0.15, 0.15], [1, 0, 2.5, 0.15, 0.15]]}
+  - id: TC-TUB-prop-secciones-delgado
+    pieza: propuesta
+    revision: aprobada    # Sergio 2026-11-30
+    con_seccion: true
+    entradas:
+      muros: [[a, 1, 0, 0, 5.0, 0, true], [b, 1, 2.0, 0, 2.0, 2.0, true]]
+      vanos: []
+      columnas: []
+      h: 2.4
+      t: 0.12
+    esperado: {columnas: [[1, 0, 0, 0.17, 0.12], [1, 5.0, 0, 0.17, 0.12], [1, 2.0, 0, 0.17, 0.12], [1, 2.0, 2.0, 0.12, 0.17]]}
+  - id: TC-TUB-vp-ventana-angosta
+    pieza: vanos_pisos
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "CO"
+      muros: [["A1", 1, 0, 0, 1, 0, true], ["A2", 1, 2, 0, 6, 0, true], ["B1", 1, 6, 0, 6, 4, true], ["C1", 1, 0, 4, 6, 4, true], ["D1", 1, 0, 0, 0, 4, true], ["E1", 2, 0, 0, 1.3, 0, true], ["E2", 2, 1.7, 0, 6, 0, true], ["B2", 2, 6, 0, 6, 4, true], ["C2", 2, 0, 4, 6, 4, true], ["D2", 2, 0, 0, 0, 4, true]]
+      vanos: [["P1", 1, 1, 0, 2, 0, "puerta"], ["V2", 2, 1.3, 0, 1.7, 0, "ventana"]]
+      columnas: [[1, 0, 0], [1, 1, 0], [1, 2, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [2, 0, 0], [2, 1.3, 0], [2, 1.7, 0], [2, 6, 0], [2, 6, 4], [2, 0, 4]]
+    esperado: {"tramos": {"E1": [[1, 1.3, "P1"]], "E2": [[1.7, 2, "P1"]]}, "columnas": [[1.3, 0, "P1"], [1.7, 0, "P1"]]}
+  - id: TC-TUB-vp-alineada
+    pieza: vanos_pisos
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "CO"
+      muros: [["A1", 1, 0, 0, 1, 0, true], ["A2", 1, 2, 0, 6, 0, true], ["B1", 1, 6, 0, 6, 4, true], ["C1", 1, 0, 4, 6, 4, true], ["D1", 1, 0, 0, 0, 4, true], ["E1", 2, 0, 0, 1, 0, true], ["E2", 2, 2, 0, 6, 0, true], ["B2", 2, 6, 0, 6, 4, true], ["C2", 2, 0, 4, 6, 4, true], ["D2", 2, 0, 0, 0, 4, true]]
+      vanos: [["P1", 1, 1, 0, 2, 0, "puerta"], ["V2", 2, 1, 0, 2, 0, "ventana"]]
+      columnas: [[1, 0, 0], [1, 1, 0], [1, 2, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [2, 0, 0], [2, 1, 0], [2, 2, 0], [2, 6, 0], [2, 6, 4], [2, 0, 4]]
+    esperado: {"tramos": {}, "columnas": []}
+  - id: TC-TUB-vp-arriba-mas-ancha
+    pieza: vanos_pisos
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "PE"
+      muros: [["A1", 1, 0, 0, 1, 0, true], ["A2", 1, 2, 0, 6, 0, true], ["B1", 1, 6, 0, 6, 4, true], ["C1", 1, 0, 4, 6, 4, true], ["D1", 1, 0, 0, 0, 4, true], ["E1", 2, 0, 0, 0.8, 0, true], ["E2", 2, 2.2, 0, 6, 0, true], ["B2", 2, 6, 0, 6, 4, true], ["C2", 2, 0, 4, 6, 4, true], ["D2", 2, 0, 0, 0, 4, true]]
+      vanos: [["P1", 1, 1, 0, 2, 0, "puerta"], ["V2", 2, 0.8, 0, 2.2, 0, "ventana"]]
+      columnas: [[1, 0, 0], [1, 1, 0], [1, 2, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [2, 0, 0], [2, 0.8, 0], [2, 2.2, 0], [2, 6, 0], [2, 6, 4], [2, 0, 4]]
+    esperado: {"tramos": {}, "columnas": []}
+  - id: TC-TUB-vp-corrida
+    pieza: vanos_pisos
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "PE"
+      muros: [["A1", 1, 0, 0, 1, 0, true], ["A2", 1, 2, 0, 6, 0, true], ["B1", 1, 6, 0, 6, 4, true], ["C1", 1, 0, 4, 6, 4, true], ["D1", 1, 0, 0, 0, 4, true], ["E1", 2, 0, 0, 1.5, 0, true], ["E2", 2, 2.5, 0, 6, 0, true], ["B2", 2, 6, 0, 6, 4, true], ["C2", 2, 0, 4, 6, 4, true], ["D2", 2, 0, 0, 0, 4, true]]
+      vanos: [["P1", 1, 1, 0, 2, 0, "puerta"], ["V2", 2, 1.5, 0, 2.5, 0, "ventana"]]
+      columnas: [[1, 0, 0], [1, 1, 0], [1, 2, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [2, 0, 0], [2, 1.5, 0], [2, 2.5, 0], [2, 6, 0], [2, 6, 4], [2, 0, 4]]
+    esperado: {"tramos": {"E1": [[1, 1.5, "P1"]]}, "columnas": [[1.5, 0, "P1"]]}
+  - id: TC-TUB-vp-muro-en-y
+    pieza: vanos_pisos
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "CO"
+      muros: [["A1", 1, 0, 0, 6, 0, true], ["B1", 1, 6, 0, 6, 1, true], ["B3", 1, 6, 2, 6, 4, true], ["C1", 1, 0, 4, 6, 4, true], ["D1", 1, 0, 0, 0, 4, true], ["A2", 2, 0, 0, 6, 0, true], ["F1", 2, 6, 0, 6, 4, true], ["C2", 2, 0, 4, 6, 4, true], ["D2", 2, 0, 0, 0, 4, true]]
+      vanos: [["P1", 1, 6, 1, 6, 2, "puerta"]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 1], [1, 6, 2], [1, 6, 4], [1, 0, 4], [2, 0, 0], [2, 6, 0], [2, 6, 4], [2, 0, 4], [2, 6, 1.5]]
+    esperado: {"tramos": {"F1": [[1, 2, "P1"]]}, "columnas": [[6, 1.5, "P1"]]}
+  - id: TC-TUB-inc-un-piso-co
+    pieza: inclinados
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "CO"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 6, 4, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4]]
+    esperado: {"chequeos": [["I1", "Columna en los extremos del muro inclinado", "cumple_requisito"], ["I1", "Separación de columnas", "hallazgo"]]}
+  - id: TC-TUB-inc-intermedia-co
+    pieza: inclinados
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "CO"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 6, 4, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [1, 3, 2]]
+    esperado: {"chequeos": [["I1", "Columna en los extremos del muro inclinado", "cumple_requisito"], ["I1", "Separación de columnas", "hallazgo"]]}
+  - id: TC-TUB-inc-intermedia-pe
+    pieza: inclinados
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "PE"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 6, 4, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [1, 3, 2]]
+    esperado: {"chequeos": [["I1", "Columna en los extremos del muro inclinado", "cumple_requisito"], ["I1", "Separación de columnas 20.1b", "cumple_requisito"]]}
+  - id: TC-TUB-inc-extremo-tolerancia
+    pieza: inclinados
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "CO"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 3, 0, true], ["B", 1, 3, 0, 3, 4, true], ["C", 1, 0, 4, 3, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 3, 4, true], ["I2", 1, 0, 4, 3, 0, false]]
+      columnas: [[1, 0, 0], [1, 3, 0], [1, 0, 4], [1, 3.03, 3.98]]
+    esperado: {"chequeos": [["I1", "Columna en los extremos del muro inclinado", "cumple_requisito"], ["I1", "Separación de columnas", "hallazgo"]]}
+  - id: TC-TUB-inc-segundo-piso-sin-apoyo
+    pieza: inclinados
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "CO"
+      pisos: 2
+      muros: [["A", 1, 0, 0, 3, 0, true], ["B", 1, 3, 0, 3, 4, true], ["C", 1, 0, 4, 3, 4, true], ["D", 1, 0, 0, 0, 4, true], ["A2", 2, 0, 0, 3, 0, true], ["B2", 2, 3, 0, 3, 4, true], ["C2", 2, 0, 4, 3, 4, true], ["D2", 2, 0, 0, 0, 4, true]]
+      inclinados: [["I2", 2, 0, 0, 3, 4, true]]
+      columnas: [[1, 0, 0], [1, 3, 0], [1, 3, 4], [1, 0, 4], [2, 0, 0], [2, 3, 0], [2, 3, 4], [2, 0, 4], [2, 1.5, 2]]
+    esperado: {"chequeos": [["I2", "Columna en los extremos del muro inclinado", "cumple_requisito"], ["I2", "Muro inclinado del 2.º piso sobre muro del 1.º", "hallazgo"], ["I2", "Separación de columnas", "hallazgo"]]}
+  - id: TC-TUB-inc-segundo-piso-con-apoyo
+    pieza: inclinados
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "PE"
+      pisos: 2
+      muros: [["A", 1, 0, 0, 3, 0, true], ["B", 1, 3, 0, 3, 4, true], ["C", 1, 0, 4, 3, 4, true], ["D", 1, 0, 0, 0, 4, true], ["A2", 2, 0, 0, 3, 0, true], ["B2", 2, 3, 0, 3, 4, true], ["C2", 2, 0, 4, 3, 4, true], ["D2", 2, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 3, 4, true], ["I2", 2, 0, 0, 3, 4, true]]
+      columnas: [[1, 0, 0], [1, 3, 0], [1, 3, 4], [1, 0, 4], [2, 0, 0], [2, 3, 0], [2, 0, 4]]
+    esperado: {"chequeos": [["I1", "Columna en los extremos del muro inclinado", "cumple_requisito"], ["I1", "Separación de columnas 20.1b", "hallazgo"], ["I2", "Columna en los extremos del muro inclinado", "hallazgo"], ["I2", "Muro inclinado del 2.º piso sobre muro del 1.º", "cumple_requisito"]]}
+  - id: TC-TUB-inc-no-es-inclinado
+    pieza: inclinados
+    revision: aprobada    # Sergio 2026-12-02
+    entradas:
+      pais: "CO"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 3, 0, true], ["B", 1, 3, 0, 3, 4, true], ["C", 1, 0, 4, 3, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 2, 3, 2, true]]
+      columnas: [[1, 0, 0], [1, 3, 0], [1, 3, 4], [1, 0, 4]]
+    esperado: {"error": true}
+  # ---------------- pieza `inclinados_suma` (4-dic-2026): aporte de los muros inclinados a 19.2b, E.3.6.4 y 26.4
+  # Decisiones de Sergio (4-dic-2026): aporte L·cos²θ en X y L·sin²θ en Y (θ con el eje X); con menos de 5° respecto
+  # del eje más próximo, el muro se toma alineado (L entero a ese eje). Cuenta si es estructural, tiene columna de su piso
+  # en los dos extremos (a ≤ 0,05 m; una columna del piso 2 sin columna debajo se descarta), en el piso 2 tiene debajo un
+  # inclinado estructural del piso 1 que contiene sus dos extremos, y en PE mide L ≥ 1,20 m (E.070 17 c).
+  # no_paralelos (solo PE, E.030 Tabla N° 12): estructurales a 30° o más de la dirección de análisis más próxima.
+  # Casos con `regla`: suman el aporte de los que cuentan (PE: Ld·t/Ap; CO: Ld) y recalculan falla y estado
+  # (condicionado se conserva). Salida: {aportes: {id: [Lx, Ly, cuenta]}, no_paralelos} o {estado, falla, valores}.
+  # OJO: la tolerancia del comparador es 0,011 absoluta; en las densidades (≈ 0,015) solo `falla` y `estado` discriminan.
+  - id: TC-TUB-suma-45-co
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "CO"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 4, 4, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [1, 4, 4]]
+    esperado: {"aportes": {"I1": [2.8284, 2.8284, true]}, "no_paralelos": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-34-pe
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "PE"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 6, 4, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4]]
+    esperado: {"aportes": {"I1": [4.9923, 2.2188, true]}, "no_paralelos": ["I1"]}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-tolerancia-co
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "CO"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 1, 1, 5, 1.3, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [1, 1, 1], [1, 5, 1.3]]
+    esperado: {"aportes": {"I1": [4.0112, 0.0, true]}, "no_paralelos": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-sobre-tolerancia-pe
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "PE"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 1, 1, 5, 1.4, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [1, 1, 1], [1, 5, 1.4]]
+    esperado: {"aportes": {"I1": [3.9801, 0.0398, true]}, "no_paralelos": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-sin-columna-co
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "CO"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 3, 4, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4]]
+    esperado: {"aportes": {"I1": [1.8, 3.2, false]}, "no_paralelos": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-corto-pe
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "PE"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 2, 2, 2.6, 2.8, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [1, 2, 2], [1, 2.6, 2.8]]
+    esperado: {"aportes": {"I1": [0.36, 0.64, false]}, "no_paralelos": ["I1"]}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-segundo-piso-co
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "CO"
+      pisos: 2
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true],
+              ["A2", 2, 0, 0, 6, 0, true], ["B2", 2, 6, 0, 6, 4, true], ["C2", 2, 0, 4, 6, 4, true], ["D2", 2, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 3, 4, true], ["I2", 2, 0, 0, 3, 4, true], ["I3", 2, 3, 0, 6, 4, true]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [1, 3, 4], [2, 0, 0], [2, 6, 0], [2, 6, 4], [2, 0, 4], [2, 3, 4], [2, 3, 0]]
+    esperado: {"aportes": {"I1": [1.8, 3.2, true], "I2": [1.8, 3.2, true], "I3": [1.8, 3.2, false]}, "no_paralelos": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-no-estructural-pe
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "PE"
+      pisos: 1
+      muros: [["A", 1, 0, 0, 6, 0, true], ["B", 1, 6, 0, 6, 4, true], ["C", 1, 0, 4, 6, 4, true], ["D", 1, 0, 0, 0, 4, true]]
+      inclinados: [["I1", 1, 0, 0, 4, 4, false]]
+      columnas: [[1, 0, 0], [1, 6, 0], [1, 6, 4], [1, 0, 4], [1, 4, 4]]
+    esperado: {"aportes": {"I1": [2.8284, 2.8284, false]}, "no_paralelos": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-regla-pe
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "PE"
+      Ap_p: {1: 48, 2: 48}
+      regla: {"estado": "no_cumple_requisito", "base": "no_cumple_requisito", "requerido": 0.0156,
+              "falla": ["piso 1 X", "piso 2 Y"],
+              "detalle": {"piso1X": [0.0140, ["A"]], "piso1Y": [0.0200, ["B"]], "piso2X": [0.0180, ["A2"]], "piso2Y": [0.0150, ["B2"]]}}
+      aportes: [{"id": "I1", "piso": 1, "Lx": 2.0, "Ly": 1.0, "t": "0.12", "cuenta": true},
+                {"id": "I2", "piso": 2, "Lx": 0.5, "Ly": 0.2, "t": "0.12", "cuenta": true}]
+    esperado: {"estado": "no_cumple_requisito", "falla": ["piso 2 Y"], "valores": {"piso1X": 0.019, "piso1Y": 0.0225, "piso2X": 0.0193, "piso2Y": 0.0155}}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-suma-regla-co
+    pieza: inclinados_suma
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      pais: "CO"
+      regla: {"estado": "condicionado", "base": "no_cumple_requisito", "falla": ["nivel 1 X"],
+              "detalle": {"nivel1X": [10.0, 12.5, ["A"]], "nivel1Y": [14.0, 12.5, ["B"]]}}
+      aportes: [{"id": "I1", "piso": 1, "Lx": 2.0, "Ly": 1.0, "cuenta": true},
+                {"id": "I2", "piso": 1, "Lx": 5.0, "Ly": 0.5, "cuenta": false}]
+    esperado: {"estado": "condicionado", "falla": ["nivel 1 X"], "valores": {"nivel1X": 12.0, "nivel1Y": 15.0}}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+#
+# ---------------- pieza `anillos_poligonales` (Colombia, con muros inclinados; supuesto de Sergio 4-dic-2026, sin fuente normativa)
+# Medidas en m, a ejes. Todo en el piso 1. muros (a escuadra) e inclinados: [x0, y0, x1, y1, estructural]; se numeran
+#   M1, M2… en el orden de `muros`.
+# CIMENTACIÓN (entradas con `vigas`: [x0, y0, x1, y1, b]):
+#   Bajo cada muro inclinado ESTRUCTURAL se supone una viga de cimentación de ancho b = el menor b de `vigas`. Un inclinado no
+#   estructural no lleva viga.
+#   Anillo = cada cara cerrada que forman todas las vigas (dadas + supuestas) a ejes. Su interior = la cara recortada hacia
+#   adentro b/2 (b = menor ancho de la malla), con esquinas en punta (offset con inglete).
+#   A ese interior se le busca el RECTÁNGULO ENVOLVENTE DE ÁREA MÍNIMA (puede estar girado). largo = su lado mayor,
+#   ancho = su lado menor. falla = largo > 4,0 o largo > 2·ancho (E.2.1.5).
+#   esperado.anillos = lista ordenada de [largo, ancho, falla], largo y ancho redondeados a 2 decimales.
+#   esperado.sin_viga = lista ordenada de ids de muros a escuadra ESTRUCTURALES cuyo eje no queda cubierto por alguna viga
+#     (dada o supuesta) en toda su longitud (tolerancia 2 cm; se ignoran tramos sin viga de 5 cm o menos).
+# LOSA (entradas con `panos`: [[x0, y0, x1, y1]] y `vigas` opcionales [x0, y0, x1, y1]):
+#   Cada paño rectangular se parte con los muros inclinados ESTRUCTURALES que lo cruzan. De cada pieza: largo y ancho del
+#   rectángulo envolvente de área mínima DE LA PIEZA A EJES (sin recortar), y libre = true si algún borde de la pieza (de
+#   más de 5 cm) no queda sobre un muro estructural (a escuadra o inclinado) ni sobre una viga (tolerancia 2 cm).
+#   esperado.panos = lista ordenada de [largo, ancho, libre], redondeados a 2 decimales.
+  - id: TC-TUB-pol-cim-chaflan-falla
+    pieza: anillos_poligonales
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      muros: [[0, 0, 5, 0, true], [5, 0, 5, 3, true], [4, 4, 0, 4, true], [0, 4, 0, 0, true]]
+      inclinados: [[5, 3, 4, 4, true]]
+      vigas: [[0, 0, 5, 0, 0.25], [5, 0, 5, 3, 0.25], [4, 4, 0, 4, 0.25], [0, 4, 0, 0, 0.25]]
+    esperado: {"anillos": [[4.75, 3.75, true]], "sin_viga": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-pol-cim-chaflan-cumple
+    pieza: anillos_poligonales
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      muros: [[0, 0, 4, 0, true], [4, 0, 4, 2, true], [3, 3, 0, 3, true], [0, 3, 0, 0, true]]
+      inclinados: [[4, 2, 3, 3, true]]
+      vigas: [[0, 0, 4, 0, 0.25], [4, 0, 4, 2, 0.25], [3, 3, 0, 3, 0.25], [0, 3, 0, 0, 0.25]]
+    esperado: {"anillos": [[3.75, 2.75, false]], "sin_viga": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-pol-cim-trapecios
+    pieza: anillos_poligonales
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      muros: [[0, 0, 6, 0, true], [6, 0, 6, 3, true], [6, 3, 0, 3, true], [0, 3, 0, 0, true]]
+      inclinados: [[2, 0, 4, 3, true]]
+      vigas: [[0, 0, 6, 0, 0.25], [6, 0, 6, 3, 0.25], [6, 3, 0, 3, 0.25], [0, 3, 0, 0, 0.25]]
+    esperado: {"anillos": [[3.64, 2.75, false], [3.64, 2.75, false]], "sin_viga": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-pol-cim-inclinado-divisorio
+    pieza: anillos_poligonales
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      muros: [[0, 0, 6, 0, true], [6, 0, 6, 3, true], [6, 3, 0, 3, true], [0, 3, 0, 0, true]]
+      inclinados: [[2, 0, 4, 3, false]]
+      vigas: [[0, 0, 6, 0, 0.25], [6, 0, 6, 3, 0.25], [6, 3, 0, 3, 0.25], [0, 3, 0, 0, 0.25]]
+    esperado: {"anillos": [[5.75, 2.75, true]], "sin_viga": []}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-pol-cim-sin-viga
+    pieza: anillos_poligonales
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      muros: [[0, 0, 4, 0, true], [4, 0, 4, 2, true], [3, 3, 0, 3, true], [0, 3, 0, 0, true]]
+      inclinados: [[4, 2, 3, 3, true]]
+      vigas: [[4, 0, 4, 2, 0.25], [3, 3, 0, 3, 0.25], [0, 3, 0, 0, 0.25]]
+    esperado: {"anillos": [], "sin_viga": ["M1"]}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-pol-losa-trapecios
+    pieza: anillos_poligonales
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      muros: [[0, 0, 6, 0, true], [6, 0, 6, 3, true], [6, 3, 0, 3, true], [0, 3, 0, 0, true]]
+      inclinados: [[2, 0, 4, 3, true]]
+      panos: [[0, 0, 6, 3]]
+    esperado: {"panos": [[4.0, 3.0, false], [4.0, 3.0, false]]}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-pol-losa-borde-libre
+    pieza: anillos_poligonales
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      muros: [[0, 0, 6, 0, true], [6, 0, 6, 3, true], [6, 3, 0, 3, true], [0, 3, 0, 0, false]]
+      inclinados: [[2, 0, 4, 3, true]]
+      panos: [[0, 0, 6, 3]]
+    esperado: {"panos": [[4.0, 3.0, false], [4.0, 3.0, true]]}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026
+  - id: TC-TUB-pol-losa-viga-cierra
+    pieza: anillos_poligonales
+    revision: aprobada    # Sergio 2026-12-04
+    entradas:
+      muros: [[0, 0, 6, 0, true], [6, 0, 6, 3, true], [6, 3, 0, 3, true], [0, 3, 0, 0, false]]
+      inclinados: [[2, 0, 4, 3, true]]
+      panos: [[0, 0, 6, 3]]
+      vigas: [[0, 0, 0, 3]]
+    esperado: {"panos": [[4.0, 3.0, false], [4.0, 3.0, false]]}    # cálculo ciego (subagente sin ver motor/), 4-dic-2026

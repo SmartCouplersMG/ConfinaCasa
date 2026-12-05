@@ -1,0 +1,498 @@
+# Suelos y cimentaciones para vivienda autoconstruida de 1–2 pisos, Perú: obligatoriedad del EMS o ITS, quién lo
+# firma, suelos no permitidos, rellenos, profundidad mínima de cimentación y suelos colapsables, expansivos y licuables.
+# NT E.050 Suelos y Cimentaciones (RM 406-2018-VIVIENDA), edición digital SENCICO dic-2020
+# (02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf). Página impresa = página PDF (sin desfase).
+# CANDIDATOS redactados por Claude el 29-nov-2026; falta revisión de Sergio contra la imagen de evidencia.
+# NO HAY COPIA OFICIAL DE COTEJO en el corpus (El Peruano o portal MVCS): el texto y la numeración son los de la
+# edición SENCICO, estado_version pendiente_cotejo_oficial. Las páginas de la RM 406-2018 incluidas en la edición
+# (págs. 3–4) no citan ningún artículo de la norma, así que no sirven para verificar la numeración (ver informe).
+# Licencia: publicar_texto por_confirmar en el inventario (nota "Derechos Reservados" de la edición): estos textos
+# literales son para revisión interna; para publicar, solo resumen propio con cita.
+# Todas las cifras y tablas se leyeron de la imagen renderizada a 200 dpi. formula_lectura: notación de Python.
+# Fuera de alcance (no se extrae): cimentaciones profundas (Cap. V), sostenimiento de excavaciones (art. 39),
+# programa de exploración del EMS (art. 15), capacidad de carga y asentamientos (Cap. III), ataque químico (art. 36).
+# tema: O obligatoriedad del estudio de suelos y quién firma, D definiciones, R suelos no permitidos y rellenos,
+# P profundidad de cimentación, E suelos especiales (colapsables, expansivos, licuables), X lo que la norma no regula.
+
+pasajes:
+
+  - pasaje_id: "E050-2018#5.33-5.36"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "5.33 y 5.36"
+    tema: [D, O]
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: 10, pagina_impresa: 10}
+    texto: >-
+      5.33 Estudio de Mecánica de Suelos (EMS).- Conjunto de exploraciones e investigaciones de campo, ensayos de
+      laboratorio y análisis de gabinete que tienen por objeto estudiar el comportamiento de los suelos y sus
+      respuestas ante las solicitaciones estáticas y dinámicas de una edificación. Que debe ser obligatoriamente
+      considerado en el diseño: estructural y del sostenimiento de las excavaciones y durante la construcción del
+      proyecto.
+      5.36 Informe Técnico de Suelos (ITS).- Informe técnico sin la rigurosidad técnica del EMS y comprende la
+      realización de no menos de 3 puntos de exploración a 3 m de profundidad, ensayos de laboratorio y análisis de
+      gabinete que tienen por objeto estimar el comportamiento de los suelos y sus respuestas ante las solicitaciones
+      estáticas y dinámicas de una edificación con un número de pisos no mayor a 3, cuya área en planta de primer
+      piso sea menor a 500 m², sin sótanos y que no requiera Platea o Solado de Cimentación. Debe incluir la Hoja de
+      Resumen establecida en el Anexo I. Que debe ser obligatoriamente considerado en el diseño: estructural y del
+      sostenimiento de las excavaciones y durante la construcción del proyecto.
+    formula_lectura: "its_admisible = (pisos <= 3) and (area_planta_1er_piso_m2 < 500) and (not sotano) and (not platea_o_solado)  # 5.36"
+    variables:
+      pisos: "número de pisos de la edificación (adimensional)"
+      area_planta_1er_piso_m2: "área en planta del primer piso (m²)"
+      sotano: "la edificación tiene sótano (sí/no)"
+      platea_o_solado: "requiere platea o solado de cimentación (sí/no)"
+    nota_lectura: >-
+      Cifras leídas de la imagen: "no menos de 3 puntos", "a 3 m de profundidad", "no mayor a 3" pisos, "menor a
+      500 m²". La definición del ITS repite las condiciones de 6.3.1 y agrega "que no requiera Platea o Solado de
+      Cimentación" (6.3.1 no menciona el solado; 6.3.2 manda a EMS si se requiere platea). Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_5.33-5.36_p10.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#5.51"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "5.51"
+    tema: [D, O]
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: 11, pagina_impresa: 11}
+    texto: >-
+      5.51 Profesional Responsable (PR).- Ingeniero Civil, registrado y habilitado por el Colegio de Ingenieros del
+      Perú.
+    nota_lectura: >-
+      El PR firma el EMS (6.2.2, art. 9) y el ITS (6.3.3). No exige especialidad en geotecnia ni experiencia mínima
+      (a diferencia del PRS, 5.52, que pide experiencia en sostenimiento). Art. 11: la interpretación de la norma
+      corresponde al ingeniero civil colegiado y habilitado. Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_5.51-5.57_p11.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#6"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "6 (6.1, 6.2.1 a 6.2.3, 6.3.1 a 6.3.4)"
+    tema: O
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: "12-13", pagina_impresa: "12-13"}
+    texto: >-
+      Artículo 6.- Obligatoriedad de los Estudios
+      6.1 Todo proyecto de edificación debe contar con EMS o ITS según sea el caso.
+      6.2 Casos donde existe obligatoriedad de un EMS
+      6.2.1 Los casos donde existe obligatoriedad de un EMS son los siguientes:
+      a) Edificaciones en general, que alojen gran cantidad de personas, equipos costosos o peligrosos, tales como:
+      colegios, universidades, hospitales y clínicas, estadios, cárceles, auditorios, templos, salas de espectáculos,
+      museos, centrales telefónicas, estaciones de radio y televisión, estaciones de bomberos, archivos y registros
+      públicos, centrales de generación de electricidad, sub-estaciones eléctricas, silos, tanques de agua (incluyendo
+      reservorios enterrados y tanques elevados), casetas de estaciones de bombeo de pozos (superficiales y
+      subterráneas), estaciones de expendio de combustible, tanques y reservorios de combustible. Cuando las
+      excavaciones para las siguientes obras: redes de agua y alcantarillado, instalaciones eléctricas, gas y
+      telecomunicaciones requieran una excavación mayor a 1.50 m. Empresas prestadoras de servicios públicos,
+      entidades públicas y privadas e instalaciones militares y policiales en general.
+      b) Cualquier edificación no mencionada en a) de uno a tres pisos, que ocupen individual o conjuntamente más de
+      500 m² de área techada en planta.
+      c) Cualquier edificación no mencionada en a) de cuatro o más pisos de altura, cualquiera que sea su área.
+      d) Edificaciones industriales, fábricas, talleres o similares.
+      e) Edificaciones especiales cuya falla, además del propio colapso, represente peligros adicionales importantes,
+      tales como: reactores atómicos, grandes hornos, depósitos de materiales inflamables, corrosivos o combustibles,
+      torres de soporte para sistemas eléctricos, torres de telecomunicaciones, paneles de publicidad de grandes
+      dimensiones cuyos soportes tengan un diámetro mayor o igual a 0,20 m y otros de similar riesgo.
+      f) Cualquier edificación con sótanos o que requiera el uso de pilotes, pilares, plateas de fundación o cualquier
+      tipo de cimentación profunda.
+      g) Muros de contención con alturas mayores a 2.00 m y cercos perimétricos ubicados en terrenos que no tengan EMS.
+      h) Cualquier edificación adyacente a taludes o suelos que puedan poner en peligro su estabilidad.
+      6.2.2 En los casos en que es obligatorio efectuar un EMS, de acuerdo a lo indicado en este numeral, el informe
+      del EMS correspondiente es firmado por un Profesional Responsable (PR).
+      6.2.3 Es obligatorio incluir en el EMS una hoja con el "Resumen de las Condiciones de Cimentación" (Ver sub
+      numeral 16.2.1), la misma que es transcrita obligatoriamente en el plano de cimentación. En el Anexo I se adjunta
+      el formato obligatorio de la hoja de resumen de las condiciones de cimentación que se debe emplear en los EMS.
+      6.3 Caso donde existe obligatoriedad de elaborar un ITS.
+      6.3.1 Se aplica a lugares con condiciones de cimentación conocida debidas a depósitos de suelos uniformes tanto
+      vertical como horizontalmente, sin los problemas especiales de cimentación indicados en el Capítulo VI, con
+      áreas techadas en planta de primer piso menores que 500 m², de hasta tres pisos y sin sótano, el PR puede asumir
+      los valores de la Presión Admisible del Suelo, profundidad de cimentación y cualquier otra consideración
+      concerniente a la Mecánica de Suelos, basándose en la ejecución de no menos de 3 puntos de exploración hasta la
+      profundidad mínima de 3 m. Estos datos, incluyendo los perfiles de suelos, plano de ubicación de los puntos de
+      exploración deben figurar en el ITS elaborado por el PR.
+      6.3.2 En caso que la estimación indique la necesidad de usar cimentación especial, profunda o por platea, se
+      debe efectuar un EMS de acuerdo a los artículos 15 y 16.
+      6.3.3 En los casos en que es obligatorio efectuar un ITS, de acuerdo a lo indicado en este numeral, el informe
+      del ITS correspondiente es firmado por un Profesional Responsable (PR).
+      6.3.4 Es obligatorio incluir en el ITS una hoja con el "Resumen de las Condiciones de Cimentación" (Ver sub
+      numeral 16.2.1), la misma que es transcrita obligatoriamente en el plano de cimentación.
+    formula_lectura: >-
+      ems = uso_6_2_1_a or (1 <= pisos <= 3 and area_techada_planta_m2 > 500) or pisos >= 4 or industrial or
+      especial or sotano or cimentacion_profunda_o_platea or (muro_contencion_h_m > 2.00) or adyacente_talud;
+      its = (not ems) and (area_techada_1er_piso_m2 < 500) and pisos <= 3 and not sotano and suelo_uniforme and
+      not problemas_cap_VI;  n_puntos_its >= 3;  prof_exploracion_its_m >= 3
+    variables:
+      pisos: "número de pisos (adimensional)"
+      area_techada_planta_m2: "área techada en planta, individual o conjunta (m²), 6.2.1 b)"
+      area_techada_1er_piso_m2: "área techada en planta de primer piso (m²), 6.3.1"
+      muro_contencion_h_m: "altura del muro de contención (m), 6.2.1 g)"
+      n_puntos_its: "puntos de exploración del ITS (adimensional)"
+      prof_exploracion_its_m: "profundidad de cada punto de exploración del ITS (m)"
+      problemas_cap_VI: "suelos colapsables, ataque químico, expansivos, licuables (arts. 35–38)"
+    nota_lectura: >-
+      Cifras leídas de la imagen: 1.50 m (excavación de redes), 500 m² (b), cuatro pisos (c), 0,20 m (paneles),
+      2.00 m (muros de contención), 500 m² y 3 puntos a 3 m (6.3.1). La norma usa punto decimal en 1.50 y 2.00 y coma
+      en 0,20. Para una vivienda de 1–2 pisos sin sótano, < 500 m² y sin problemas especiales, basta un ITS firmado
+      por un PR (ingeniero civil colegiado y habilitado); 6.1 no deja ningún caso sin estudio. Pasa a EMS si el lote
+      está junto a un talud (h), si lleva sótano o platea (f, 6.3.2), si tiene un muro de contención > 2.00 m (g) o si
+      hay problemas del Capítulo VI (6.3.1). Hueco entre 6.2.1 b) ("más de 500 m²", es decir > 500) y 6.3.1 ("menores
+      que 500 m²", es decir < 500): exactamente 500 m² no cae en ninguno de los dos; además b) habla de "área techada en
+      planta" (individual o conjunta) y 6.3.1 de "área techada en planta de primer piso". "Condiciones de cimentación
+      conocida" y "suelos uniformes" no están cuantificados. Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_5.58-6.2.1_p12.png, 04_reglas/pasajes/revision/E050-2018_6.2.1-6.3.4_p13.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#10"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "10"
+    tema: O
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: 14, pagina_impresa: 14}
+    texto: >-
+      Artículo 10.- Responsabilidad por aplicación de la norma. Las entidades encargadas de otorgar la ejecución de
+      las obras y la Licencia de Edificación son las responsables de hacer cumplir esta Norma. Dichas entidades no
+      autorizan la ejecución de las obras, si el proyecto no cuenta con un EMS o ITS en el caso del numeral 6.3 para
+      el área y tipo de obra específico. Las entidades encargadas de hacer cumplir estas normas no pueden exigir al PR
+      o al PRS la ejecución de trabajos o ensayos que no se encuentren indicados en esta Norma.
+    nota_lectura: >-
+      Vincula el estudio de suelos con la licencia de edificación: sin EMS (o ITS en el caso 6.3) la municipalidad no
+      autoriza la obra. Quién firma los planos de arquitectura o estructuras no lo regula la E.050 (decisión abierta
+      de Sergio, Ley 29090). Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_10_p14.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#24"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "24"
+    tema: R
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: 37, pagina_impresa: 37}
+    texto: >-
+      Artículo 24.- Suelos no permitidos para apoyar las cimentaciones. No se cimienta sobre los siguientes tipos de
+      materiales: turba, suelo orgánico, tierra vegetal, relleno de desmonte o rellenos sanitario o industrial, ni
+      Rellenos No Controlados. Estos materiales no permitidos tienen que ser removidos en la totalidad del terreno,
+      antes de ejecutar cualquier tipo de obra en el terreno y ser reemplazados con materiales que cumplan lo indicado
+      en el numeral 25.4.
+    nota_lectura: >-
+      Responde a la consulta "relleno de desmonte" del set de evaluación (E-PE-11): la norma prohíbe cimentar sobre él
+      y obliga a retirarlo en todo el terreno y reemplazarlo por relleno controlado (25.4). Definiciones relacionadas:
+      5.63 Suelo Orgánico (variación > 25 % entre límites líquidos secado al aire y al horno a 110 °C ± 5 °C durante
+      24 horas, p. 12), 5.65 Tierra de Cultivo, 5.57 Relleno Controlado (remite a 25.4), 5.58 Relleno No Controlado
+      (remite a 25.5). Está en el Capítulo IV (cimentaciones superficiales); 15.3.2 lo cita como "Capítulo VI,
+      Artículo 24" (error de referencia de la propia norma). Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_24-25.5_p37.png, 04_reglas/pasajes/revision/E050-2018_5.58-6.2.1_p12.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#25"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "25 (25.1 a 25.5)"
+    tema: R
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: 37, pagina_impresa: 37}
+    texto: >-
+      Artículo 25.- Rellenos
+      25.1. Los rellenos por su origen pueden ser naturales si son formados por la naturaleza y artificiales si son
+      formados por la acción del hombre.
+      25.2. Los rellenos artificiales de acuerdo al material que lo constituye pueden ser:
+      25.2.1. Materiales seleccionados: todo tipo de suelo compactable, con partículas no mayores de 7,5 cm (3"), con
+      30% o menos de material retenido en la malla ¾", con un contenido de material que pasa la malla 200 menor al 50%,
+      con IP no mayor a 6 y sin elementos distintos de los suelos naturales.
+      25.2.2. Materiales no seleccionados: todo aquél que no cumpla con la condición anterior.
+      25.3. Los rellenos artificiales por las condiciones bajo las que son colocados pueden ser: a) Controlados.
+      b) No Controlados.
+      25.4. Rellenos Controlados o de Ingeniería
+      25.4.1. Los Rellenos Controlados son aquellos que se construyen con Material Seleccionado, tienen las mismas
+      condiciones de apoyo que las cimentaciones superficiales. Los métodos empleados en su conformación, compactación
+      y control, dependen principalmente de las propiedades físicas del material. Las cimentaciones pueden apoyarse
+      sobre este tipo de Relleno Controlado o de Ingeniería.
+      25.4.2. El Material Seleccionado con el que se construye el Relleno Controlado es compactado de la siguiente
+      manera:
+      a) Si tiene más de 12% de finos, se compacta a una densidad mayor o igual del 90% de la máxima densidad seca del
+      método de ensayo Proctor Modificado, NTP 339.141, en todo su espesor.
+      b) Si tiene igual o menos de 12% de finos, se compacta a una densidad no menor del 95% de la máxima densidad seca
+      del método de ensayo Proctor Modificado, NTP 339.141, en todo su espesor.
+      25.4.3. En los Rellenos Controlados o de Ingeniería es obligatorio realizar controles de compactación en cada
+      una de las capas compactadas, necesariamente a razón, de un control por cada 250 m² o fracción, con un mínimo de
+      tres controles por capa. En áreas pequeñas (igual o menores a 25 m²) un ensayo como mínimo. En cualquier caso, el
+      espesor máximo a controlar es de 0,30 m de espesor.
+      25.5. Rellenos No Controlados. Los Rellenos No Controlados son aquellos que no cumplen con el numeral 25.4.1 Las
+      cimentaciones superficiales no se deben apoyar sobre estos Rellenos No Controlados, los cuales deben ser
+      reemplazados en su totalidad en todo el terreno, objeto del EMS, por materiales seleccionados debidamente
+      compactados, como se indica en el numeral 25.4.1 antes de iniciar cualquier tipo de obra en el terreno.
+    formula_lectura: >-
+      seleccionado = (tam_max_cm <= 7.5) and (retenido_3_4_pct <= 30) and (pasa_200_pct < 50) and (IP <= 6) and
+      solo_suelo_natural;  compactacion_min_pct = 90 if finos_pct > 12 else 95  # % de la máxima densidad seca, Proctor
+      Modificado NTP 339.141;  controles_por_capa = 1 if area_m2 <= 25 else max(3, math.ceil(area_m2 / 250));
+      espesor_capa_controlada_max_m = 0.30
+    variables:
+      tam_max_cm: "tamaño máximo de partícula (cm); la norma da 7,5 cm (3\")"
+      retenido_3_4_pct: "material retenido en la malla ¾\" (%)"
+      pasa_200_pct: "material que pasa la malla 200 (%)"
+      IP: "índice de plasticidad (%)"
+      finos_pct: "contenido de finos (%)"
+      area_m2: "área de la capa compactada (m²)"
+    nota_lectura: >-
+      Cifras leídas de la imagen: 7,5 cm (3"), 30 %, malla ¾", malla 200, 50 %, IP 6, 12 % de finos, 90 % y 95 % del
+      Proctor Modificado, 1 control por cada 250 m² o fracción, mínimo 3 por capa, áreas ≤ 25 m² un ensayo como mínimo,
+      0,30 m. La lectura de controles_por_capa (máximo entre 3 y uno por cada 250 m² o fracción) es interpretación de
+      Claude. En 25.4.3 la "área pequeña (≤ 25 m²)" contradice el "mínimo de tres controles por capa"; se lee como
+      excepción. 25.5 remite a 25.4.1 para la compactación, que está en 25.4.2 (referencia de la norma). La norma no
+      fija aquí el espesor de cada capa a compactar, solo el espesor máximo a controlar. Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_24-25.5_p37.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#26.1-26.2"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "26.1, 26.2 y 26.5"
+    tema: P
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: 38, pagina_impresa: 38}
+    texto: >-
+      Artículo 26.- Profundidad de cimentación
+      26.1. La profundidad de cimentación de zapatas y cimientos corridos, es la distancia desde el nivel de la
+      superficie del terreno a la base de la cimentación, excepto en el caso de edificaciones con sótano, en que la
+      profundidad de cimentación está referida al nivel del piso terminado del sótano más profundo. En el caso de
+      plateas o losas, la profundidad de cimentación es la distancia del fondo de la losa a la superficie del terreno
+      natural.
+      26.2. La profundidad de cimentación es definida por el PR y está condicionada por la estratigrafía del suelo, a
+      cambios de volumen por humedecimiento-secado, hielo-deshielo o condiciones particulares de uso de la estructura,
+      no siendo menor de 0,80 metros en cualquier tipo de cimentación de elementos portantes o no portantes no
+      arriostrados lateralmente. En el caso de cimentación sobre roca, el PR define la profundidad de cimentación,
+      pudiendo en este caso ser menor a 0,80 metros. La profundidad de cimentación de las losas o plateas se verá en el
+      párrafo siguiente.
+      [...]
+      26.5. Cuando la edificación tenga sus cimientos adyacentes a los de las edificaciones vecinas deberán tomarse
+      las provisiones necesarias en el diseño de las cimentaciones, para evitar afectar a los cimientos existentes ya
+      sea por incremento de carga vertical que generen una reducción en el factor de seguridad o un incremento de las
+      deformaciones. Estas consideraciones deberán ser evaluadas durante y después del proceso constructivo de la
+      edificación.
+    formula_lectura: "cumple_Df = (Df_m >= 0.80) or sobre_roca  # 26.2; sobre roca la define el PR"
+    variables:
+      Df_m: "profundidad de cimentación (m), desde la superficie del terreno a la base de la cimentación (26.1)"
+      sobre_roca: "cimentación sobre roca (sí/no); 5.59 define roca"
+    nota_lectura: >-
+      Cifra leída de la imagen: 0,80 metros (dos veces). Duda de lectura: "no siendo menor de 0,80 metros en
+      cualquier tipo de cimentación de elementos portantes o no portantes no arriostrados lateralmente" admite dos
+      lecturas: (1) el mínimo aplica a toda cimentación, portante o no; (2) "no arriostrados lateralmente" restringe a
+      ambos (Sergio decide). 26.1 mide desde "la superficie del terreno"; la definición 5.54 (p. 11) mide "respecto al
+      nivel de terreno natural o al nivel de piso terminado, el que resulte menor": no coinciden. 26.3 (plateas,
+      peralte mínimo de viga perimetral 0,40 m reducible en vivienda de interés social de hasta dos pisos) no se
+      transcribe porque la platea obliga a EMS (6.2.1 f, 6.3.2). Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_26.1-26.6_p38.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#35"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "35.1, 35.2.1, 35.3.1, 35.3.3, 35.3.4 (Tabla 10), 35.3.5, 35.4 y 35.5"
+    tema: E
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: "47-48", pagina_impresa: "47-48"}
+    texto: >-
+      Artículo 35.- Suelos colapsables
+      35.1. Son suelos que cambian violentamente de volumen por la acción combinada o individual de las siguientes
+      acciones: a) Al ser sometidos a un incremento de carga o b) Al humedecerse o saturarse
+      35.2.1. En los lugares donde se conozca o sea evidente la ocurrencia de hundimientos debido a la existencia de
+      suelos colapsables, el PR incluye en su EMS un análisis basado en la determinación de la plasticidad del suelo
+      NTP 339.129:1999, del ensayo para determinar el peso volumétrico NTP 339.139:1999, y del ensayo de humedad
+      NTP 339.127:1998, con la finalidad de evaluar el potencial de colapso del suelo en función del Límite Liquido
+      (LL) y del peso volumétrico seco (γd).
+      35.3.1. Cuando el análisis indicado en el sub numeral 35.2.2 da como resultado que el suelo es potencialmente
+      colapsable, el PR debe verificar la existencia o no de la colapsabilidad mediante los resultados del ensayo
+      Método de ensayo normalizado para la medición del potencial de colapso de suelos NTP 339.163.
+      35.3.3. El Índice de Colapso (IC) se define mediante la siguiente expresión:
+      IC(%) = Δe/(1 + e0)   o   IC(%) = Δh/h0
+      Δe = Cambio en la relación de vacíos debido al colapso bajo humedecimiento. e0 = Relación de vacíos inicial.
+      Δh = Cambio de altura de la muestra. h0 = Altura inicial de la muestra.
+      35.3.4. El PR establece la severidad del problema de colapso mediante los siguientes grados de colapso. Los
+      suelos dentro de la zona activa de la cimentación no pueden tener un Ic > 6 por considerarse un colapso
+      moderadamente severo.
+      TABLA 10 Clasificación del Índice de colapso Ic (grado de colapso | índice de colapso Ic (%)):
+      Ninguno | 0.
+      Leve | 0,1 a 2,0.
+      Moderado | 2,1 a 6,0.
+      Moderadamente severo | 6,1 a 10,0.
+      Severo | > 10,0.
+      Ref.: NTP 339:163
+      35.3.5. En caso se verifique un índice de colapso mayor a 6, el PR formula las recomendaciones correspondientes.
+      35.4. Cimentaciones en áreas de suelos colapsables (Ic > 6)
+      35.4.1. Las obras construidas sobre este tipo de suelos están sometidas a grandes fuerzas causadas por el
+      hundimiento violento del suelo, el cual provoca asentamiento, agrietamiento y ruptura de la cimentación y de la
+      estructura. Por lo tanto, no está permitido cimentar directamente sobre suelos colapsables.
+      35.4.2. La cimentación y los pisos deben apoyarse sobre suelos no colapsables (Ic ≤ 6).
+      35.4.3. Los pisos no deben apoyarse directamente sobre suelos colapsables (Ic > 6).
+      35.5. Reemplazo de un suelo colapsable. Cuando se encuentren suelos que presentan colapso moderado y a juicio
+      del PR, poco profundos, deben ser retirados en su totalidad antes de iniciar las obras de construcción y
+      reemplazados por Rellenos Controlados compactados adecuadamente de acuerdo al numeral 25.4. Rellenos Controlados
+      o de ingeniería de la presente Norma.
+    formula_lectura: "Ic_pct = 100 * delta_e / (1 + e0)  # o 100 * delta_h / h0;  colapsable_no_permitido = Ic_pct > 6"
+    variables:
+      delta_e: "cambio en la relación de vacíos por colapso bajo humedecimiento (adimensional)"
+      e0: "relación de vacíos inicial (adimensional)"
+      delta_h: "cambio de altura de la muestra (misma unidad de longitud que h0)"
+      h0: "altura inicial de la muestra"
+    nota_lectura: >-
+      Cifras leídas de la imagen: Tabla 10 fila por fila (0; 0,1 a 2,0; 2,1 a 6,0; 6,1 a 10,0; > 10,0, en %), umbral
+      Ic > 6, normas NTP 339.129:1999, 339.139:1999, 339.127:1998, 339.163. La imagen escribe "IC(%) = Δe/(1+e0)" sin
+      factor 100; el "× 100" de formula_lectura es interpretación de Claude para obtener %. La Figura 7 (criterio de
+      potencial de colapso, LL en % contra densidad natural seca en g/cm³ de 0,80 a 1,76; ref. NAVFAC DM 7) es una
+      curva y no se transcribe. Qué obliga: análisis en el EMS (no ITS: 6.3.1 excluye los problemas del Cap. VI),
+      ensayo de colapso, no cimentar ni apoyar pisos sobre Ic > 6, y reemplazo por relleno controlado si el colapso es
+      moderado y poco profundo. 35.5 habla de colapso "moderado" (2,1–6,0), que 35.4.2 sí permite como apoyo:
+      tensión interna a revisar. Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_35.1-35.3.3_p47.png, 04_reglas/pasajes/revision/E050-2018_35.3.4-35.5-Tabla10_p48.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#37"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "37.1, 37.2.1, 37.3.1, 37.3.2 (Tabla 11), 37.4 y 37.5"
+    tema: E
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: "49-51", pagina_impresa: "49-51"}
+    texto: >-
+      Artículo 37.- Suelos expansivos
+      37.1. Son suelos cohesivos con bajo grado de saturación que aumentan de volumen al humedecerse o saturarse.
+      37.2.1. En las zonas en las que se encuentren suelos cohesivos con bajo grado de saturación y plasticidad alta
+      (LL ≥ 50), el PR incluye en su EMS un análisis basado en la determinación de la plasticidad del suelo NTP 339.129
+      y ensayos de granulometría por sedimentación NTP 339.128 con la finalidad de evaluar el potencial de expansión
+      del suelo cohesivo en función del porcentaje de partículas menores a 2 μm, del índice de plasticidad (IP) y de
+      la actividad (A) de la arcilla.
+      Actividad (A) = IP / %<2 μm
+      37.3.1. Cuando el PR encuentre evidencias de la existencia de suelos expansivos, sustenta su evaluación mediante
+      los resultados del ensayo para la Determinación del Hinchamiento Unidimensional de suelos cohesivos según
+      NTP 339.170.
+      37.3.2. Las muestras utilizadas para la evaluación del hinchamiento son obtenidas de pozos a cielo abierto, en
+      condición inalterada, preferentemente del tipo Mib. Véase aplicación en la tabla 11.
+      TABLA 11 CLASIFICACIÓN DE SUELOS EXPANSIVOS (potencial de expansión Ep | expansión en consolidómetro, bajo
+      presión vertical de 7 kPa (0,07 kgf/cm²) % | índice de plasticidad IP % | porcentaje de partículas menores que
+      dos micras %):
+      Muy alto | > 30 | > 32 | > 37.
+      Alto | 20 – 30 | 23 – 45 | 18 – 37.
+      Medio | 10 – 20 | 12 – 34 | 12 – 27.
+      Bajo | < 10 | < 20 | < 17.
+      Ref.: Earth Manual, U.S. Bureau of Reclamation (1998)
+      37.4.1. Las cimentaciones construidas sobre arcillas expansivas están sometidas a grandes fuerzas causadas por
+      la expansión, las cuales provocan levantamiento, agrietamiento y ruptura de la cimentación y de la estructura.
+      Por lo tanto, no está permitido cimentar directamente sobre suelos expansivos.
+      37.4.2. Todos los elementos de cimentación deben apoyarse sobre suelos no expansivos o con potencial de expansión
+      bajo.
+      37.4.3. Los pisos no deben apoyarse directamente sobre suelos expansivos. Existen las siguientes alternativas:
+      a) Se deja un espacio libre, suficientemente holgado, para permitir que el suelo bajo el piso se expanda y no lo
+      afecte. En este caso, el piso se diseña como una losa armada en dos direcciones conectada a los elementos de
+      cimentación. b) Efectuar el reemplazo indicado en el numeral 37.5.
+      37.5. Reemplazo de un suelo expansivo. Cuando se encuentren suelos medianamente expansivos y a juicio del PR,
+      poco profundos, éstos son retirados en su totalidad antes de iniciar las obras de construcción y son
+      reemplazados por Rellenos Controlados compactados adecuadamente de acuerdo al numeral 25.4. Rellenos Controlados
+      o de Ingeniería.
+    formula_lectura: "A = IP_pct / pct_menor_2um;  requiere_analisis_EMS = cohesivo and baja_saturacion and LL_pct >= 50"
+    variables:
+      IP_pct: "índice de plasticidad (%)"
+      pct_menor_2um: "porcentaje de partículas menores que 2 μm (%)"
+      LL_pct: "límite líquido (%)"
+    nota_lectura: >-
+      Cifras leídas de la imagen: LL ≥ 50, 2 μm, Tabla 11 fila por fila con su encabezado de unidades (7 kPa y
+      0,07 kgf/cm² tal como están; todas las columnas en %). Rangos de la Tabla 11 se solapan entre filas (p. ej. IP
+      23–45 "Alto" y 12–34 "Medio"; "Muy alto" > 32 queda dentro de 23–45): es así en la fuente; la clasificación
+      final la hace el PR. La Figura 8 (NAVFAC DM 7, IP contra % de arcilla con rectas de actividad 0.5, 1.0 y 2.0) no
+      se transcribe. Qué obliga: análisis en el EMS, ensayo de hinchamiento, apoyar la cimentación solo en suelo no
+      expansivo o de expansión baja, pisos con espacio libre y losa armada en dos direcciones, o reemplazo por relleno
+      controlado. Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_37.1-37.2.1_p49.png, 04_reglas/pasajes/revision/E050-2018_37.3-37.4.2-Tabla11_p50.png, 04_reglas/pasajes/revision/E050-2018_37.4.3-38.4.3_p51.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#38"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "38.1 a 38.3, 38.4.1, 38.4.3, 38.5.7 (Tabla 13), 38.5.8 (Tabla 13.A) y 38.6"
+    tema: E
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: "51, 53", pagina_impresa: "51, 53"}
+    texto: >-
+      Artículo 38.- Licuación de suelos
+      38.1 En suelos granulares y en algunos suelos granulares con finos cohesivos ubicados bajo la Napa Freática, las
+      vibraciones de los sismos pueden generar el fenómeno denominado Licuación, el cual consiste en la pérdida
+      momentánea de la resistencia al corte del suelo, como consecuencia del incremento de la presión de poros que se
+      genera en el agua contenida en sus vacíos. Esta pérdida de resistencia al corte genera la ocurrencia de falla
+      por asentamiento en las obras apoyadas en estos tipos de suelos y por el desplazamiento lateral de taludes y
+      terraplenes.
+      38.2 Para que un suelo granular sea susceptible de licuar durante un sismo, debe presentar simultáneamente las
+      características siguientes: a) Estar constituido por arena, arena limosa, arena arcillosa, limo arenoso no
+      plástico o grava empacada en una matriz constituida por alguno de los materiales anteriores. b) Encontrarse
+      sumergido.
+      38.3 En estos casos, el PR debe incluir en su EMS un análisis determinístico y probabilístico del Potencial de
+      Licuación de la zona, (Ver numeral 38.5) e indicar la probabilidad de ocurrencia o no del fenómeno de Licuación.
+      38.4.1 Cuando la historia sísmica del lugar haga sospechar la posibilidad de ocurrencia de Licuación, el
+      programa de exploración de toda el área comprometida por la estructura se realiza de acuerdo a lo indicado en la
+      Tabla 6 y con perforaciones hasta 15 m de profundidad como mínimo.
+      [...]
+      38.4.3 Las perforaciones deben tener una profundidad mínima de 15 m y deben ser realizadas por las técnicas de
+      lavado o rotativa. Dentro de las perforaciones se llevan a cabo Ensayos de Penetración Estándar SPT
+      (NTP 339.133) espaciados obligatoriamente cada 1 m. [...]
+      TABLA 13 CLASIFICACIÓN DEL POTENCIAL DE LICUACIÓN (licuación | PL):
+      Alta | > 50%.
+      Moderada | 10% < PL ≤ 50%.
+      Baja | 5% < PL ≤ 10%.
+      Muy baja | < 5%.
+      Ref.: Iwasaki (1984)
+      38.5.8. [...] Siendo: FSL = CRRM / CSR
+      TABLA 13.A (categoría de las edificaciones (E.030) | FSL mínimo):
+      A | 1.25.
+      B | 1.15.
+      C | 1.00.
+      38.6 Cimentaciones en áreas de suelos licuables.
+      38.6.1 Las cimentaciones construidas sobre suelos que se licuan (PL>10%), están sometidas a grandes
+      asentamientos, desplazamiento lateral y falla de la cimentación y de la estructura. Por lo tanto, no está
+      permitido cimentar directamente sobre suelos licuables.
+      38.6.2 La cimentación y los pisos deben apoyarse sobre suelos no licuables o con potencial de licuación baja
+      (PL≤ 10%).
+      38.6.3 Los pisos no deben apoyarse directamente sobre suelos licuables (PL>10%). En este caso, el piso se diseña
+      como una losa armada en dos direcciones conectada a los elementos de cimentación.
+      38.6.4 El PR propone el tipo de cimentación para apoyar la estructura sobre suelos no licuables o los
+      procedimientos constructivos para mejorar las condiciones del suelo y lograr que la Probabilidad de Licuación
+      (PL) sea ≤ 10%. En el caso de mejoramiento del suelo, es obligatorio verificar mediante un adecuado programa de
+      exploración de campo de acuerdo a lo indicado en los numerales 38.5.2 y 38.5.3 que permita realizar un nuevo
+      Análisis del Potencial de Licuación de acuerdo a lo indicado en el numeral 38.4.
+    formula_lectura: "susceptible = granular_38_2a and sumergido;  FSL = CRRM / CSR;  FSL_min = {'A': 1.25, 'B': 1.15, 'C': 1.00}[categoria_E030];  licuable_no_permitido = PL_pct > 10"
+    variables:
+      PL_pct: "probabilidad de licuación (%)"
+      CRRM: "esfuerzo cortante cíclico resistente corregido por magnitud (5.28; adimensional)"
+      CSR: "esfuerzo cortante cíclico inducido por el sismo (5.29; adimensional)"
+      categoria_E030: "categoría de la edificación según la E.030 (A, B o C)"
+    nota_lectura: >-
+      Cifras leídas de la imagen: 15 m (dos veces), SPT cada 1 m, Tabla 13 (> 50 %, 10 % < PL ≤ 50 %, 5 % < PL ≤ 10 %,
+      < 5 %), Tabla 13.A (1.25, 1.15, 1.00, con punto decimal), umbral PL > 10 %. La vivienda unifamiliar es
+      categoría C en la E.030 (FSL mínimo 1.00); no verificado en este pasaje. Las Figuras 9–11 (curvas NCEER para
+      CRR) y la Tabla 12 (ensayos) no se transcriben. Qué obliga: si el suelo es granular y está sumergido, análisis de
+      licuación en un EMS con perforaciones de 15 m mínimo; no cimentar ni apoyar pisos sobre PL > 10 %. Para la app:
+      nivel freático alto + arena es señal de derivar al ingeniero; la norma no da un criterio que pueda aplicar el
+      propietario. Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_37.4.3-38.4.3_p51.png, 04_reglas/pasajes/revision/E050-2018_38.6-Tabla13_p53.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "E050-2018#4.4"
+    doc_id: E050-2018
+    version_id: RM-406-2018-VIVIENDA
+    numeral: "4.3 y 4.4"
+    tema: X
+    fuente_trabajo: {archivo: 02_corpus/26_E050-2018_Suelos-cimentaciones_SENCICO-2020.pdf, pagina_pdf: 7, pagina_impresa: 7}
+    texto: >-
+      4.3. Las exigencias de esta Norma se consideran mínimas.
+      4.4. La presente Norma no toma en cuenta los efectos de los fenómenos de geodinámica externa y no se aplica en
+      los casos que haya evidencia y presunción de la existencia de ruinas arqueológicas; galerías u oquedades
+      subterráneas de origen natural o artificial. En ambos casos deben efectuarse estudios específicamente orientados
+      a confirmar y solucionar dichos problemas por un profesional competente de especialidad diferente del PR,
+      pudiendo ser arqueólogo o geólogo.
+    nota_lectura: >-
+      Lo que la E.050 no regula: geodinámica externa (5.35: erupciones volcánicas, inundaciones, huaycos, avalanchas,
+      tsunamis, activación de fallas geológicas), ruinas arqueológicas y oquedades. Para la app: si el propietario
+      indica quebrada, cauce o zona de huaycos, derivar; la E.050 no lo cubre. Sin copia oficial de cotejo.
+    evidencia: [04_reglas/pasajes/revision/E050-2018_4.4_p07.png, 04_reglas/pasajes/revision/E050-2018_5.33-5.36_p10.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

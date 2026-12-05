@@ -1,0 +1,599 @@
+# Demanda sísmica, Colombia: pasajes del NSR-10 Título A para calcular el cortante en la base de una casa de
+# mampostería confinada de 1–2 pisos por el método de la fuerza horizontal equivalente (Capítulo A.4).
+# Documentos:
+#   - Título A: 02_corpus/09_NSR-10_Titulo-A_Requisitos-sismo-resistencia.pdf (= G:\My Drive\03_CORPUS\01_Normas\
+#     01-NSR-10\01-Titulos\Titulo-A.pdf; sha256 f34bfd189e4df7a9…; doc NSR10-TituloA del inventario; texto original
+#     2010, SIN las correcciones del D.092/2011). Página impresa = página PDF en todas las usadas (A-20 a A-27, A-43,
+#     A-44, A-52, A-63 a A-65, verificado en la imagen).
+#   - Decreto 092 de 2011: G:\…\02-Ley-y-Decretos\Decreto-092-del-17_01_2011.pdf (págs. PDF 5, 6 y 7; impresas 2/97–4/97).
+#   - Decreto 945 de 2017: G:\…\02-Ley-y-Decretos\2017-06-05-Decreto-945-del-05-de-junio-de-2017.pdf (pág. PDF 11,
+#     impresa 8/44).
+# LICENCIA: las páginas usadas no traen columna de Comentario © AIS; todo lo transcrito es Reglamento (Decreto 926
+# de 2010) o texto de decreto, publicable.
+# VERSIÓN. Revisión de decretos: grep en los .md de 02-Ley-y-Decretos de A.2.4*, A.2.5*, A.2.6*, A.3.3*, "Tabla
+# A.3-1", "A.3-3", A.4.0, A.4.1*, A.4.2*, A.4.3*; luego lectura de la imagen de la página del decreto:
+#   - D.092/2011 (pág. 5, 2/97): en la última frase de A.2.4.5.6 "Aa" pasa a "Av" (Tabla A.2.4-4 se interpola con Av).
+#   - D.092/2011 (pág. 6, 3/97): N en A.4.0 = "número de pisos de la edificación por encima de la base"; reescribe el
+#     tercer párrafo de A.4.2.1 y la última frase de A.4.2.2 (Ta = 0.1N, solo pórticos). Inserta en la Tabla A.3-1 la
+#     fila nueva 2.j (mampostería reforzada externamente); no toca la fila 2.g (confinada).
+#   - D.092/2011 (pág. 7, 4/97): corrige el texto de la última fila de la Tabla A.4.2-1 ("para sistemas de muros…");
+#     esa fila la suprime después el D.945/2017.
+#   - D.945/2017 (pág. 11, 8/44): suprime en A.4.0 las líneas AB, Awi, ℓwi, hn, hwi y nw; suprime la última fila de la
+#     Tabla A.4.2-1 y la ecuación A.4.2-4 (Cw). También cambia filas 3.b/3.c de la Tabla A.3-2/A.3-3 (acero) y su nota 5:
+#     no afectan la mampostería confinada.
+#   - Sin menciones de estos numerales: D.340/2012, 2525/2010, 2113/2019, 1711/2021 (solo "F.4.A.3.3.1"), 1401/2023 y
+#     1580/2023 y sus anexos (solo citan A.2.5 sin cambiarlo). decreto-modificacion-nsr-10.pdf es un PROYECTO (no vigente).
+#   Limitación: la búsqueda se hizo en los .md (algunos OCR); solo se leyeron contra imagen las páginas de decreto citadas.
+# Redactados por Claude el 4-dic-2026 desde las imágenes a 200 dpi (no desde la capa de texto ni los .md).
+# ESTADO: APROBADOS por Sergio el 4-dic-2026 con las decisiones D1–D6 (campo decision_aplicacion). Verificación independiente (4-dic): 11/11 sin diferencias decisorias,
+# revision/VERIFICACION_SISMO_TITULOA.md; hoja de revisión: revision/REVISION_SISMO_TITULOA.md.
+# A.3.6.7.1 (torsión accidental) ya está aprobado en TITULOD_A_ANALISIS.yaml; no se repite.
+# Unidades del motor: kN, m, s. La norma da M en kg y g = 9.8 m/s²; con pesos en kN: Vs = Sa · W.
+# tema: S sitio y espectro, U uso e importancia, P periodo, V cortante y distribución, R coeficiente R.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloA#A.2.4.1-A.2.4.2"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.2.4 (párrafo inicial), A.2.4.1, A.2.4.1.1 y A.2.4.2"
+    tema: S
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: 20, pagina_impresa: "A-20"}
+    texto: >-
+      A.2.4 — EFECTOS LOCALES — En esta sección se dan los tipos de perfil de suelo y los valores de los coeficientes de
+      sitio. El perfil de suelo debe ser determinado por el ingeniero geotecnista a partir de unos datos geotécnicos
+      debidamente sustentados.
+      A.2.4.1 — GENERAL — Se prescriben dos factores de amplificación del espectro por efectos de sitio, Fa y Fv, los
+      cuales afectan la zona del espectro de períodos cortos y períodos intermedios, respectivamente. Los efectos locales
+      de la respuesta sísmica de la edificación deben evaluarse con base en los perfiles de suelo dados a continuación,
+      independientemente del tipo de cimentación empleado. La identificación del perfil de suelo se realiza a partir de la
+      superficie del terreno. Cuando existan sótanos, o en edificio en ladera, el ingeniero geotecnista, de acuerdo con el
+      tipo de cimentación propuesta, puede variar el punto a partir del cual se inicia la definición del perfil, por medio
+      de un estudio acerca de la interacción que pueda existir entre la estructura de contención y el suelo circundante;
+      pero en ningún caso este punto puede estar por debajo de la losa sobre el terreno del sótano inferior.
+      A.2.4.1.1 — Estabilidad del depósito de suelo — Los perfiles de suelo presentados en esta sección A.2.4 hacen
+      referencia a depósitos estables de suelo. Cuando exista la posibilidad de que el depósito no sea estable,
+      especialmente ante la ocurrencia de un sismo, como puede ser en sitios en ladera o en sitios con suelos
+      potencialmente licuables, no deben utilizarse las definiciones dadas y hay necesidad de realizar una investigación
+      geotécnica que identifique la estabilidad del depósito, además de las medidas correctivas, si son posibles, que se
+      deben tomar para poder adelantar una construcción en el lugar. El estudio geotécnico debe indicar claramente las
+      medidas correctivas y los coeficientes de sitio que se debe utilizar en el diseño, dado que se lleven a cabo las
+      medidas correctivas planteadas. La construcción de edificaciones en el sitio no puede adelantarse sin tomar medidas
+      correctivas, cuando éstas sean necesarias.
+      [A.2.4.1.2 omitido.]
+      A.2.4.2 — TIPOS DE PERFIL DE SUELO — Se definen seis tipos de perfil de suelo los cuales se presentan en la tabla
+      A.2.4-1. Los parámetros utilizados en la clasificación son los correspondientes a los 30 m superiores del perfil
+      para los perfiles tipo A a E. [...]
+    formula_lectura: null
+    variables: {}
+    nota_lectura: >-
+      Texto sin dificultades de lectura; ningún decreto revisado lo modifica. NO HAY PERFIL POR DEFECTO en el Título A:
+      el párrafo inicial de A.2.4 exige que el perfil lo determine el ingeniero geotecnista con datos sustentados (búsqueda
+      de "defecto", "no se conozca" en el .md: nada aplicable a perfiles). DUDA DE APLICACIÓN: para una casa sin estudio,
+      la app no puede elegir el perfil con base normativa; suponer D (o E, lado seguro) sería decisión de Sergio y debe
+      rotularse como supuesto. A.2.4.1.1 descarta además los perfiles en ladera o con suelos licuables.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloA_A.2.4.1-A.2.4.3_p20.png]
+    decision_aplicacion: "Sin estudio de suelos, la app supone el perfil D, rotulado como supuesto, con aviso de que lo confirma el geotecnista (D1). Decisión de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#TablaA.2.4-1"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.2.4.4, Tabla A.2.4-1 y A.2.4.5.1 a A.2.4.5.2"
+    tema: S
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: 22, pagina_impresa: "A-22"}
+    texto: >-
+      A.2.4.4 — DEFINICIÓN DEL TIPO DE PERFIL DE SUELO — El procedimiento que se emplea para definir el tipo de perfil de
+      suelo se basa en los valores de los parámetros del suelo de los 30 metros superiores del perfil, medidos en el sitio
+      que se describieron en A.2.4.3. La clasificación se da en la tabla A.2.4-1.
+      Tabla A.2.4-1 Clasificación de los perfiles de suelo. Tipo de perfil | Descripción | Definición:
+      A | Perfil de roca competente | v̄s ≥ 1500 m/s.
+      B | Perfil de roca de rigidez media | 1500 m/s > v̄s ≥ 760 m/s.
+      C | Perfiles de suelos muy densos o roca blanda, que cumplan con el criterio de velocidad de la onda de cortante, o
+      | 760 m/s > v̄s ≥ 360 m/s; perfiles de suelos muy densos o roca blanda, que cumplan con cualquiera de los dos
+      criterios | N̄ ≥ 50, o s̄u ≥ 100 kPa (≈1 kgf/cm²).
+      D | Perfiles de suelos rígidos que cumplan con el criterio de velocidad de la onda de cortante, o | 360 m/s > v̄s ≥
+      180 m/s; perfiles de suelos rígidos que cumplan cualquiera de las dos condiciones | 50 > N̄ ≥ 15, o 100 kPa
+      (≈1 kgf/cm²) > s̄u ≥ 50 kPa (≈0.5 kgf/cm²).
+      E | Perfil que cumpla el criterio de velocidad de la onda de cortante, o | 180 m/s > v̄s; perfil que contiene un
+      espesor total H mayor de 3 m de arcillas blandas | IP > 20, w ≥ 40%, 50 kPa (≈0.50 kgf/cm²) > s̄u.
+      F | Los perfiles de suelo tipo F requieren una evaluación realizada explícitamente en el sitio por un ingeniero
+      geotecnista de acuerdo con el procedimiento de A.2.10. Se contemplan las siguientes subclases: F1 — Suelos
+      susceptibles a la falla o colapso causado por la excitación sísmica, tales como: suelos licuables, arcillas
+      sensitivas, suelos dispersivos o débilmente cementados, etc. F2 — Turba y arcillas orgánicas y muy orgánicas (H > 3 m
+      para turba o arcillas orgánicas y muy orgánicas). F3 — Arcillas de muy alta plasticidad (H > 7.5 m con Índice de
+      Plasticidad IP > 75). F4 — Perfiles de gran espesor de arcillas de rigidez mediana a blanda (H > 36 m).
+      A.2.4.5 — PROCEDIMIENTO DE CLASIFICACIÓN — El procedimiento para definir el perfil es el siguiente:
+      A.2.4.5.1 — Paso 1 — Debe primero verificarse si el suelo cae dentro de la clasificación de alguna de las categorías
+      de perfil de suelo tipo F, en cuyo caso debe realizarse un estudio sísmico particular de clasificación en el sitio,
+      por parte de un ingeniero geotecnista siguiendo los lineamientos de A.2.10.
+      A.2.4.5.2 — Paso 2 — Debe establecerse la existencia de estratos de arcilla blanda. La arcilla blanda se define como
+      aquella que tiene una resistencia al corte no drenado menor de 50 kPa (0.50 kgf/cm²), un contenido de agua, w, mayor
+      del 40%, y un índice de plasticidad, IP, mayor de 20. Si hay un espesor total, H, de 3 m o más de estratos de arcilla
+      que cumplan estas condiciones el perfil se clasifica como tipo E.
+    formula_lectura: >-
+      def perfil_por_vs(vs):  # m/s, solo si no es F ni E por arcilla blanda (pasos 1 y 2)
+          return 'A' if vs >= 1500 else 'B' if vs >= 760 else 'C' if vs >= 360 else 'D' if vs >= 180 else 'E'
+    variables:
+      vs: "v̄s, velocidad media de la onda de cortante en los 30 m superiores (m/s), ecuación A.2.4-1"
+      N: "N̄, número medio de golpes del ensayo de penetración estándar (golpes/pie)"
+      su: "s̄u, resistencia media al corte no drenada (kPa)"
+      H: "espesor total de los estratos (m)"
+    nota_lectura: >-
+      Leída de la imagen; ningún decreto revisado la modifica. Ojo con dos inconsistencias del original, copiadas tal cual:
+      la tabla dice "H mayor de 3 m" y A.2.4.5.2 dice "H, de 3 m o más"; la tabla dice "w ≥ 40%" y A.2.4.5.2 "mayor del
+      40%". La formula_lectura solo cubre el criterio v̄s; A.2.4.5.3 (pág. A-22/A-23, no transcrito completo) da
+      prevalencia a v̄s y, sin él, permite N̄ o el criterio conjunto N̄ch/s̄u (el más blando). El motor necesitaría un dato
+      del estudio de suelos que el propietario no tiene (ver nota de A.2.4.1-A.2.4.2).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloA_TablaA.2.4-1_A.2.4.5_p22.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#TablaA.2.4-3"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.2.4.5.5 y Tabla A.2.4-3 (Fa)"
+    tema: S
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: 23, pagina_impresa: "A-23"}
+    texto: >-
+      A.2.4.5.5 — En la tabla A.2.4-3 se dan los valores del coeficiente Fa que amplifica las ordenadas del espectro en
+      roca para tener en cuenta los efectos de sitio en el rango de períodos cortos del orden de T0, como muestra la figura
+      A.2.4-1. Para valores intermedios de Aa se permite interpolar linealmente entre valores del mismo tipo de perfil.
+      Tabla A.2.4-3 Valores del coeficiente Fa, para la zona de periodos cortos del espectro. Tipo de Perfil |
+      Intensidad de los movimientos sísmicos: Aa ≤ 0.1 | Aa = 0.2 | Aa = 0.3 | Aa = 0.4 | Aa ≥ 0.5:
+      A | 0.8 | 0.8 | 0.8 | 0.8 | 0.8.
+      B | 1.0 | 1.0 | 1.0 | 1.0 | 1.0.
+      C | 1.2 | 1.2 | 1.1 | 1.0 | 1.0.
+      D | 1.6 | 1.4 | 1.2 | 1.1 | 1.0.
+      E | 2.5 | 1.7 | 1.2 | 0.9 | 0.9.
+      F | véase nota | véase nota | véase nota | Véase nota | véase nota.
+      Nota: Para el perfil tipo F debe realizarse una investigación geotécnica particular para el lugar específico y debe
+      llevarse a cabo un análisis de amplificación de onda de acuerdo con A.2.10.
+    formula_lectura: >-
+      FA = {'A': [0.8]*5, 'B': [1.0]*5, 'C': [1.2, 1.2, 1.1, 1.0, 1.0], 'D': [1.6, 1.4, 1.2, 1.1, 1.0],
+      'E': [2.5, 1.7, 1.2, 0.9, 0.9]};  Fa = numpy.interp(Aa, [0.1, 0.2, 0.3, 0.4, 0.5], FA[perfil])  # constante fuera de 0.1–0.5
+    variables:
+      Aa: "coeficiente de aceleración horizontal pico efectiva (A.2.2; Apéndice A-4 por municipio)"
+      Fa: "coeficiente de amplificación del sitio para periodos cortos, adimensional"
+    nota_lectura: >-
+      Cifras leídas de la imagen y cruzadas con la Figura A.2.4-1 (pág. A-24): coinciden. Ningún decreto revisado modifica
+      A.2.4.5.5 ni la Tabla A.2.4-3. La interpolación lineal la permite el texto ("entre valores del mismo tipo de
+      perfil"); numpy.interp mantiene constante el extremo, lo que coincide con "Aa ≤ 0.1" y "Aa ≥ 0.5". Perfil F: sin
+      valor (para proyectos del Título E, el D.092/2011 agrega A.2.10.1.4: el geotecnista fija Fa y Fv sin estudio
+      particular; no transcrito aquí).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloA_TablaA.2.4-3_p23.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#TablaA.2.4-4"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010+Decreto-092-2011
+    numeral: "A.2.4.5.6 y Tabla A.2.4-4 (Fv)"
+    tema: S
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "23-24", pagina_impresa: "A-23 y A-24"}
+    fuente_modificacion: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: 5, pagina_impresa: "2/97"}
+    texto: >-
+      A.2.4.5.6 — En la tabla A.2.4-4 se dan los valores del coeficiente Fv que amplifica las ordenadas del espectro en
+      roca para tener en cuenta los efectos de sitio en el rango de períodos intermedios del orden de 1 s. Estos
+      coeficientes se presentan también en la figura A.2.4-2. Para valores intermedios de Av se permite interpolar
+      linealmente entre valores del mismo tipo de perfil.
+      Tabla A.2.4-4 Valores del coeficiente Fv, para la zona de períodos intermedios del espectro. Tipo de Perfil |
+      Intensidad de los movimientos sísmicos: Av ≤ 0.1 | Av = 0.2 | Av = 0.3 | Av = 0.4 | Av ≥ 0.5:
+      A | 0.8 | 0.8 | 0.8 | 0.8 | 0.8.
+      B | 1.0 | 1.0 | 1.0 | 1.0 | 1.0.
+      C | 1.7 | 1.6 | 1.5 | 1.4 | 1.3.
+      D | 2.4 | 2.0 | 1.8 | 1.6 | 1.5.
+      E | 3.5 | 3.2 | 2.8 | 2.4 | 2.4.
+      F | véase nota | véase nota | véase nota | Véase nota | véase nota.
+      Nota: Para el perfil tipo F debe realizarse una investigación geotécnica particular para el lugar específico y debe
+      llevarse a cabo un análisis de amplificación de onda de acuerdo con A.2.10.
+    texto_original_2010: "… Para valores intermedios de Aa se permite interpolar linealmente entre valores del mismo tipo de perfil."
+    formula_lectura: >-
+      FV = {'A': [0.8]*5, 'B': [1.0]*5, 'C': [1.7, 1.6, 1.5, 1.4, 1.3], 'D': [2.4, 2.0, 1.8, 1.6, 1.5],
+      'E': [3.5, 3.2, 2.8, 2.4, 2.4]};  Fv = numpy.interp(Av, [0.1, 0.2, 0.3, 0.4, 0.5], FV[perfil])
+    variables:
+      Av: "coeficiente de velocidad horizontal pico efectiva (A.2.2; Apéndice A-4 por municipio)"
+      Fv: "coeficiente de amplificación del sitio para periodos intermedios, adimensional"
+    nota_lectura: >-
+      Cifras leídas de la imagen (pág. A-24) y cruzadas con la Figura A.2.4-2 (pág. A-25): coinciden. El D.092/2011
+      corrige la última frase de A.2.4.5.6: se interpola con Av (el original decía Aa, errata evidente porque la tabla
+      está en Av). Texto vigente arriba; el de 2010 en texto_original_2010. Fv hace falta para TC (A.2.6-2), para Sa en
+      T > TC y para Cu (A.4.2-2).
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_TablaA.2.4-3_p23.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_TablaA.2.4-4_p24.png
+      - 04_reglas/pasajes/revision/Decreto-092-2011_A.2.4.5.6_p05.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#A.2.5"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.2.5.1 (A.2.5.1.1 a A.2.5.1.4), A.2.5.2 y Tabla A.2.5-1"
+    tema: U
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "25-26", pagina_impresa: "A-25 y A-26"}
+    texto: >-
+      A.2.5.1 — GRUPOS DE USO — Todas las edificaciones deben clasificarse dentro de uno de los siguientes Grupos de Uso:
+      A.2.5.1.1 — Grupo IV — Edificaciones indispensables — Son aquellas edificaciones de atención a la comunidad que deben
+      funcionar durante y después de un sismo, y cuya operación no puede ser trasladada rápidamente a un lugar alterno.
+      [literales (a) a (f): hospitales con cirugía, cuidados intensivos o urgencias; aeropuertos, estaciones,
+      telecomunicaciones; refugios; centrales de líneas vitales; agentes explosivos o tóxicos; plantas de emergencia y
+      accesos.]
+      A.2.5.1.2 — Grupo III — Edificaciones de atención a la comunidad — [...] Este grupo debe incluir: [...] (d)
+      Guarderías, escuelas, colegios, universidades y otros centros de enseñanza, (e) Aquellas del grupo II para las que el
+      propietario desee contar con seguridad adicional, y (f) Aquellas otras que la administración municipal, distrital,
+      departamental o nacional designe como tales.
+      A.2.5.1.3 — Grupo II — Estructuras de ocupación especial — Cubre las siguientes estructuras: (a) Edificaciones en
+      donde se puedan reunir más de 200 personas en un mismo salón, (b) Graderías al aire libre donde pueda haber más de
+      2000 personas a la vez, (c) Almacenes y centros comerciales con más de 500 m² por piso, (d) Edificaciones de
+      hospitales, clínicas y centros de salud, no cubiertas en A.2.5.1.1. (e) Edificaciones donde trabajen o residan más de
+      3000 personas, y (f) Edificios gubernamentales.
+      A.2.5.1.4 — Grupo I — Estructuras de ocupación normal — Todas la edificaciones cubiertas por el alcance de este
+      Reglamento, pero que no se han incluido en los Grupos II, III y IV.
+      A.2.5.2 — COEFICIENTE DE IMPORTANCIA — El Coeficiente de Importancia, I, modifica el espectro, y con ello las fuerzas
+      de diseño, de acuerdo con el grupo de uso a que esté asignada la edificación para tomar en cuenta que para
+      edificaciones de los grupos II, III y IV deben considerarse valores de aceleración con una probabilidad menor de ser
+      excedidos que aquella del diez por ciento en un lapso de cincuenta años considerada en el numeral A.2.2.1. Los
+      valores de I se dan en la tabla A.2.5-1.
+      Tabla A.2.5-1 Valores del coeficiente de importancia, I. Grupo de Uso | Coeficiente de Importancia, I:
+      IV | 1.50. III | 1.25. II | 1.10. I | 1.00.
+    formula_lectura: "I = {'IV': 1.50, 'III': 1.25, 'II': 1.10, 'I': 1.00}[grupo_uso]"
+    variables:
+      grupo_uso: "grupo de uso de A.2.5.1 (I, II, III o IV)"
+      I: "coeficiente de importancia, adimensional"
+    nota_lectura: >-
+      Leído de la imagen. "Todas la edificaciones" está así en el original. Ningún decreto revisado modifica A.2.5.1,
+      A.2.5.2 ni la tabla (D.945/2017 y los anexos de 1401/1580 de 2023 solo citan A.2.5). Los literales de los grupos IV y
+      III se resumen entre corchetes (no deciden nada para una casa). Una vivienda unifamiliar es grupo I (I = 1.00); el
+      Título E solo admite grupo I (A.1.3.11). Uso mixto con local: si no cae en II (> 200 personas por salón, comercio
+      > 500 m² por piso), sigue en I.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.2.5.1_p25.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.2.5.2_TablaA.2.5-1_A.2.6.1_p26.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#A.2.6.1"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.2.6.1, A.2.6.1.1 a A.2.6.1.3, ecuaciones A.2.6-1 a A.2.6-7"
+    tema: S
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "26-27", pagina_impresa: "A-26 y A-27"}
+    texto: >-
+      A.2.6.1 — Espectro de aceleraciones — La forma del espectro elástico de aceleraciones, Sa expresada como fracción de
+      la gravedad, para un coeficiente de cinco por ciento (5%) del amortiguamiento crítico, que se debe utilizar en el
+      diseño, se da en la figura A.2.6-1 y se define por medio de la ecuación A.2.6-1, con las limitaciones dadas en
+      A.2.6.1.1 a A.2.6.1.3.
+      Sa = 1.2 Av Fv I / T   (A.2.6-1)
+      A.2.6.1.1 — Para períodos de vibración menores de TC, calculado de acuerdo con la ecuación A.2.6-2, el valor de Sa
+      puede limitarse al obtenido de la ecuación A.2.6-3.
+      TC = 0.48 Av Fv / (Aa Fa)   (A.2.6-2)
+      y
+      Sa = 2.5 Aa Fa I   (A.2.6-3)
+      A.2.6.1.2 — Para períodos de vibración mayores que TL, calculado de acuerdo con la ecuación A.2.6-4, el valor de Sa
+      no puede ser menor que el dado por la ecuación A.2.6-5.
+      TL = 2.4 Fv   (A.2.6-4)
+      y
+      Sa = 1.2 Av Fv TL I / T²   (A.2.6-5)
+      A.2.6.1.3 — Cuando se utilice el análisis dinámico, tal como se define en el Capítulo A.5, para períodos de vibración
+      diferentes del fundamental, en la dirección en estudio, menores de T0 calculado de acuerdo con la ecuación A.2.6-6,
+      el espectro de diseño puede obtenerse de la ecuación A.2.6-7.
+      T0 = 0.1 Av Fv / (Aa Fa)   (A.2.6-6)
+      y
+      Sa = 2.5 Aa Fa I (0.4 + 0.6 T/T0)   (A.2.6-7)
+      [Figura A.2.6-1 — Espectro Elástico de Aceleraciones de Diseño como fracción de g. Nota: Este espectro está definido
+      para un coeficiente de amortiguamiento del 5 por ciento del crítico.]
+    formula_lectura: >-
+      TC = 0.48 * Av * Fv / (Aa * Fa);  TL = 2.4 * Fv;
+      Sa = 2.5 * Aa * Fa * I if T <= TC else (1.2 * Av * Fv * I / T if T <= TL else 1.2 * Av * Fv * TL * I / T**2)
+      # rama T0 (A.2.6-7) solo para modos no fundamentales en análisis dinámico: no aplica a la fuerza horizontal equivalente
+    variables:
+      Sa: "ordenada del espectro de aceleraciones de diseño, fracción de g"
+      T: "periodo de vibración (s); en la FHE, el periodo fundamental T de A.4.2"
+      TC: "periodo de transición entre la meseta y la rama 1/T (s)"
+      TL: "periodo de inicio de la rama 1/T² (s)"
+      T0: "periodo de inicio de la meseta (s), solo análisis dinámico"
+    nota_lectura: >-
+      Ecuaciones leídas de la imagen (págs. A-26 y A-27) y cruzadas con la Figura A.2.6-1 (mismas expresiones de T0, TC,
+      TL y las tres ramas). Ningún decreto revisado modifica A.2.6.1. Ojo: A.2.6.1.1 dice que Sa "puede limitarse" en
+      T < TC (es la meseta 2.5·Aa·Fa·I); la formula_lectura la aplica siempre, que es lo usual y lo que muestra la figura.
+      A.2.6.1.2: para T > TL el Sa "no puede ser menor" que A.2.6-5; para una casa T ≪ TL y esa rama no se usa.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.2.5.2_TablaA.2.5-1_A.2.6.1_p26.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.2.6.1.1-A.2.6.1.3_p27.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#A.4.2"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010+Decreto-092-2011+Decreto-945-2017
+    numeral: "A.4.2.1 (ecuaciones A.4.2-1 y A.4.2-2), A.4.2.2 (A.4.2-3, A.4.2-5), Tabla A.4.2-1 y A.4.2.3"
+    tema: P
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "64-65", pagina_impresa: "A-64 y A-65"}
+    fuente_modificacion:
+      - {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: "6-7", pagina_impresa: "3/97 y 4/97"}
+      - {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/2017-06-05-Decreto-945-del-05-de-junio-de-2017.pdf", pagina_pdf: 11, pagina_impresa: "8/44"}
+    texto: >-
+      A.4.2.1 — El valor del período fundamental de la edificación, T, debe obtenerse a partir de las propiedades de su
+      sistema de resistencia sísmica, en la dirección bajo consideración, de acuerdo con los principios de la dinámica
+      estructural, utilizando un modelo matemático linealmente elástico de la estructura. Este requisito puede suplirse por
+      medio del uso de la siguiente ecuación:
+      T = 2π √( Σ(mi δi²) / Σ(fi δi) ), i = 1 a n   (A.4.2-1)
+      Los valores de fi representan unas fuerzas horizontales distribuidas aproximadamente de acuerdo con las ecuaciones
+      A.4.3-2 y A.4.3-3, o utilizando cualquier otra distribución racional que se aproxime a la del modo fundamental de la
+      estructura en la dirección en estudio. Las deflexiones horizontales, δi, deben calcularse utilizando las fuerzas
+      horizontales fi.
+      El valor de T, calculado a partir de las propiedades del sistema de resistencia sísmica, de acuerdo con los
+      principios de la dinámica estructural utilizando un modelo matemático linealmente elástico o mediante la ecuación
+      A.4.2-1, no puede exceder CuTa, donde Cu se calcula por medio de la ecuación A.4.2-2 y Ta se calcula de acuerdo con
+      A.4.2-3.
+      Cu = 1.75 − 1.2 Av Fv   (A.4.2-2)
+      pero Cu no debe ser menor de 1.2.
+      A.4.2.2 — Alternativamente el valor de T puede ser igual al período fundamental aproximado, Ta, que se obtenga por
+      medio de la ecuación A.4.2-3.
+      Ta = Ct h^α   (A.4.2-3)
+      donde Ct y α tienen los valores dados en la tabla A.4.2-1.
+      Tabla A.4.2-1 Valor de los parámetros Ct y α para el cálculo del período aproximado Ta. Sistema estructural de
+      resistencia sísmica | Ct | α:
+      Pórticos resistentes a momentos de concreto reforzado que resisten la totalidad de las fuerzas sísmicas y que no
+      están limitados o adheridos a componentes más rígidos, estructurales o no estructurales, que limiten los
+      desplazamientos horizontales al verse sometidos a las fuerzas sísmicas. | 0.047 | 0.9.
+      Pórticos resistentes a momentos de acero estructural que resisten la totalidad de las fuerzas sísmicas y que no
+      están limitados o adheridos a componentes más rígidos, estructurales o no estructurales, que limiten los
+      desplazamientos horizontales al verse sometidos a las fuerzas sísmicas. | 0.072 | 0.8.
+      Pórticos arriostrados de acero estructural con diagonales excéntricas restringidas a pandeo. | 0.073 | 0.75.
+      Todos los otros sistemas estructurales basados en muros de rigidez similar o mayor a la de muros de concreto o
+      mampostería | 0.049 | 0.75.
+      [Última fila suprimida por el D.945/2017.]
+      Alternativamente, para edificaciones de 12 pisos o menos, por encima de la base, con el promedio de las alturas de
+      piso, hp, menor o igual a 3 m, cuyo sistema estructural de resistencia sísmica esté compuesto por pórticos
+      resistentes a momentos de concreto reforzado o acero estructural, el período de vibración aproximado, Ta, en s,
+      puede determinarse por medio de la ecuación A.4.2-5, donde N es el número de pisos de la edificación por encima de
+      la base.
+      Ta = 0.1N   (A.4.2-5)
+      [Ecuación A.4.2-4 suprimida por el D.945/2017.]
+      A.4.2.3 — El valor de T obtenido al utilizar las ecuaciones A.4.2-1, A.4.2-3 o A.4.2-5 es un estimativo inicial
+      razonable del período estructural para predecir las fuerzas a aplicar sobre la estructura con el fin de dimensionar
+      su sistema de resistencia sísmica. Sin embargo, una vez dimensionada la estructura, debe calcularse el valor ajustado
+      de T mediante la aplicación de análisis modal o de la ecuación A.4.2-1 para compararlo con el estimado inicial; si el
+      periodo de la estructura diseñada difiriera en más del 10% con el periodo estimado inicialmente, debe repetirse el
+      proceso de análisis, utilizando el último periodo calculado como nuevo estimado, hasta que se converja en un
+      resultado dentro de la tolerancia del 10% señalada.
+    texto_original_2010: >-
+      A.4.2.1, tercer párrafo: "El valor de T no puede exceder CuTa, donde Cu se calcula por medio de la ecuación A.4.2-2
+      y Ta se calcula de acuerdo con A.4.2-3." Tabla A.4.2-1, última fila: "Alternativamente, para estructuras que tengan
+      muros estructurales de concreto reforzado o mampostería estructural, pueden emplearse los siguientes parámetros Ct y
+      α, donde Cw se calcula utilizando la ecuación A.4.2-4. | 0.0062/√Cw | 1.00" (el D.092/2011 cambió "para estructuras
+      que tengan muros" por "para sistemas de muros"; el D.945/2017 suprimió la fila). Ecuación A.4.2-4: Cw = (100/AB)·
+      Σ[(hn/hwi)²·Awi/(1 + 0.83(hwi/ℓwi)²)] (suprimida por el D.945/2017). A.4.2.2, última frase: "Alternativamente, para
+      edificaciones de 12 pisos o menos con alturas de piso, hp, no mayores de 3 m cuyo sistema estructural de
+      resistencia sísmica está compuesto por pórticos resistentes a momentos de concreto reforzado o acero estructural,
+      el período de vibración aproximado, Ta, en s, puede determinarse por medio de la ecuación A.4.2-5."
+    formula_lectura: >-
+      Ct, alfa = 0.049, 0.75  # fila "otros sistemas basados en muros" (mampostería confinada);
+      Ta = Ct * h ** alfa;  Cu = max(1.75 - 1.2 * Av * Fv, 1.2);  T = Ta  # A.4.2.2; con modelo: T = min(T_modelo, Cu * Ta)
+    variables:
+      h: "altura de la edificación en m medida desde la base (ver nota: la norma no la define en A.4.0)"
+      Ct: "coeficiente de la Tabla A.4.2-1"
+      alfa: "exponente α de la Tabla A.4.2-1"
+      Ta: "periodo fundamental aproximado (s)"
+      Cu: "coeficiente de límite superior del periodo calculado, ≥ 1.2"
+      T: "periodo fundamental usado en el espectro (s)"
+    nota_lectura: >-
+      Cifras leídas de la imagen (0.047/0.9, 0.072/0.8, 0.073/0.75, 0.049/0.75; Cu: 1.75, 1.2 y mínimo 1.2). Texto vigente:
+      tercer párrafo de A.4.2.1 y última frase de A.4.2.2 según el D.092/2011 (pág. 3/97); la Tabla A.4.2-1 pierde su
+      última fila y se suprime A.4.2-4 según el D.945/2017 (pág. 8/44). Para una casa de mampostería confinada rige la
+      fila 0.049 / 0.75. DUDA: la variable "h" de A.4.2-3 no está definida en A.4.0 (solo hn, que además suprimió el
+      D.945/2017); la lectura usual es la altura del edificio desde la base (cubierta o último diafragma). En casas con
+      cubierta liviana a dos aguas, falta decidir si h llega al diafragma del 2.º piso, al remate de culata o a la
+      cumbrera. DUDA: A.4.2.3 pide recalcular T con el modelo y converger al 10 %; en la meseta (T ≤ TC) Sa no cambia,
+      así que para casas no afecta Vs.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.4.0_p63.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.4.2.1-A.4.2.2_TablaA.4.2-1_p64.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.4.2-4_A.4.3_p65.png
+      - 04_reglas/pasajes/revision/Decreto-092-2011_A.4.0-N_A.4.2.1_A.4.2.2_p06.png
+      - 04_reglas/pasajes/revision/Decreto-092-2011_TablaA.4.2-1_p07.png
+      - 04_reglas/pasajes/revision/Decreto-945-2017_A.4.0_TablaA.4.2-1_A.4.2-4_p11.png
+    decision_aplicacion: "h = altura del piso más alto (último diafragma o viga de amarre) medida desde la base, apoyada en el «Véase A.4.2.2» de hn del texto original (D2). Decisión de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#A.4.3.1"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.4.3.1 (ecuación A.4.3-1) y definiciones de g, M, mi de A.4.0"
+    tema: V
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "63 y 65", pagina_impresa: "A-63 y A-65"}
+    texto: >-
+      A.4.3.1 — El cortante sísmico en la base, Vs, equivalente a la totalidad de los efectos inerciales horizontales
+      producidos por los movimientos sísmicos de diseño, en la dirección en estudio, se obtiene por medio de la siguiente
+      ecuación:
+      Vs = Sa g M   (A.4.3-1)
+      El valor de Sa en la ecuación anterior corresponde al valor de la aceleración, como fracción de la de la gravedad,
+      leída en el espectro definido en A.2.6 para el período T de la edificación.
+      [A.4.0 — NOMENCLATURA:]
+      g = aceleración debida a la gravedad (9.8 m/s²).
+      M = masa total de la edificación — M debe ser igual a la masa total de la estructura más la masa de aquellos
+      elementos tales como muros divisorios y particiones, equipos permanentes, tanques y sus contenidos, etc. En depósitos
+      o bodegas debe incluirse además un 25 por ciento de la masa correspondiente a los elementos que causan la carga viva
+      del piso. Capítulos A.4 y A.5 (en kg).
+      mi, mx = parte de M que está colocada en el nivel i o x respectivamente
+      N = número de pisos de la edificación por encima de la base. [definición según el D.092/2011]
+    formula_lectura: "Vs = Sa * W  # kN; W = M*g/1000 = peso de la masa M (carga muerta total, sin carga viva en vivienda)"
+    variables:
+      Sa: "espectro A.2.6 en el periodo T de A.4.2 (fracción de g)"
+      W: "peso sísmico = M·g, en kN"
+      M: "masa total de la edificación (kg)"
+      Vs: "cortante sísmico en la base (kN), sin reducir por R"
+    nota_lectura: >-
+      Leído de la imagen. "como fracción de la de la gravedad" está así en el original. Ningún decreto revisado modifica
+      A.4.3.1 ni las definiciones de g y M; el D.092/2011 solo cambia la de N (citada), y el D.945/2017 suprime otras
+      líneas de A.4.0 (AB, Awi, ℓwi, hn, hwi, nw). Lectura de Claude: en vivienda M no incluye carga viva (el 25 % solo se
+      exige en depósitos o bodegas); sí incluye muros divisorios, acabados y tanques. Vs es elástico: la fuerza de diseño
+      es E = Fs/R (A.3.3.3 y A.4.4; no transcrito el paso Fs/R de A.4.4). DUDA: si una casa diseñada por el Título E
+      necesita este cálculo. A.1.3.11 permite diseñar la casa "alternativamente" por el Título E, cuyo método empírico
+      (E.3.6.4, Mo·Ap) no pide Vs; este pasaje solo sirve para la vía de análisis (Título D, D.10) o para mostrar al
+      ingeniero la demanda.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.4.0_p63.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.4.2-4_A.4.3_p65.png
+      - 04_reglas/pasajes/revision/Decreto-092-2011_A.4.0-N_A.4.2.1_A.4.2.2_p06.png
+    decision_aplicacion: "En vivienda M no incluye carga viva (D3). Una casa del Título E no necesita Vs en el flujo del propietario: se usa solo en la vía de análisis del Título D (prueba 3D, información para el ingeniero) (D4). Decisión de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#A.4.3.2"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.4.3.2 (ecuaciones A.4.3-2 y A.4.3-3, exponente k)"
+    tema: V
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: 65, pagina_impresa: "A-65"}
+    texto: >-
+      A.4.3.2 — La fuerza sísmica horizontal, Fx, en cualquier nivel x, para la dirección en estudio, debe determinarse
+      usando la siguiente ecuación:
+      Fx = Cvx Vs   (A.4.3-2)
+      y
+      Cvx = mx hx^k / Σ(mi hi^k), i = 1 a n   (A.4.3-3)
+      donde k es un exponente relacionado con el período fundamental, T, de la edificación de la siguiente manera:
+      (a) Para T menor o igual a 0.5 segundos, k = 1.0,
+      (b) Para T entre 0.5 y 2.5 segundos, k = 0.75 + 0.5T, y
+      (c) Para T mayor que 2.5 segundos, k = 2.0.
+      [A.4.0: hi, hx = altura en metros, medida desde la base, del nivel i o x. Véase A.4.3.2.]
+    formula_lectura: >-
+      k = 1.0 if T <= 0.5 else (0.75 + 0.5 * T if T <= 2.5 else 2.0);
+      Cvx = [w[x] * h[x] ** k / sum(w[i] * h[i] ** k for i in niveles) for x in niveles];  Fx = [c * Vs for c in Cvx]
+    variables:
+      w: "peso (o masa) asignado a cada nivel, mi·g en kN (las proporciones no cambian con g)"
+      h: "altura del nivel desde la base (m)"
+      k: "exponente de distribución en altura"
+      Cvx: "fracción del cortante basal asignada al nivel x"
+      Fx: "fuerza sísmica horizontal en el nivel x (kN)"
+    nota_lectura: >-
+      Leído de la imagen; ningún decreto revisado lo modifica. Para casas T ≈ 0.1–0.2 s, así que k = 1.0 (distribución
+      triangular). DUDA DE APLICACIÓN: con cubierta liviana el último "nivel" es el remate (vigas de amarre y cuchillas):
+      decidir si se le asigna su masa como nivel propio a la altura de la viga de amarre o se reparte. La "base" (nivel
+      de referencia de hi) no se define aquí; en casas sin sótano, la lectura usual es la parte superior de la cimentación
+      o el nivel del terreno.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloA_A.4.2-4_A.4.3_p65.png]
+    decision_aplicacion: "Un nivel por diafragma; el peso del remate de cubierta liviana se suma al último nivel; la base es la parte superior de la cimentación (D5). Decisión de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#A.3.3.3"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.3.3.3 (ecuación A.3.3-1), A.3.3.5.1 (φa = 1) y A.3.3.8 (φr)"
+    tema: R
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: "43-44", pagina_impresa: "A-43 y A-44"}
+    texto: >-
+      A.3.3.3 — REDUCCIÓN DEL VALOR DE R PARA ESTRUCTURAS IRREGULARES Y CON AUSENCIA DE REDUNDANCIA — Cuando una estructura
+      se clasifique como irregular, el valor del coeficiente de capacidad de disipación de energía R que se utilice en el
+      diseño sísmico de la edificación, debe reducirse multiplicándolo por φp, debido a irregularidades en planta, por φa
+      debido a irregularidades en altura, y por φr debido a ausencia de redundancia, como indica la ecuación A.3.3-1.
+      R = φa φp φr R0   (A.3.3-1)
+      Cuando una edificación tiene varios tipos de irregularidad en planta simultáneamente, se aplicará el menor valor de
+      φp. Análogamente, cuando una edificación tiene varios tipos de irregularidad en altura simultáneamente, se aplicará
+      el menor valor de φa.
+      A.3.3.5.1 — Excepciones a las irregularidades en altura — Cuando para todos los pisos, la deriva de cualquier piso es
+      menor de 1.3 veces la deriva del piso siguiente hacia arriba, puede considerarse que no existen irregularidades en
+      altura de los tipos 1aA, 1bA, 2A, ó 3A, tal como se definen en la tabla A.3-7, y en este caso se aplica φa = 1. No hay
+      necesidad de considerar en esta evaluación las derivas de los dos pisos superiores de la edificación ni los sótanos
+      que tengan muros de contención integrados a la estructura en toda su periferia. [...]
+      A.3.3.8 — AUSENCIA DE REDUNDANCIA EN EL SISTEMA ESTRUCTURAL DE RESISTENCIA SÍSMICA — Debe asignarse un factor de
+      reducción de resistencia por ausencia de redundancia en el sistema estructural de resistencia sísmica, φr, en las
+      dos direcciones principales en planta de la siguiente manera:
+      A.3.3.8.1 — En edificaciones con un sistema estructural con capacidad de disipación de energía mínima (DMI) — [...]
+      se le asigna un valor de la unidad (φr = 1.0).
+      A.3.3.8.2 — En edificaciones con un sistema estructural con capacidad de disipación de energía moderada (DMO) y
+      especial (DES) — Para edificaciones cuyo sistema estructural es de un material que cumple los requisitos de capacidad
+      de disipación de energía moderada (DMO) o especial (DES) el valor del factor de reducción de resistencia por
+      ausencia de redundancia en el sistema estructural de resistencia sísmica, φr, se le puede asignar un valor de la
+      unidad (φr = 1.0) cuando en todos los pisos que resistan más del 35 por ciento del corte basal en la dirección bajo
+      estudio el sistema estructural de resistencia sísmica cumpla las siguientes condiciones de redundancia:
+      (a) En sistemas compuestos por pórticos con arriostramientos concéntricos — [...] (b) En sistemas compuestos por
+      pórticos con arriostramientos excéntricos — [...] (c) En sistemas de pórtico resistente a momentos — [...]
+      (d) En sistemas con muros estructurales de concreto estructural — La falla de un muro estructural o de una porción
+      de él que tengan una relación de la altura del piso a su longitud horizontal mayor de la unidad, o de los elementos
+      colectores que lo conectan al diafragma, no resulta en una reducción de más del 33 por ciento de la resistencia ante
+      fuerzas horizontales del piso ni produce una irregularidad torsional en planta extrema (Tipo 1bP).
+      (e) Para otros sistemas — No hay requisitos especiales.
+      En los sistemas estructurales que no cumplan las condiciones enunciadas en (a) a (d) el factor de reducción de
+      resistencia por ausencia de redundancia en el sistema estructural de resistencia sísmica, φr, se le debe asignar un
+      valor de φr = 0.75. Aunque no se cumplan las condiciones enunciadas en (a) a (d) el factor de reducción de
+      resistencia por ausencia de redundancia en el sistema estructural de resistencia sísmica, φr, se le debe asignar un
+      valor igual a la unidad (φr = 1.0) si todos los pisos que resistan más del 35 por ciento del corte basal en la
+      dirección bajo estudio el sistema estructural de resistencia sísmica sean regulares en planta y tengan al menos dos
+      vanos compuestos por elementos que sean parte del sistema de resistencia sísmica localizados en la periferia a ambos
+      lados de la planta en las dos direcciones principales. Cuando se trate de muros estructurales para efectos de contar
+      el número de vanos equivalentes se calcula como la longitud horizontal del muro dividida por la altura del piso.
+    formula_lectura: "R = phi_a * phi_p * phi_r * R0  # phi_p = min(Tabla A.3-6) o 1.0; phi_a = min(Tabla A.3-7) o 1.0; phi_r ver nota"
+    variables:
+      R0: "coeficiente de capacidad de disipación de energía básico (Tabla A.3-1)"
+      phi_a: "φa, por irregularidad en altura (Tabla A.3-7; 1.0 si regular o por A.3.3.5.1)"
+      phi_p: "φp, por irregularidad en planta (Tabla A.3-6; 1.0 si regular)"
+      phi_r: "φr, por ausencia de redundancia (A.3.3.8)"
+      R: "coeficiente de capacidad de disipación de energía de diseño"
+    nota_lectura: >-
+      Leído de la imagen; ningún decreto revisado modifica A.3.3.3, A.3.3.5.1 ni A.3.3.8. Los literales (a) a (c) se
+      resumen con [...] (pórticos, no aplican). La mampostería confinada es DMO (D.10.2.1 del Título D, leído del .md, no
+      de la imagen), así que rige A.3.3.8.2. DUDA DE APLICACIÓN (φr): la mampostería confinada no es (a) a (d); el literal
+      (e) "Para otros sistemas — No hay requisitos especiales" sugiere φr = 1.0, pero el párrafo siguiente dice que quien
+      "no cumpla las condiciones enunciadas en (a) a (d)" lleva φr = 0.75 salvo que sea regular en planta con al menos
+      dos vanos periféricos a cada lado (vanos de muro = ℓw / h piso). Lectura de Claude: (e) → φr = 1.0 para mampostería
+      confinada; lado seguro alternativo: 0.75 si no hay dos "vanos" periféricos por lado. Decisión de Sergio. A.3.3.6 y
+      A.3.3.7 (pág. A-43) limitan qué irregularidades evaluar en zonas baja e intermedia para grupo I.
+    evidencia:
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.3.3.3-A.3.3.8_p43.png
+      - 04_reglas/pasajes/revision/NSR10-TituloA_A.3.3.8.2_p44.png
+    decision_aplicacion: "φr = 1,0 para mampostería confinada por el literal (e) de A.3.3.8.2 («otros sistemas, no hay requisitos especiales»); φa = 1,0 salvo que se evalúe lo contrario (D6). Decisión de Sergio, 4-dic-2026."
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+  - pasaje_id: "NSR10-TituloA#TablaA.3-1-2g"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "Tabla A.3-1, fila 2.g (muros de mampostería confinada) y notas 1, 2 y 4"
+    tema: R
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-A.pdf", pagina_pdf: 52, pagina_impresa: "A-52"}
+    texto: >-
+      Tabla A.3-1 Sistema estructural de muros de carga (Nota 1). A. SISTEMA DE MUROS DE CARGA | Valor R0 (Nota 2) |
+      Valor Ω0 (Nota 4) | zonas de amenaza sísmica: alta (uso permit, altura máx.), intermedia (uso permit, altura máx.),
+      Baja (uso permit, Altura máx.).
+      2. Muros estructurales — g. Muros de mampostería confinada | el mismo | 2.0 | 2.5 | Grupo I | 2 pisos | Grupo I |
+      12 m | Grupo I | 18 m.
+      Notas: 1. El sistema de muros de carga es un sistema estructural que no dispone de un pórtico esencialmente
+      completo, en el cual las cargas verticales son resistidas por los muros de carga y las fuerzas horizontales son
+      resistidas por muros estructurales o pórticos con diagonales. 2. Para edificaciones clasificadas como irregulares el
+      valor de R0 debe multiplicarse por φa, φp y φr para obtener R = φa φp φr R0 (Véase A.3.3.3). [...] 4. El valor de
+      Ω0 puede reducirse restándole 0.5 en estructuras con diafragma flexible, pero no debe ser menos de 2.0 para
+      cualquier estructura.
+    formula_lectura: >-
+      R0, Omega0 = 2.0, 2.5;  permitido = (grupo_uso == 'I') and
+      ({'alta': n_pisos <= 2, 'intermedia': h <= 12.0, 'baja': h <= 18.0}[zona])
+    variables:
+      R0: "coeficiente básico de capacidad de disipación de energía"
+      Omega0: "coeficiente de sobrerresistencia Ω0 (con diafragma flexible puede ser 2.0, nota 4)"
+      zona: "zona de amenaza sísmica (A.2.3)"
+      h: "altura máxima en m"
+    nota_lectura: >-
+      Cifras leídas de la imagen. La mampostería confinada está en la Tabla A.3-1 (muros de carga), no en la A.3-3
+      (pórticos); en la Tabla A.3-2 (combinado) hay filas i y j de mampostería confinada DMO con pórticos de concreto, que
+      no corresponden a una casa de muros de carga. El NSR-10 no tiene coeficiente Cd: las derivas se calculan con las
+      fuerzas sin dividir por R (A.6), así que no hay valor que transcribir. Decretos: el D.092/2011 inserta la fila nueva
+      2.j (reforzada externamente, R0 1.5) sin tocar la 2.g; el D.945/2017 cambia filas de acero de las Tablas A.3-2 y
+      A.3-3 y su nota 5; ninguno cambia la fila 2.g ni las notas 1, 2 y 4. Nota 3 omitida (mampostería no reforzada).
+      En zona alta solo grupo I y hasta 2 pisos: coincide con el alcance de la app.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloA_TablaA.3-1_p52.png, 04_reglas/pasajes/revision/Decreto-092-2011_A.4.0-N_A.4.2.1_A.4.2.2_p06.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-04"
+
+# EJEMPLO (no es pasaje, solo ilustra la cadena; supuestos marcados): Neiva, Aa = 0.25, Av = 0.25 (zona alta),
+# perfil D SUPUESTO (la norma no da perfil por defecto), grupo I, 2 pisos, h = 5.5 m.
+#   Fa = interp(0.25; 0.2→1.4, 0.3→1.2) = 1.30;  Fv = interp(0.25; 0.2→2.0, 0.3→1.8) = 1.90;  I = 1.00
+#   Ta = 0.049 · 5.5^0.75 = 0.176 s;  TC = 0.48·0.25·1.90/(0.25·1.30) = 0.702 s;  TL = 4.56 s;  Cu = max(1.75 − 0.57; 1.2) = 1.2
+#   T = Ta ≤ TC → Sa = 2.5·0.25·1.30·1.00 = 0.8125
+#   Vs = 0.8125 · W  (p. ej. W = 600 kN SUPUESTO → Vs = 487.5 kN)
+#   R = φa φp φr R0 = 1·1·1·2.0 = 2.0 (regular, φr = 1.0 por la lectura (e)) → E = Vs/R = 0.406 · W (243.75 kN)
+#   k = 1.0;  con pesos iguales por nivel y h1 = 2.75, h2 = 5.5 m: Cv1 = 1/3, Cv2 = 2/3.

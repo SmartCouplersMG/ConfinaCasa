@@ -1,0 +1,239 @@
+# Pruebas independientes para motor/metodos.py.
+# Esperados en BORRADOR (30-nov-2026): los calculó a mano un subagente de Claude que leyó solo los pasajes aprobados
+# (04_reglas/pasajes/) y NO abrió motor/, AGENTS.md ni CLAUDE.md. Luego se corrieron los métodos con las mismas
+# entradas: 15/15 coinciden (salida en la nota `metodo_da` de cada caso).
+# Independencia limitada: el código y el cálculo los hizo Claude en dos pasadas separadas. NO cuentan como pruebas de
+# Sergio hasta que él revise cada caso. APROBADOS por Sergio los 15 el 30-nov-2026, con los supuestos de cada caso.
+version: 1
+autor: "Esperados: Claude (subagente ciego al código); revisados y APROBADOS por Sergio Medina, 30-nov-2026 (19/19)"
+pruebas:
+  - id: TC-M-CO-E362-simetrico
+    metodo: co_simetria_E362
+    pasajes: ["NSR10-TituloE#E.3.6.6"]
+    entradas: {rect: [0, 0, 6, 6], direccion: X, muros: [{y: 0, L: 6}, {y: 6, L: 6}]}
+    esperado: {estado: cumple_requisito, valor: 0}
+    calculo: "Σ(L·b)/ΣL = (6·0 + 6·6)/12 = 3 m; |(3 − 6/2)/6| = 0 ≤ 0,15"
+    supuestos: ["b al eje (decisión de Sergio)", "Lmi = todos los muros estructurales (Acta 133)"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-CO-E362-asimetrico
+    metodo: co_simetria_E362
+    pasajes: ["NSR10-TituloE#E.3.6.6"]
+    entradas: {rect: [0, 0, 6, 6], direccion: X, muros: [{y: 0, L: 6}, {y: 6, L: 3}]}
+    esperado: {estado: hallazgo, valor: 1/6}
+    calculo: "Σ(L·b)/ΣL = 18/9 = 2 m; |(2 − 3)/6| = 1/6 = 0,1667 > 0,15. E.3.6.8: redistribuir muros"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-CO-E363-un-plano
+    metodo: co_mismo_plano_E363
+    pasajes: ["NSR10-TituloE#E.3.6.3"]
+    entradas: {direccion: X, muros: [{y: 0, L: 4}, {y: 6, L: 2}]}
+    esperado: {estado: hallazgo, valor: 2/3}
+    calculo: "ΣL = 6 m; plano y = 0 suma 4 m > 6/2 = 3 m (4/6 = 2/3 > 1/2)"
+    dudas: ["'longitudes similares' (1.ª frase de E.3.6.3) no tiene tolerancia: solo se evalúa la regla de la mitad",
+            "tolerancia para considerar dos muros casi alineados en el mismo plano (el método usa 0,05 m)"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-CO-E433-columnas
+    metodo: co_separacion_columnas_E433
+    pasajes: ["NSR10-TituloE#E.4.3.2-E.4.3.4"]
+    entradas: {s: 3.0, t: 0.11, h: 2.40}
+    esperado: {estado: cumple_requisito, limite: 3.6}
+    calculo: "min(35·0,11 = 3,85; 1,5·2,40 = 3,60; 4,00) = 3,60 m; s = 3,00 ≤ 3,60"
+    supuestos: ["t = espesor efectivo", "h = distancia vertical entre elementos horizontales de confinamiento"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-CO-E1341-continuidad
+    metodo: co_continuidad_E13411
+    pasajes: ["NSR10-TituloE#E.1.3.4.1.1"]
+    entradas: {L1: 4.0, L2: 1.9}
+    esperado: {estado: hallazgo}
+    calculo: "L2 ≥ L1/2 = 2,0 m; 1,9 < 2,0: el muro no cuenta como estructural en el 2.º nivel"
+    dudas: ["¿la app lo reporta como 'muro no estructural' (y recalcula E.3.6 del 2.º nivel sin él) o como incumplimiento?"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  # Casos nuevos (30-nov) desde la lectura de Sergio: un muro del 1.er piso puede terminar en el entrepiso; un muro
+  # del 2.º piso solo cuenta si nace en el 1.º y llega a la cubierta (E.1.3.4.1.1). APROBADOS por Sergio (30-nov).
+  - id: TC-M-CO-E1341-termina-entrepiso
+    metodo: co_continuidad_E13411
+    pasajes: ["NSR10-TituloE#E.1.3.4.1.1"]
+    entradas: {L1: 4.0, L2: 0}
+    esperado: {estado: cumple_requisito, valor: 0}
+    calculo: "muro solo del 1.er piso: cuenta en el 1.er nivel; aporta 0 m al 2.º"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-CO-E1341-sin-muro-debajo
+    metodo: co_continuidad_E13411
+    pasajes: ["NSR10-TituloE#E.1.3.4.1.1"]
+    entradas: {L1: 0, L2: 3.0}
+    esperado: {estado: hallazgo, valor: 0}
+    calculo: "'Muros del segundo piso que no tengan continuidad hasta la cimentación no podrán considerarse como muros estructurales'"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-CO-E1341-no-llega-cubierta
+    metodo: co_continuidad_E13411
+    pasajes: ["NSR10-TituloE#E.1.3.4.1.1"]
+    entradas: {L1: 4.0, L2: 4.0, llega_a_cubierta: false}
+    esperado: {estado: hallazgo, valor: 0}
+    calculo: "debe ser continuo hasta la cubierta para considerarse estructural en el 2.º nivel"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-CO-E1341-mas-largo-arriba
+    metodo: co_continuidad_E13411
+    pasajes: ["NSR10-TituloE#E.1.3.4.1.1"]
+    entradas: {L1: 3.0, L2: 4.5}
+    esperado: {estado: cumple_requisito, valor: 3.0}
+    calculo: "L2 > L1: 'será considerado como muro estructural del segundo piso, sólo en la longitud que tiene en el primer piso' = 3,0 m"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-191a-espesor
+    metodo: pe_espesor_191a
+    pasajes: ["E070-2006#19.1a"]
+    entradas: {t: 0.13, h: 2.40, zona: 3}
+    esperado: {estado: cumple_requisito, limite: 0.12}
+    calculo: "zona 3: t ≥ h/20 = 2,40/20 = 0,12 m; 0,13 ≥ 0,12"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-201b-columnas
+    metodo: pe_separacion_columnas_201b
+    pasajes: ["E070-2006#20.1"]
+    entradas: {s: 5.2, h_entre_horizontales: 2.6}
+    esperado: {estado: hallazgo, limite: 5.0}
+    calculo: "min(2·2,6 = 5,2; 5,0) = 5,0 m; s = 5,2 > 5,0"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-191b-axial
+    metodo: pe_esfuerzo_axial_191b
+    pasajes: ["E070-2006#19.1b"]
+    entradas: {Pm_MN: 0.15, L: 3.0, t: 0.13, h: 2.40, fm_MPa: 6.4}
+    esperado: {estado: cumple_requisito, valor: 5/13, limite: 0.9239}
+    calculo: "σm = 0,15/(3,0·0,13) = 0,3846 MPa; 0,2·6,4·[1 − (2,40/4,55)²] = 0,9239 < 0,15·6,4 = 0,96; 0,3846 ≤ 0,9239"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-263-Vm
+    metodo: pe_vm_263
+    pasajes: ["E070-2006#26.3", "E070-2006#13.8-13.9-Tabla9"]
+    entradas: {vm_MPa: 0.8, alpha: 1/3, L: 3.0, t: 0.13, Pg_MN: 0.10, unidad: arcilla}   # α = 1/3: decisión de Sergio 30-nov
+    esperado: {Vm_MN: 3/40}
+    calculo: "0,5·0,8·(1/3)·0,13·3,0 + 0,23·0,10 = 0,052 + 0,023 = 0,075 MN; tope 13.8: 0,319·√6,4 = 0,807 ≥ 0,8, no controla"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-271-refuerzo
+    metodo: pe_refuerzo_horizontal_271
+    pasajes: ["E070-2006#27.1"]
+    entradas: {Vu: 0.12, Vm: 0.17, sigma_m_MPa: 0.40, fm_MPa: 6.4, pisos: 2}
+    esperado: {estado: hallazgo}
+    calculo: "Vu < Vm; σm = 0,40 ≥ 0,05·6,4 = 0,32 → 27.1 a) exige refuerzo horizontal continuo (ρ ≥ 0,001); 2 pisos: 27.1 b) no aplica"
+    dudas: ["'hallazgo' aquí significa 'requiere refuerzo horizontal', no un incumplimiento: ¿estado propio?"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-E030-basal
+    metodo: pe_cortante_basal_E030
+    pasajes: ["E030-2026#34", "E030-2026#36.1-36.3", "E030-2026#17-Tabla5", "E030-2026#18-Tabla6", "E030-2026#22-Tabla10"]
+    entradas: {Z: 0.35, S: 1.15, suelo: S2, P_MN: 1.0, hn: 5.4}
+    esperado: {T: 0.09, C: 2.5, R: 3, V_MN: 161/480}
+    calculo: "T = 5,4/60 = 0,09 s < TP = 0,6 → C = 2,5; R = 3·1·1; C/R = 0,833 ≥ 0,11; V = 0,35·1·2,5·1,15/3·1,0 = 0,3354 MN"
+    supuestos: ["U = 1 (vivienda, categoría C)", "estructura regular: Ia = Ip = 1"]
+    dudas: ["con irregularidades: R = 3·Ia·Ip (E.030-2026) o R = 3 fijo (E.070 22 a)?"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-E020-cargas
+    metodo: pe_cargas_muro
+    pasajes: ["E020-2006#Anexo1", "E020-2006#6.1-6.4-Tabla1", "E020-2006#7", "E030-2026#31"]
+    entradas: {L: 3.0, t: 0.13, h: 2.40, unidad: solida, niveles: [{At: 6, losa: "0.20"}, {At: 6, losa: "0.20", techo: true}]}
+    esperado: {CM_kN: 69.696, CV_kN: 18, Pm_kN: 87.696, Pg_kN: 74.196}
+    calculo: "muro 18·3,0·0,13·2,40 = 16,848 kN × 2 pisos; aligerado 3,0 kPa·6 m² × 2 = 36 → CM = 69,696; CV = 2·6 + 1·6 = 18; Pm = CM + CV; Pg = CM + 0,25 CV"
+    supuestos: ["base del 1.er piso con el muro de los 2 pisos", "sin tarrajeo, piso terminado ni tabiques",
+                "techo plano no usado como terraza (1,0 kPa)", "sin reducción de carga viva (19.1b pide el 100 %)", "columnas como albañilería sólida"]
+    dudas: ["cada supuesto cambia el resultado (p. ej. solo el muro del 1.er piso: Pm = 70,848 kN; azotea terraza: 2,0 kPa)"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-E060-anclaje-columna
+    metodo: e060_ld, e060_ldg, e060_traslape
+    pasajes: ["E060-2009#12.2.1-12.2.2-Tabla12.1", "E060-2009#12.5", "E060-2009#12.14.2-12.15.2-Tabla12.3"]
+    entradas: {fy_MPa: 420, fc_MPa: 17.15, db_mm: 8, condiciones_tabla_12_1: true}
+    esperado: {ld_mm: 312.1, ldg_mm: 194.7, traslape_clase_B_mm: 405.7}
+    tolerancia_mm: 0.1
+    calculo: "√17,15 = 4,1413; ℓd = 420/(2,6·4,1413)·8 = 312,06 ≥ 300; ℓdg = 0,24·420/4,1413·8 = 194,72 ≥ 64; clase B = 1,3·312,06 = 405,67"
+    dudas: ["la E.070 11.5 tiene su propio traslape (45 db = 360 mm) y prohíbe traslapar en el 1.er entrepiso: ¿cuál rige en la columna de confinamiento?"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-E060-Ec-Em
+    metodo: pe_relacion_Ec_Em
+    pasajes: ["E060-2009#8.5.1-8.5.2", "E070-2006#24.7"]
+    entradas: {fc_MPa: 17.15, fm_MPa: 6.4, unidad: arcilla}
+    esperado: {Ec_MPa: 19464, Em_MPa: 3200, n: 6.082}
+    tolerancia_relativa: 0.0005
+    calculo: "Ec = 4700·√17,15 = 19 463,9 MPa; Em = 500·6,4 = 3200 MPa; n = 6,0825"
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  - id: TC-M-PE-E060-losa
+    metodo: e060_espesor_minimo
+    pasajes: ["E060-2009#9.6.2.1-Tabla9.1"]
+    entradas: {luz_mm: 3600, tipo: nervada, apoyo: un_extremo, fy_MPa: 420}
+    esperado: {h_min_mm: 7200/37}
+    calculo: "ℓ/18,5 = 3600/18,5 = 194,59 mm (fy = 420: factor 1)"
+    dudas: ["la Tabla 9.1 no vale si la losa soporta tabiques que se puedan dañar (con tabiques de albañilería: ¿no_evaluable?)",
+            "¿aligerado = fila 'nervada'? (con 'maciza': 150 mm)", "ℓ: luz libre o a ejes"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (30-nov-2026)"
+  # ---- NSR-10 Título D (4-dic-2026). Esperados: cálculo ciego de un subagente que solo leyó los pasajes y
+  #      03_diseno/diagonales_fem/DUDAS_TITULOD.md (sin ver motor/). N, mm, MPa. Coinciden 7/7 con metodos.py.
+  - id: TC-M-CO-D10718-cumple
+    metodo: co_cortante_D10718
+    pasajes: ["NSR10-TituloD#D.10.7.7", "NSR10-TituloD#D.10.7.2", "NSR10-TituloD#D.5.4.1-D.5.4.5"]
+    entradas: {Vu_N: 40000, Pu_N: 60000, fm_MPa: 5.0, t_mm: 120, L_libre_mm: 3000, L_total_mm: 3240}
+    esperado: {estado: cumple_requisito, phiVn_N: 42800.28, Vn_N: 85600.56, phiVn_con_L_total_N: 46224.30}
+    calculo: "Amv 360 000, Ae 388 800; Vn = (√5/12 + 60 000/(3·388 800))·360 000 = (0,18634 + 0,05144)·360 000 = 85 600,6 < tope 134 164; φVn = 42 800 ≥ 40 000"
+    revision: aprobada
+    revisado_por: "Sergio Medina (4-dic-2026)"
+  - id: TC-M-CO-D10718-hallazgo
+    metodo: co_cortante_D10718
+    pasajes: ["NSR10-TituloD#D.10.7.7", "NSR10-TituloD#D.10.7.2", "NSR10-TituloD#D.5.4.1-D.5.4.5"]
+    entradas: {Vu_N: 25000, Pu_N: 20000, fm_MPa: 3.0, t_mm: 110, L_libre_mm: 1500, L_total_mm: 1720}
+    esperado: {estado: hallazgo, phiVn_N: 14814.83, Vn_N: 29629.65, phiVn_con_L_total_N: 16987.67}
+    calculo: "Amv 165 000, Ae 189 200; Vn = (0,14434 + 0,03523)·165 000 = 29 629,7 < tope 47 631; φVn = 14 815 < 25 000"
+    revision: aprobada
+    revisado_por: "Sergio Medina (4-dic-2026)"
+  - id: TC-M-CO-D10718-tension
+    metodo: co_cortante_D10718
+    pasajes: ["NSR10-TituloD#D.10.7.7", "NSR10-TituloD#D.10.7.2", "NSR10-TituloD#D.5.4.1-D.5.4.5"]
+    entradas: {Vu_N: 10000, Pu_N: -5000, fm_MPa: 4.0, t_mm: 120, L_libre_mm: 2000, L_total_mm: 2240}
+    esperado: {estado: cumple_requisito, phiVn_N: 20000, Vn_N: 40000, phiVn_con_L_total_N: 22400}
+    calculo: "Pu < 0 (tensión) → 0; Vn = (2/12)·240 000 = 40 000 < tope 80 000; φVn = 20 000 ≥ 10 000"
+    revision: aprobada
+    revisado_por: "Sergio Medina (4-dic-2026)"
+  - id: TC-M-CO-D10718-tope
+    metodo: co_cortante_D10718
+    pasajes: ["NSR10-TituloD#D.10.7.7", "NSR10-TituloD#D.10.7.2", "NSR10-TituloD#D.5.4.1-D.5.4.5"]
+    entradas: {Vu_N: 50000, Pu_N: 2000000, fm_MPa: 4.0, t_mm: 120, L_libre_mm: 2500, L_total_mm: 2740}
+    esperado: {estado: cumple_requisito, phiVn_N: 50000, Vn_N: 100000, phiVn_con_L_total_N: 54800}
+    calculo: "sin tope 658 272,5; gobierna (2/6)·300 000 = 100 000; φVn = 50 000 = Vu (empate exacto, ≤ → cumple)"
+    revision: aprobada
+    revisado_por: "Sergio Medina (4-dic-2026)"
+  - id: TC-M-CO-D10322-axial-excede
+    metodo: co_axial_bloque_ph_D10322
+    pasajes: ["NSR10-TituloD#D.10.3.1-D.10.3.2", "NSR10-TituloD#D.5.4.1-D.5.4.5"]
+    entradas: {Pu_N: 150000, fm_MPa: 3.0, t_mm: 110, L_total_mm: 3000, pisos: 2, piso: 1}
+    esperado: {estado: hallazgo, Pu_sobre_Ae_MPa: 0.454545}
+    calculo: "Ae 330 000; 150 000/330 000 = 0,4545 > 0,15·3 = 0,45; 2 pisos: piso permitido"
+    dudas: ["Pu aquí: ¿0,9·D o la combinación de mayor compresión? (tope de compresión: el lado seguro es la mayor)",
+            "Ae con columnas (D.5.4.1) baja Pu/Ae: lado menos seguro para este tope"]
+    revision: aprobada
+    revisado_por: "Sergio Medina (4-dic-2026)"
+  - id: TC-M-CO-D10322-axial-excede-2
+    metodo: co_axial_bloque_ph_D10322
+    pasajes: ["NSR10-TituloD#D.10.3.1-D.10.3.2", "NSR10-TituloD#D.5.4.1-D.5.4.5"]
+    entradas: {Pu_N: 200000, fm_MPa: 3.0, t_mm: 110, L_total_mm: 3000, pisos: 2, piso: 1}
+    esperado: {estado: hallazgo, Pu_sobre_Ae_MPa: 0.606061}
+    calculo: "200 000/330 000 = 0,6061 > 0,45"
+    revision: aprobada
+    revisado_por: "Sergio Medina (4-dic-2026)"
+  - id: TC-M-CO-D10322-piso
+    metodo: co_axial_bloque_ph_D10322
+    pasajes: ["NSR10-TituloD#D.10.3.1-D.10.3.2", "NSR10-TituloD#D.5.4.1-D.5.4.5"]
+    entradas: {Pu_N: 100000, fm_MPa: 3.0, t_mm: 110, L_total_mm: 3000, pisos: 3, piso: 1}
+    esperado: {estado: hallazgo, Pu_sobre_Ae_MPa: 0.303030}
+    calculo: "0,3030 ≤ 0,45 cumple la carga axial, pero el 1.er piso de 3 no es uno de los 2 superiores"
+    revision: aprobada
+    revisado_por: "Sergio Medina (4-dic-2026)"

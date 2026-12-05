@@ -1,0 +1,19 @@
+{
+ "alternativas": [
+  [
+   "minima",
+   36,
+   10
+  ],
+  [
+   "completa",
+   38,
+   10
+  ]
+ ],
+ "eleccion": {
+  "elegida": "minima",
+  "explicacion": "Le recomiendo esta opción porque usa menos columnetas y deja libre el segundo piso junto a la ventana de la fachada. Las columnetas quedan en las esquinas de la casa, junto a la puerta de entrada y la ventana de la fachada, y entre los cuartos, donde se cruzan los muros.",
+  "por": "simulado: claude-sonnet-5-5"
+ }
+}

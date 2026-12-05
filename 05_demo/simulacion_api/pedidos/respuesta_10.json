@@ -1,0 +1,23 @@
+{"opciones": [
+ {"nombre": "Ventana sobre el portón",
+  "explicacion": "Solo se mueve la ventana de la fachada del segundo piso para que quede justo encima del portón de la cochera, así el muro de arriba se apoya en muro y no en el vacío. No se construye nada nuevo.",
+  "acciones": [
+   {"tipo": "mover_vano", "vano": "V4", "desde": 1, "hasta": 3.6}
+  ]},
+ {"nombre": "Muro entre cochera-sala y cocina, con paso",
+  "explicacion": "Además de mover la ventana de la fachada encima del portón, se levanta en el primer piso un muro entre la sala-comedor y la cocina, justo debajo del muro que ya divide los cuartos de arriba. Queda un paso en el mismo lugar de la puerta del segundo piso, de modo que se circula igual por dentro.",
+  "acciones": [
+   {"tipo": "mover_vano", "vano": "V4", "desde": 1, "hasta": 3.6},
+   {"tipo": "nuevo", "piso": 1, "x0": 0, "y0": 5, "x1": 2.85, "y1": 5},
+   {"tipo": "nuevo", "piso": 1, "x0": 3.75, "y0": 5, "x1": 6, "y1": 5}
+  ]},
+ {"nombre": "Muros centrales y muro corto hacia el fondo",
+  "explicacion": "Igual que la opción anterior, y se suma un muro corto que baja desde esa división hacia el fondo, en ambos pisos, entre la zona de la escalera y el resto. Termina antes de llegar al fondo, así la cocina y los cuartos de atrás siguen comunicados y con su ventana o salida al patio.",
+  "acciones": [
+   {"tipo": "mover_vano", "vano": "V4", "desde": 1, "hasta": 3.6},
+   {"tipo": "nuevo", "piso": 1, "x0": 0, "y0": 5, "x1": 2.85, "y1": 5},
+   {"tipo": "nuevo", "piso": 1, "x0": 3.75, "y0": 5, "x1": 6, "y1": 5},
+   {"tipo": "nuevo", "piso": 1, "x0": 4.5, "y0": 5, "x1": 4.5, "y1": 8},
+   {"tipo": "nuevo", "piso": 2, "x0": 4.5, "y0": 5, "x1": 4.5, "y1": 8}
+  ]}
+]}

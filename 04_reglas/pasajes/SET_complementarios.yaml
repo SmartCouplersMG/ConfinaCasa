@@ -1,0 +1,120 @@
+# Pasajes para el set de evaluación (decisión de Sergio, 29-nov-2026: "Redacto los pasajes").
+# APROBADOS por Sergio el 29-nov-2026, comparándolos con la imagen de evidencia.
+# E.070: texto de la copia UPN cotejado palabra por palabra con la compilación MVCS (COTEJO_E070.md, opción A).
+
+pasajes:
+
+  - pasaje_id: "E070-2006#2.6-2.7"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "2.6 y 2.7"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 7}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 302, pagina_impresa: 300}
+    texto: >-
+      2.6 Los tubos para instalaciones secas: eléctricas, telefónicas, etc. sólo se alojarán en los muros cuando
+      los tubos correspondientes tengan como diámetro máximo 55 mm. En estos casos, la colocación de los tubos en
+      los muros se hará en cavidades dejadas durante la construcción de la albañilería que luego se rellenarán con
+      concreto, o en los alvéolos de la unidad de albañilería. En todo caso, los recorridos de las instalaciones
+      serán siempre verticales y por ningún motivo se picará o se recortará el muro para alojarlas.
+      2.7 Los tubos para instalaciones sanitarias y los tubos con diámetros mayores que 55 mm, tendrán recorridos
+      fuera de los muros portantes o en falsas columnas y se alojarán en ductos especiales, o en muros no portantes.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_2.6-2.7_p07.png, 04_reglas/pasajes/revision/E070-2006_2.6-2.7_MVCS_p302.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "E070-2006#6.4-Tabla4"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "6.3, 6.4 y Tabla 4"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "16-17"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 304, pagina_impresa: 302}
+    texto: >-
+      6.3 CLASIFICACIÓN PARA FINES ESTRUCTURALES. Los morteros se clasifican en: tipo P, empleado en la
+      construcción de los muros portantes; y NP, utilizado en los muros no portantes (ver la Tabla 4).
+      6.4 PROPORCIONES. Los componentes del mortero tendrán las proporciones volumétricas (en estado suelto)
+      indicadas en la Tabla 4.
+      TABLA 4 TIPOS DE MORTERO (tipo: cemento | cal | arena | usos):
+      P1: 1 | 0 a 1/4 | 3 a 3 ½ | Muros Portantes.
+      P2: 1 | 0 a 1/2 | 4 a 5 | Muros Portantes.
+      NP: 1 | - | Hasta 6 | Muros No Portantes.
+      a) Se podrán emplear otras composiciones de morteros, morteros con cementos de albañilería, o morteros
+      industriales (embolsado o pre-mezclado), siempre y cuando los ensayos de pilas y muretes (Capítulo 5)
+      proporcionen resistencias iguales o mayores a las especificadas en los planos.
+      b) De no contar con cal hidratada normalizada, especificada en el Artículo 6 (6.2a), se podrá utilizar
+      mortero sin cal respetando las proporciones cemento-arena indicadas en la Tabla 4.
+    evidencia: [04_reglas/pasajes/revision/E070-2006_6.4-Tabla4_p16.png, 04_reglas/pasajes/revision/E070-2006_6.4-Tabla4_p17.png, 04_reglas/pasajes/revision/E070-2006_6.4-Tabla4_MVCS_p304.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "NSR10-TituloE#E.1.3.4.3"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.1.3.4.3 y Tabla E.1.3-1 (texto modificado por el Decreto 092 de 2011)"
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf", pagina_pdf: 37, pagina_impresa: "34/97"}
+    modificado_por: "Decreto 092 de 2011 (cambios en rojo en la pág. 37). Reemplaza el texto de 2010 de la copia local (08_NSR-10_Titulo-E, pág. 5), que decía 'Se requieren juntas sísmicas' y 'La junta sísmica debe tener'."
+    texto: >-
+      E.1.3.4.3 — Juntas sísmicas
+      E.1.3.4.3.1 — De acuerdo con lo dispuesto en A.6.5.2.3(c) y en la Tabla A.6.5-1 las edificaciones con uno o
+      dos pisos aéreos en la colindancia no requieren separación sísmica; se sugieren las juntas sísmicas en los
+      siguientes casos: (a) Cuando la relación de la longitud con respecto al ancho, en planta, excede 3:1.
+      (b) Cuando el terreno tiene pendientes superiores al 30%. La junta sísmica debe colocarse de manera que
+      separe cada una de las viviendas sin que hayan muros medianeros entre dos viviendas contiguas. (c) Cuando
+      en conjuntos de casas seriadas medianeras, coexisten las casas de bahareque con otras de diferentes
+      materiales, como mampostería, concreto reforzado, acero, etc. (d) Casas construidas independientemente.
+      E.1.3.4.3.2 — Se sugiere una junta sísmica con una dimensión mínima de j veces la altura de la edificación,
+      medida hasta el caballete de la cubierta. El valor de j debe establecerse con base en la Tabla E.1.3-1
+      Tabla E.1.3-1 Espacio mínimo de separación sugerido, j (m/m) (mampostería | bahareque):
+      edificación con aberturas de más del 25% de las fachadas: 0.015 | 0.020;
+      edificación con aberturas de menos del 25% de las fachadas: 0.010 | 0.015.
+      E.1.3.4.3.3 — Las edificaciones separadas por la junta sísmica sugerida pueden compartir cimentaciones,
+      pero deben separarse desde el nivel del sobrecimiento de manera que actúen independientemente.
+    nota_lectura: >-
+      Desde el D.092/2011 las juntas sísmicas entre casas de 1 o 2 pisos son sugeridas, no obligatorias: la app no
+      puede reportar su ausencia como hallazgo, solo como recomendación. A.6.5.2.3(c) y la Tabla A.6.5-1 (Título A)
+      no están cotejados. La lista (a)–(d) es como está impresa: la frase sobre muros medianeros cuelga del literal (b).
+      Interpretación de Sergio (29-nov, hecha sobre el texto de 2010): aplica a todas las viviendas contiguas, no solo
+      en pendiente > 30 %; con el texto vigente es parte de la sugerencia.
+    evidencia: [04_reglas/pasajes/revision/Decreto-092-2011_E.1.3.4.3_p37.png, 04_reglas/pasajes/revision/NSR10-TituloE_E.1.3.4.3_p05.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29; texto reemplazado por el del D.092/2011 por decisión de Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloA#A.6.5.2.3c"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "A.6.5.2.3 (c) (texto modificado por el Decreto 340 de 2012)"
+    fuente_trabajo: {archivo: "G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-340-del-13_02_2012.pdf", pagina_pdf: 4, pagina_impresa: "1/12"}
+    modificado_por: "Decreto 340 de 2012 (anexo técnico, pág. 4), que reescribe el literal (c) y la Figura A.6.5-1. La copia local del Título A (pág. A-78) tiene solo la primera frase."
+    texto: >-
+      (c) Las edificaciones con uno o dos pisos aéreos en la colindancia no requieren separación sísmica (véase
+      también la Tabla A.6.5-1). Esto aplica para el caso de edificaciones de plataforma y torre, donde la plataforma
+      en la colindancia no tiene más de dos o tres pisos y la fachada de la torre a partir del tercer piso, o el
+      cuarto piso cuando lo permita la Tabla A.6.5-1, está separada de la colindancia en una distancia mayor o igual
+      a la exigida por esta sección A.6.5.2.3. Véase la Figura A.6.5-1.
+    actas: "Actas 121 y 125 reproducen este literal idéntico (texto del D.340). Actas 112 y 121: la edificación nueva no necesita separarse en los dos primeros pisos, sí a partir del tercero. Acta 203: con 1 o 2 pisos aéreos no se requiere separación, pero se cumplen los demás literales (a)–(h)."
+    evidencia: [04_reglas/pasajes/revision/Decreto-340-2012_A.6.5.2.3c_p04.png, 04_reglas/pasajes/revision/NSR10-TituloA_A.6.5.2.3_p78.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloA#Tabla-A.6.5-1"
+    doc_id: NSR10-TituloA
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "Tabla A.6.5-1"
+    fuente_trabajo: {archivo: 02_corpus/09_NSR-10_Titulo-A_Requisitos-sismo-resistencia.pdf, pagina_pdf: 79, pagina_impresa: "A-79"}
+    texto: >-
+      Tabla A.6.5-1 Separación sísmica mínima en la cubierta entre edificaciones colindantes que no hagan parte de la
+      misma construcción. Columnas: Altura de la edificación nueva | Existe edificación vecina que no ha dejado la
+      separación sísmica requerida: coinciden las losas de entrepiso | no coinciden las losas de entrepiso | No existe
+      edificación vecina o la que existe ha dejado la separación sísmica requerida.
+      1 y 2 pisos: no requiere separación | no requiere separación | no requiere separación.
+      3 pisos: no requiere separación | 0.01 veces la altura de la edificación nueva (1% de hn) | no requiere separación.
+      Más de 3 pisos: 0.02 veces la altura de la edificación nueva (2% de hn) | 0.03 veces la altura de la edificación
+      nueva (3% de hn) | 0.01 veces la altura de la edificación nueva (1% de hn).
+      Notas: 1. Para obtener la separación sísmica en pisos diferentes a la cubierta se aplicará el coeficiente indicado
+      en la Tabla multiplicado por la altura sobre el terreno del piso en particular. 2. Cuando el terreno en la
+      colindancia sea inclinado en el sentido del paramento, o haya diferentes alturas de piso o diferentes números de
+      pisos aéreos en la colindancia, se tomará en la edificación nueva la altura de piso, o el número de pisos aéreos
+      que conduzca a la mayor separación sísmica.
+    actas: "Acta 186 (2023, pág. 13) reproduce la tabla y sus notas idénticas. Ningún decreto la modifica (092, 340, 945, 2113, 1711 revisados)."
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloA_Tabla-A.6.5-1_p79.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

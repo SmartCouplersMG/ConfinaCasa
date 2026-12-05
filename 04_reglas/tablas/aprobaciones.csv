@@ -1,0 +1,7 @@
+tabla,clave,revisado_por,fecha,evidencia,nota
+TAB-PE-E030-AnexoII,JUNÍN|HUANCAYO|HUANCAYO,Sergio,2026-11-29,revision/PE_Huancayo_AnexoII_p65.png,"Zona 3; Anexo II pág. 61 impresa (PDF 65)"
+TAB-CO-A4,50001,Sergio,2026-11-29,revision/CO_Villavicencio_A4-2010_p168.png; revision/CO_Villavicencio_D092-2011_p11.png,"Aa 0,35 por corrección del D.092/2011 (antes 0,25 en el A-4 de 2010)"
+TAB-CO-A4,52835,Sergio,2026-11-29,revision/CO_Tumaco_A4-2010_p169.png,"Aa 0,45 (A-4 2010, sin corrección posterior); usado en TC-CO-E.3.6.4-Aa-045 para Mo extrapolado"
+TAB-PE-E030-AnexoII,LIMA|LIMA|SAN JUAN DE LURIGANCHO,Sergio,2026-11-29,revision/PE_SanJuanDeLurigancho_AnexoII_p73.png,"Zona 4; Anexo II pág. 69 impresa (PDF 73); usado en TC-PE-19.2b-S4-Z4"
+TAB-PE-E030-AnexoII,LIMA|LIMA|MIRAFLORES,Sergio,2026-11-29,revision/PE_SanJuanDeLurigancho_AnexoII_p73.png,"Zona 4; Anexo II pág. 69 impresa (PDF 73). Hay 4 distritos Miraflores (Lima/Lima z4; Lima/Yauyos, Arequipa, Huánuco z3): la app pregunta la provincia; caso E-PE-13"
+TAB-CO-A4,41001,Sergio,2026-11-30,revision/CO_Neiva_A4-2010_p166.png,"Neiva: Aa 0,25, Av 0,25, Alta; pág. impresa A-165 (PDF 166); sin corrección en fuentes/A4_modificaciones.csv; prueba con plano real"

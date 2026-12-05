@@ -1,0 +1,451 @@
+# APU — estructura BORRADOR. Ninguna partida está completa y ninguna está aprobada.
+# Qué es cada campo:
+#   cantidad_desde : de dónde sale la cantidad de obra hoy (clave de app/cantidades.py o del modelo 3D),
+#                    o "FALTA" si la app todavía no la calcula.
+#   materiales     : insumo y cantidad por unidad de obra; "fuente" apunta a un id de dosificaciones.yaml.
+#   mano_obra      : cuadrilla y rendimiento (unidad/día). Los de Perú salen de rendimientos_PE.yaml
+#                    (CAPECO, sin aprobar); los de Colombia siguen pendientes.
+#   equipo         : herramienta y equipo; en Perú se suele poner como % de la mano de obra.
+# Los precios NO van aquí: van en precios_insumos.csv, con su fecha y su fuente.
+meta:
+  fecha: '2026-12-04'
+  autor: Claude
+  estado: borrador
+  aprobacion_sergio: pendiente
+  formula: costo directo unitario = materiales + mano de obra + equipo; mano de obra = suma(n_obreros x costo diario)
+    / rendimiento
+  cierre_PE: gastos generales + utilidad + IGV; costo hora-hombre = (jornal + BUC + leyes sociales) / 8
+  cierre_CO: AIU (administración, imprevistos, utilidad) + IVA sobre la utilidad; costo día-hombre = jornal x factor
+    prestacional
+  rendimientos_PE: de 06_costos/rendimientos_PE.yaml (CAPECO, tabla II.2.4, Lima y Callao, jornada de 8 h). CANDIDATOS,
+    sin aprobar. Son rendimientos DE CUADRILLA. Colombia sigue sin rendimientos.
+  desperdicios: 'CAPECO tabla II.1.9: concreto 5 %, mortero 10 %, ladrillo de muro 5 %, acero 3 % (3/8") a 10 %
+    (1"). app/cantidades.py usa 5 % parejo y no aplica desperdicio al mortero.'
+partidas:
+- id: APU-excavacion
+  descripcion: Excavación manual de zanja para cimentación
+  unidad: m3
+  cantidad_desde: FALTA en cantidades.py; se puede derivar de vigas_cimentacion (ancho x profundidad x longitud)
+  materiales: ninguno
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.1
+      operario: 0
+      oficial: 0
+      peon: 1
+    rendimiento_PE_dia_8h: 2.5
+    fuente_PE:
+    - REND-PE-1.02-excavacion-zapatas
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: la tabla de CAPECO solo trae excavacion para ZAPATAS de 1,40 a 1,70 m; una zanja de cimiento corrido de
+      0,80 m rinde mas. Sin cifra propia.
+  equipo: herramienta manual
+  nota: en Perú la profundidad mínima la fija E.050 26.2 (0,80 m, alcance por confirmar); en Colombia el fondo mínimo
+    es E.2.2.4
+- id: APU-concreto-cimiento
+  descripcion: Concreto ciclópeo de cimiento corrido (PE) o viga de cimentación (CO)
+  unidad: m3
+  cantidad_desde: cantidades()['concreto'] con elemento 'cimiento corrido' (PE) o 'viga de cimentación' (CO)
+  materiales:
+  - insumo: cemento
+    cantidad: 3 bolsas/m3 (PE)
+    fuente: MET-PE-cimiento-m3
+  - insumo: hormigón
+    cantidad: 1,24 m3/m3 (PE)
+    fuente: MET-PE-cimiento-m3
+  - insumo: piedra grande
+    cantidad: 0,5 m3/m3 (PE)
+    fuente: MET-PE-cimiento-m3
+  - insumo: agua
+    cantidad: 155 L/m3 (PE)
+    fuente: MET-PE-cimiento-m3
+  - insumo: 'CO: concreto 1:2:3 al 60 % + piedra rajón al 40 %'
+    cantidad: pendiente de convertir a bultos y m3
+    fuente: DOS-CO-cimiento-ciclopeo-AIS
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 1
+      operario: 1
+      oficial: 2
+      peon: 8
+    rendimiento_PE_dia_8h: 25.0
+    fuente_PE:
+    - REND-PE-2.01-cimientos
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: concreto simple de cimiento corrido; en CO la viga de cimentacion es armada y se parece mas a REND-PE-4.02
+      (20 m3/dia)
+  equipo: mezcladora (hm) + herramienta
+  decision_abierta: 'porcentaje de piedra: 30 % o 40 %; ver la DISCREPANCIA en dosificaciones.yaml'
+- id: APU-concreto-sobrecimiento
+  descripcion: Concreto de sobrecimiento
+  unidad: m3
+  cantidad_desde: cantidades()['concreto'] con elemento 'sobrecimiento'
+  materiales:
+  - insumo: cemento
+    cantidad: 3,6 bolsas/m3 (PE)
+    fuente: MET-PE-sobrecimiento-m3
+  - insumo: resto de la fila
+    cantidad: TRANSCRIPCIÓN DUDOSA, verificar
+    fuente: MET-PE-sobrecimiento-m3
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 1
+      operario: 1
+      oficial: 2
+      peon: 8
+    rendimiento_PE_dia_8h: 10.0
+    fuente_PE:
+    - REND-PE-2.02b-sobrecimiento-15
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: fila de 0,15 m de ancho; la de 0,25 m rinde 12,00 m3/dia
+  equipo: mezcladora (hm) + herramienta
+  nota: en Colombia el sobrecimiento es de concreto simple por decisión de Sergio (30-nov); encofrado aparte
+- id: APU-concreto-columneta
+  descripcion: Concreto en columneta o columna de confinamiento
+  unidad: m3
+  cantidad_desde: cantidades()['concreto'] con elemento 'columneta' o 'columna de confinamiento'
+  materiales:
+  - insumo: cemento
+    cantidad: 7,2 bolsas/m3 (PE)
+    fuente: MET-PE-columnas-vigas-losa-m3
+  - insumo: arena gruesa
+    cantidad: 0,44 m3/m3 (PE)
+    fuente: MET-PE-columnas-vigas-losa-m3
+  - insumo: ripio de 3/4
+    cantidad: 0,9 m3/m3 (PE)
+    fuente: MET-PE-columnas-vigas-losa-m3
+  - insumo: agua
+    cantidad: 175 L/m3 (PE)
+    fuente: MET-PE-columnas-vigas-losa-m3
+  - insumo: 'CO: concreto 1 : 2 : 2'
+    cantidad: pendiente de convertir a bultos y m3
+    fuente: DOS-CO-concreto-AIS
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.2
+      operario: 2
+      oficial: 2
+      peon: 10
+    rendimiento_PE_dia_8h: 10.0
+    fuente_PE:
+    - REND-PE-4.06-columnas
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: 'la cuadrilla es de edificio, no de vivienda: 15 obreros para 10 m3/dia. Para una casa habria que escalar
+      cuadrilla y rendimiento juntos. Curado 20 m3/dia aparte.'
+  equipo: mezcladora + vibrador (hm) + herramienta
+  nota: es la partida más repetida de esta casa; sin su rendimiento no hay APU de mano de obra creíble
+- id: APU-concreto-viga-amarre
+  descripcion: Concreto en viga de amarre (CO) o solera (PE)
+  unidad: m3
+  cantidad_desde: cantidades()['concreto'] con elemento 'viga de amarre' o 'solera'
+  materiales: igual que APU-concreto-columneta
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.2
+      operario: 2
+      oficial: 2
+      peon: 10
+    rendimiento_PE_dia_8h: 20.0
+    fuente_PE:
+    - REND-PE-4.07-vigas-losas-macizas
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: curado 40 m3/dia aparte
+  equipo: mezcladora + vibrador + herramienta
+- id: APU-concreto-dintel
+  descripcion: Concreto en dintel
+  unidad: m3
+  cantidad_desde: cantidades()['concreto'] con elemento 'dintel'
+  materiales:
+  - insumo: 'CO: concreto 1 : 2 : 3'
+    cantidad: pendiente
+    fuente: DOS-CO-concreto-AIS
+  - insumo: 'PE: igual que columnas y vigas'
+    cantidad: ver MET-PE-columnas-vigas-losa-m3
+    fuente: MET-PE-columnas-vigas-losa-m3
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.2
+      operario: 2
+      oficial: 2
+      peon: 10
+    rendimiento_PE_dia_8h: 20.0
+    fuente_PE:
+    - REND-PE-4.07-vigas-losas-macizas
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: 'no tiene fila propia: se usa la de vigas'
+  equipo: herramienta
+- id: APU-concreto-losa
+  descripcion: Concreto de losa (maciza, aligerada o torta de PlacaFácil)
+  unidad: m3
+  cantidad_desde: cantidades()['concreto'] con elemento 'losa'; cantidades.py ya descuenta el aligeramiento
+  materiales:
+  - insumo: ver metrado por m2
+    cantidad: MET-PE-losa-aligerada-m2 es DUDOSO
+    fuente: MET-PE-losa-aligerada-m2
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.3
+      operario: 3
+      oficial: 2
+      peon: 11
+    rendimiento_PE_dia_8h: 25.0
+    fuente_PE:
+    - REND-PE-4.08-losa-aligerada
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: losa aligerada; maciza 20,00 m3/dia (REND-PE-4.07). Curado 50 m3/dia aparte.
+  equipo: mezcladora o tolva + vibrador
+- id: APU-concreto-viga-cierre
+  descripcion: Concreto en viga de cierre de la cuchilla
+  unidad: m3
+  cantidad_desde: cantidades()['concreto'] con elemento 'viga de cierre' o 'viga solera inclinada'
+  materiales: igual que APU-concreto-viga-amarre
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.2
+      operario: 2
+      oficial: 2
+      peon: 10
+    rendimiento_PE_dia_8h: 20.0
+    fuente_PE:
+    - REND-PE-4.07-vigas-losas-macizas
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: no tiene fila propia; va inclinada y en altura, asi que el rendimiento real sera menor
+  equipo: herramienta
+- id: APU-contrapiso
+  descripcion: Contrapiso o falso piso
+  unidad: m2
+  cantidad_desde: cantidades()['concreto'] con elemento 'contrapiso'; pasar de m3 a m2 con su espesor
+  materiales:
+  - insumo: cemento
+    cantidad: 0,4 bolsas/m2 (PE)
+    fuente: MET-PE-falso-piso-m2
+  - insumo: hormigón
+    cantidad: 0,124 m3/m2 (PE)
+    fuente: MET-PE-falso-piso-m2
+  - insumo: agua
+    cantidad: 16 L/m2 (PE)
+    fuente: MET-PE-falso-piso-m2
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.2
+      operario: 2
+      oficial: 1
+      peon: 6
+    rendimiento_PE_dia_8h: 200.0
+    fuente_PE:
+    - REND-PE-2.03b-falso-piso-vaciado
+    - REND-PE-2.03a-falso-piso-reglado
+    - REND-PE-1.05-nivelacion
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: 'falso piso de 2": vaciado 200 m2/dia y reglado 100 m2/dia son partidas separadas; antes va la nivelacion
+      y apisonado, 120 m2/dia'
+  equipo: herramienta
+  nota: en Colombia motor/contrapiso.py usa guías ACI (ilustrativas); en Perú la E.070 no lo regula
+- id: APU-encofrado-columneta
+  descripcion: Encofrado y desencofrado de columneta
+  unidad: m2
+  cantidad_desde: FALTA; se puede derivar de las caras laterales de las piezas de concreto del modelo 3D
+  materiales:
+  - insumo: madera o formaleta
+    cantidad: pendiente, depende del número de usos del tablero
+    fuente: pendiente
+  - insumo: clavos y alambre
+    cantidad: pendiente
+    fuente: pendiente
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.1
+      operario: 1
+      oficial: 1
+      peon: 0
+    rendimiento_PE_dia_8h: 10.0
+    fuente_PE:
+    - REND-PE-3.08b-enc-columna-encofrado
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: encofrado propiamente dicho; habilitacion 40 m2/dia y desencofrado 40 m2/dia (1 oficial + 2 peones) son
+      partidas aparte y se suman
+  equipo: herramienta
+  nota: los días de desencofrado de DOS-BIN-desencofrado-CMN fijan cuántos ciclos de tablero caben
+- id: APU-encofrado-viga-y-losa
+  descripcion: Encofrado y desencofrado de vigas y losa
+  unidad: m2
+  cantidad_desde: FALTA
+  materiales: pendiente
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.1
+      operario: 1
+      oficial: 1
+      peon: 0
+    rendimiento_PE_dia_8h: 9.0
+    fuente_PE:
+    - REND-PE-3.10b-enc-viga-encofrado
+    - REND-PE-3.12b-enc-losa-alig-encofrado
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: viga 9,00 y losa aligerada 12,00 m2/dia; habilitacion 40 y 75, desencofrado 36 y 36 m2/dia
+  equipo: puntales o pies derechos
+  nota: incluye apuntalamiento; en PlacaFácil los puntales son del fabricante
+- id: APU-acero
+  descripcion: Habilitación y colocación de acero de refuerzo
+  unidad: kg
+  cantidad_desde: cantidades()['acero']['por_diametro'][d]['kg'] y ['total_kg_con_desperdicio']
+  materiales:
+  - insumo: acero corrugado
+    cantidad: 1 kg por kg + desperdicio
+    fuente: cantidades.py ya incluye ganchos, dobleces y traslapos; desperdicio 5 % supuesto
+  - insumo: alambre negro
+    cantidad: pendiente
+    fuente: pendiente
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.1
+      operario: 1
+      oficial: 1
+      peon: 0
+    rendimiento_PE_dia_8h: 250.0
+    fuente_PE:
+    - REND-PE-4.13a-acero-habilitacion
+    - REND-PE-4.13b-acero-colocacion
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: '250 kg/dia la habilitacion y otros 250 kg/dia la colocacion: dos partidas, no una. Para 1.088 kg de la
+      casa de ejemplo son unos 8,7 dias de cuadrilla.'
+  equipo: cizalla, trompo de doblado
+  nota: 'el precio conviene pedirlo por diámetro: el costo por kg del número 2 o de 1/4 no es el mismo que el del
+    número 3'
+- id: APU-mamposteria
+  descripcion: Muro de mampostería confinada con su mortero de pega
+  unidad: m2
+  cantidad_desde: cantidades()['ladrillo']['area_muro_m2'] y ['unidades_con_desperdicio']; mortero en cantidades()['mortero_m3']
+  materiales:
+  - insumo: bloque
+    cantidad: 12,25 un/m2 con junta de 1 cm (Bloque N° 5 Santafé, ficha del fabricante)
+    fuente: cantidades.BLOQUE5
+  - insumo: cemento del mortero
+    cantidad: 0,23 bolsas/m2 en soga y 0,4 en cabeza (PE)
+    fuente: MET-PE-muro-soga-m2
+  - insumo: arena gruesa del mortero
+    cantidad: 0,04 m3/m2 en soga y 0,07 en cabeza (PE)
+    fuente: MET-PE-muro-soga-m2
+  - insumo: 'CO: mortero no menor a 1 : 4'
+    cantidad: pendiente de convertir a bultos y m3
+    fuente: DOS-CO-mortero-pega-AIS
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.1
+      operario: 1
+      oficial: 0
+      peon: 0.5
+    rendimiento_PE_dia_8h: 8.0
+    fuente_PE:
+    - REND-PE-5.01-muro-KK-canto
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: 'K.K. de canto; pandereta de canto 7,14, corriente de soga 6,92 y de cabeza 5,55 m2/dia. Caravista: la
+      tabla II.2.3 descuenta 15 % por cara vista.'
+  equipo: herramienta
+  nota: 'el mortero que reporta cantidades.py es SOLO el de las juntas de pega: no incluye pañete ni relleno de
+    perforaciones. El metrado peruano es de King Kong y el bloque de la app es el N° 5 de Santafé: las unidades
+    por m2 no son las mismas.'
+- id: APU-tarrajeo
+  descripcion: Tarrajeo (PE) o pañete (CO) de muros
+  unidad: m2
+  cantidad_desde: FALTA; sale del área de muro, por cara
+  materiales:
+  - insumo: cemento y arena fina
+    cantidad: '1 : 5 en volumen (PE)'
+    fuente: DOS-PE-tarrajeo
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.1
+      operario: 1
+      oficial: 0
+      peon: 0.5
+    rendimiento_PE_dia_8h: 20.0
+    fuente_PE:
+    - REND-PE-6.02b-tarrajeo-interior
+    - REND-PE-6.02a-paneteo-interior
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: 'interior: paneteo 34 y tarrajeo 20 m2/dia; exterior 25 y 12; columnas 8 m2/dia de superficie y 20 ml
+      de aristas'
+  equipo: herramienta
+  nota: no es estructural, pero es una partida grande del presupuesto y cambia el recubrimiento declarado (E.070
+    11.10)
+- id: APU-aligeramiento-losa
+  descripcion: Elementos de aligeramiento de la losa
+  unidad: m2 o unidad
+  cantidad_desde: FALTA; sale de lamina.PLACAFACIL o de losa_aligerada y de los paños de lamina.panos_losa
+  materiales:
+  - insumo: 'PE: ladrillo de techo'
+    cantidad: 8,4 un/m2 de 12x30x30 (DUDOSO)
+    fuente: MET-PE-losa-aligerada-m2
+  - insumo: 'CO: perfil de entrepiso y bloquelón PlacaFácil'
+    cantidad: perfil cada 0,89 m; bloquelón de 800x228x77
+    fuente: doc 32 y 33, manual y ficha del fabricante, no norma
+  mano_obra:
+    cuadrilla_PE:
+      capataz: 0.1
+      operario: 1
+      oficial: 1
+      peon: 9
+    rendimiento_PE_dia_8h: 2000
+    fuente_PE:
+    - REND-PE-4.14a-ladrillo-techo-12
+    estado: candidato, sin aprobar (CAPECO; ver rendimientos_PE.yaml)
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: 'ladrillo hueco de techo de 12 cm: 2000 pza/dia; de 15 cm 1600 y de 20 cm 1300. No aplica a la PlacaFacil
+      de Colombia.'
+  equipo: pendiente
+- id: APU-cubierta
+  descripcion: 'Cubierta liviana: teja y correas'
+  unidad: m2 de teja y ml de correa
+  cantidad_desde: FALTA en cantidades.py; los elementos ya están en modelo3d y la correa elegida en memoria.correa_elegida
+  materiales:
+  - insumo: teja termoacústica
+    cantidad: pendiente
+    fuente: pendiente
+  - insumo: correa metálica del perfil que elige correas.disenar
+    cantidad: pendiente
+    fuente: motor/correas.py
+  - insumo: tornillos y accesorios de fijación
+    cantidad: pendiente
+    fuente: pendiente
+  mano_obra:
+    cuadrilla_PE: pendiente
+    rendimiento_PE_dia_8h: pendiente
+    fuente_PE: []
+    estado: pendiente
+    cuadrilla_CO: pendiente
+    rendimiento_CO: pendiente
+    nota: CAPECO no trae cubierta liviana de teja termoacustica sobre correas metalicas; no hay rendimiento en ninguna
+      fuente leida
+  equipo: pendiente
+  nota: la conexión de la correa a la viga de cierre no está diseñada (la diseña el ingeniero); su acero sí está
+    cuantificado desde el 4-dic

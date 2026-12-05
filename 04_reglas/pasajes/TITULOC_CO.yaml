@@ -1,0 +1,323 @@
+# Concreto reforzado, Colombia: lo que el Título E de la NSR-10 (casas de 1 y 2 pisos) remite al Título C para
+# ganchos, diámetros de doblado, recubrimientos, longitudes de desarrollo y empalmes por traslapo.
+# Documento: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf (edición AIS, oct-2010, sha256 4fd536239f2dc210…).
+# Página impresa C-n = página PDF n (verificado en las págs. 91, 96, 218, 222 y 240).
+# LICENCIA: la diagramación es a dos columnas. Solo se transcribe la columna izquierda (REGLAMENTO, texto legal del
+# Decreto 926 de 2010). La columna derecha (COMENTARIO, numerales CR…, figuras CR y tablas CR) es © AIS, no tiene
+# fuerza legal y NO se reproduce aquí ni en la app.
+# VERSIÓN: texto de 2010 + Decreto 092 de 2011 (pág. PDF 29: C.12.2.3, C.12.2.4 b, C.12.5.3 a y b) + Decreto 945 de
+# 2017 (pág. PDF 33: C.12.5.2). El texto vigente aplica esos cambios y el de 2010 queda en texto_original_2010.
+# Según la revisión de decretos del 30-nov (COTEJO_NSR10_A_D945.md), el D.340/2012 y los decretos 2113/2019,
+# 1711/2021, 1401/2023 y 1580/2023 no tocan estos numerales (no se volvió a revisar en esta tarea).
+# CANDIDATOS redactados por Claude el 30-nov-2026 desde las imágenes a 220 dpi (no desde la capa de texto, que
+# pierde √, ψ, λ, ℓ y subíndices). Pendientes de verificación independiente contra imagen y de aprobación de Sergio.
+# formula_lectura: notación de Python, MPa y mm. [...] = corte indicado de texto que no hace falta.
+# tema: G ganchos y doblado, K recubrimiento, L longitud de desarrollo y anclaje, P empalmes por traslapo.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloC#C.7.1"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.7.1 (C.7.1.1 a C.7.1.4)"
+    tema: G
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: 91, pagina_impresa: "C-91"}
+    texto: >-
+      C.7.1 — Ganchos estándar. El término "gancho estándar" se emplea en el Título C del Reglamento NSR-10 con uno
+      de los siguientes significados:
+      C.7.1.1 — Doblez de 180º más una extensión de 4db, pero no menor de 65 mm en el extremo libre de la barra.
+      C.7.1.2 — Doblez de 90º más una extensión de 12db en el extremo libre de la barra.
+      C.7.1.3 — Para estribos y ganchos de estribo
+      (a) Barra No. 5 (5/8") ó 16M (16 mm) y menores, doblez de 90º más 6db de extensión en el extremo libre de la
+      barra, o
+      (b) Barra No. 6 (3/4") ó 20M (20 mm), No. 7 (7/8") ó 22M (22 mm), y No. 8 (1") ó 25M (25 mm), doblez de 90º
+      más extensión de 12db en el extremo libre de la barra, o
+      (c) Barra No. 8 (1") ó 25M (25 mm) y menor, doblez de 135º más extensión de 6db en el extremo libre de la barra.
+      C.7.1.4 — En los estribos de confinamiento requeridos en el Capítulo C.21 en estructuras de capacidad de
+      disipación de energía moderada (DMO) y especial (DES), para construcción sismo resistente, deben emplearse
+      ganchos sísmicos con un doblez de 135º o más, con una extensión de 6db pero no menor de 75 mm, que abraza el
+      refuerzo longitudinal del elemento y se proyecta hacia el interior de la sección del elemento. En los ganchos
+      suplementarios el doblez en los extremos debe ser un gancho sísmico de 135º, o más, con una extensión de 6db,
+      pero no menor de 75 mm, y se permite que en uno de los extremos se utilice un gancho de 90º, o más, con una
+      extensión de 6db. Los ganchos sísmicos están definidos en C.2.2
+    formula_lectura: "ext_180 = max(4 * db, 65);  ext_90 = 12 * db;  ext_estribo_90 = 6 * db if db <= 16 else 12 * db  # hasta 25 mm;  ext_estribo_135 = 6 * db  # db <= 25 mm;  ext_gancho_sismico_135 = max(6 * db, 75)  # estribos C.21 DMO/DES"
+    variables:
+      db: "diámetro nominal de la barra (mm)"
+      ext_180: "extensión recta mínima en el extremo libre después de un doblez de 180º (mm)"
+      ext_90: "extensión recta mínima en el extremo libre después de un doblez de 90º, barra longitudinal (mm)"
+      ext_gancho_sismico_135: "extensión del gancho sísmico de 135º en estribos de confinamiento de C.21 (mm)"
+    nota_lectura: >-
+      Texto sin dificultades de lectura; ningún decreto revisado lo modifica. Cifras decisorias para mampostería
+      confinada: estribo No. 2 (6,4 mm) con gancho de 135º → 6db = 38 mm, pero si se exige gancho sísmico (C.7.1.4)
+      manda el mínimo de 75 mm; gancho de 90º en barra longitudinal No. 3 → 12db = 114 mm, No. 4 → 152 mm; gancho de
+      180º No. 3/No. 4 → 65 mm (4db < 65). C.7.1.4 se refiere a estribos de C.21 (DMO/DES): queda por decidir si el
+      Título E (E.4.3.x) exige gancho sísmico en los flejes de columnas de confinamiento; eso no lo dice este pasaje.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p091.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloC#C.7.2-TablaC.7.2"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.7.2.1 a C.7.2.3 y Tabla C.7.2"
+    tema: G
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: "91-92", pagina_impresa: "C-91 a C-92"}
+    texto: >-
+      C.7.2 — Diámetros mínimos de doblado.
+      C.7.2.1 — El diámetro de doblado, medido en la cara interior de la barra, excepto para estribos de diámetros
+      No. 3 (3/8") ó 10M (10 mm) a No. 5 (5/8") ó 16M (16 mm), no debe ser menor que los valores de la tabla C.7.2.
+      C.7.2.2 — El diámetro interior de doblado para estribos no debe ser menor que 4db para barras No. 5 (5/8") ó
+      16M (16 mm) y menores. Para barras mayores que No. 5 (5/8") ó 16M (16 mm), el diámetro de doblado debe cumplir
+      con lo estipulado en la tabla C.7.2.
+      C.7.2.3 — El diámetro interior de doblado en refuerzo electrosoldado de alambre (corrugado o liso) para
+      estribos no debe ser menor que 4db para alambre corrugado mayor de MD40 (7.1 mm de diámetro), y 2db para los
+      demás diámetros de alambre. Ningún doblez con diámetro interior menor de 8db debe estar a menos de 4db de la
+      intersección soldada más cercana.
+      TABLA C.7.2 — DIÁMETROS MÍNIMOS DE DOBLADO. Diámetro de las barras | Diámetro mínimo de doblado:
+      No. 3 (3/8") ó 10M (10 mm) a No. 8 (1") ó 25M (25 mm) | 6db;
+      No. 9 (1-1/8") ó 30M (30 mm), No. 10 (1-1/4") ó 32M (32 mm) y No. 11 (1-3/8") ó 36M (36 mm) | 8db;
+      No. 14 (1-3/4") ó 45M (45 mm) y No. 18 (2-1/4") ó 55M (55 mm) | 10db.
+    formula_lectura: "D_min = 4 * db if (es_estribo and db <= 16) else (6 * db if db <= 25 else (8 * db if db <= 36 else 10 * db))  # cara interior; malla electrosoldada en estribos: 4 * db si alambre corrugado > MD40 (7,1 mm), si no 2 * db"
+    variables:
+      db: "diámetro nominal de la barra (mm)"
+      D_min: "diámetro mínimo de doblado medido en la cara interior de la barra (mm)"
+    nota_lectura: >-
+      Lectura limpia. Hay una incoherencia del propio texto: C.7.2.1 exceptúa los estribos "No. 3 a No. 5", y
+      C.7.2.2 da 4db para estribos "No. 5 y menores", que incluye la barra No. 2; la Tabla C.7.2 empieza en No. 3,
+      así que la barra No. 2 solo queda cubierta como estribo (4db = 25,6 mm ≈ 26 mm para 6,4 mm). Para barra No. 2
+      que no sea estribo, el Título C no da diámetro de doblado en este numeral. Longitudinal No. 3 y No. 4: 6db
+      (57 mm y 76 mm).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p091.png, 04_reglas/pasajes/revision/NSR10-TituloC_p092.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloC#C.7.7.1"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.7.7.1 (literales a, b y c)"
+    tema: K
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: "96-97", pagina_impresa: "C-96 a C-97"}
+    texto: >-
+      C.7.7 — Protección de concreto para el refuerzo.
+      C.7.7.1 — Concreto construido en sitio (no preesforzado). A menos que en C.7.7.6 ó C.7.7.8 se exija un
+      recubrimiento mayor de concreto, el recubrimiento especificado para el refuerzo no debe ser menor que lo
+      siguiente: (Recubrimiento de concreto, mm)
+      (a) Concreto colocado contra el suelo y expuesto permanentemente a él .... 75
+      (b) Concreto expuesto a suelo o a la intemperie:
+      Barras No. 6 (3/4") ó 20M (20 mm) a No. 18 (2-1/4") ó 55M (55 mm) .... 50
+      Barras No. 5 (5/8") ó 16M (16 mm), alambre MW200 ó MD200 (16 mm de diámetro) y menores .... 40
+      (c) Concreto no expuesto a la intemperie ni en contacto con el suelo:
+      Losas, muros, viguetas: Barras No. 14 (1-3/4") ó 45M (45 mm) y No. 18 (2-1/4") ó 55M (55 mm) .... 40;
+      Barras No. 11 (1-3/8") ó 36M (36 mm) y menores .... 20
+      Vigas, columnas: Armadura principal, estribos, espirales .... 40
+      Cáscaras y placas plegadas: Barra No. 6 (3/4") ó 20M (20 mm) y mayores .... 20; Barras No. 5 (5/8") ó 16M
+      (16 mm), alambres MW200 ó MD200 (16 mm de diámetro) y menores .... 13
+    formula_lectura: "rec = 75 if contra_suelo else (50 if db >= 20 else 40) if expuesto else ({'losa_muro_vigueta': 40 if db >= 45 else 20, 'viga_columna': 40, 'cascara': 20 if db >= 20 else 13}[elemento])"
+    variables:
+      db: "diámetro nominal de la barra (mm)"
+      rec: "recubrimiento mínimo especificado de concreto (mm); dónde se mide (superficie exterior del acero) lo dice el Comentario CR7.7, no el Reglamento"
+    nota_lectura: >-
+      El numeral tiene tres literales (a) a (c), no (a) a (g). Cifras decisorias para mampostería confinada:
+      cimentación vaciada contra el suelo 75 mm; columnas y vigas de confinamiento expuestas a la intemperie (fachada,
+      cara exterior) 40 mm con barras No. 5 y menores; columnas y vigas interiores 40 mm (armadura principal y
+      estribos); losas y viguetas interiores 20 mm. La definición de dónde se mide el recubrimiento (superficie
+      exterior del acero, borde exterior de estribos) está en el Comentario (CR7.7), que no se transcribe. C.7.7.6 y
+      C.7.7.8 (ambientes corrosivos, fuego) pueden exigir más; no se transcribieron. El D.092/2011 (pág. PDF 24) modifica C.7.7.6; no cambia el texto de C.7.7.1. No se cotejó si el Título E fija
+      sus propios recubrimientos para columnas y vigas de confinamiento.
+    decision_aplicacion: >-
+      Sergio, 30-nov-2026: en cimentaciones de casas del Título E rige E.6.2.3 (armadura a ≥ 50 mm del suelo seco y
+      ≥ 75 mm del húmedo; pasaje NSR10-TituloE#E.6.2), no el 75 mm fijo de C.7.7.1 (a). C.7.7.1 se usa para el resto
+      de elementos (columnas, vigas, losas).
+      Sergio, 30-nov-2026: en columnas y vigas de amarre del Título E se usa el renglón "Losas, muros, viguetas" de
+      C.7.7.1 (c): 20 mm (barras No. 11 y menores), no el de "Vigas, columnas" (40 mm). Motivo: con 40 mm una columna
+      de 120 mm deja unos 8 mm libres entre barras No. 3 y una de 100 mm no aloja estribo y barras. Contexto: el Título E
+      no fija recubrimiento para estos elementos; D.10.8.3 (confinada por el Título D) remite al Título C (Acta 207,
+      2025). Lectura de Sergio, no texto literal de la norma.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p096.png, 04_reglas/pasajes/revision/NSR10-TituloC_p097.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloC#C.12.2"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.12.2.1 a C.12.2.4 (C.12.2.3 y C.12.2.4 b con el texto del Decreto 092 de 2011)"
+    tema: L
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: "218-220", pagina_impresa: "C-218 a C-220"}
+    modificado_por: >-
+      Decreto 092 de 2011 (G:/My Drive/03_CORPUS/01_Normas/01-NSR-10/02-Ley-y-Decretos/Decreto-092-del-17_01_2011.pdf,
+      pág. PDF 29, impresa 26/97): en C.12.2.3 el término pasa a "(cb + Ktr)/db"; el literal (b) de C.12.2.4 agrega
+      "y barras con recubrimiento dual de zinc y epóxico" en sus dos frases.
+    texto: >-
+      C.12.2 — Desarrollo de barras corrugadas y de alambres corrugados a tracción.
+      C.12.2.1 — La longitud de desarrollo para barras corrugadas y alambre corrugado en tracción, ℓd, debe
+      determinarse a partir de C.12.2.2 ó C.12.2.3, con los factores de modificación de C.12.2.4 y C.12.2.5, pero ℓd
+      no debe ser menor que 300 mm.
+      C.12.2.2 — Para barras corrugadas o alambres corrugados, ℓd debe ser:
+      [Tabla] Espaciamiento y recubrimiento | Barras No. 6 (3/4") ó 20M (20 mm) o menores y alambres corrugados |
+      Barras No. 7 (7/8") ó 22M (22 mm) y mayores.
+      Espaciamiento libre entre barras o alambres que están siendo empalmados o desarrolladas no menor que db,
+      recubrimiento libre no menor que db, y estribos a lo largo de ℓd no menos que el mínimo del Título C del
+      Reglamento NSR-10 o espaciamiento libre entre barras o alambres que están siendo desarrolladas o empalmadas no
+      menor a 2db y recubrimiento libre no menor a db | (fy ψt ψe / (2.1 λ √f'c)) db | (fy ψt ψe / (1.7 λ √f'c)) db.
+      Otros casos | (fy ψt ψe / (1.4 λ √f'c)) db | (fy ψt ψe λ / (1.1 λ √f'c)) db.
+      C.12.2.3 — Para barras corrugadas y alambres corrugados ℓd debe ser:
+      ℓd = ( (fy / (1.1 λ √f'c)) · (ψt ψe ψs / ((cb + Ktr)/db)) ) db (C.12-1)
+      en donde el término (cb + Ktr)/db no debe tomarse mayor a 2.5 y
+      Ktr = 40 Atr / (s n) (C.12-2)
+      en donde n es el número de barras o alambres que se empalman o desarrollan dentro del plano de hendimiento. Se
+      puede usar Ktr = 0 como una simplificación de diseño aún si hay refuerzo transversal presente.
+      C.12.2.4 — Los factores a usar en las expresiones para la longitud de desarrollo de barras y alambres
+      corrugados en tracción en C.12.2 son los siguientes:
+      (a) Cuando para el refuerzo horizontal se colocan más 300 mm de concreto fresco debajo de la longitud de
+      desarrollo o un empalme, ψt = 1.3. Otras situaciones ψt = 1.0.
+      (b) Barras o alambres con recubrimiento epóxico y barras con recubrimiento dual de zinc y epóxico, con menos de
+      3db de recubrimiento, o separación libre menor de 6db, ψe = 1.5. Para todas las otras barras o alambres con
+      recubrimiento epóxico y barras con recubrimiento dual de zinc y epóxico, ψe = 1.2. Refuerzo sin recubrimiento y
+      refuerzo recubierto con zinc (galvanizado), ψe = 1.0.
+      No obstante, el producto ψt ψe no necesita ser mayor de 1.7.
+      (c) Para barras No. 6 (3/4") ó 20M (20 mm) o menores y alambres corrugados, ψs = 0.8. Para barras No. 7 (7/8")
+      ó 22M (22 mm) y mayores, ψs = 1.0.
+      (d) Donde se use concreto liviano, λ no debe exceder de 0.75 a menos que se especifique fct (véase C.8.6.1).
+      Donde se use concreto de peso normal, λ = 1.0.
+    texto_original_2010: >-
+      C.12.2.3: "en donde el término (cb + Ktr/db) no debe tomarse mayor a 2.5 y". C.12.2.4 (b): "Barras o alambres
+      con recubrimiento epóxico con menos de 3db de recubrimiento, o separación libre menor de 6db, ψe = 1.5. Para
+      todas las otras barras o alambres con recubrimiento epóxico, ψe = 1.2. Refuerzo sin recubrimiento y refuerzo
+      recubierto con cinc (galvanizado), ψe = 1.0." La frase "No obstante, el producto ψt ψe no necesita ser mayor de
+      1.7." es igual en 2010. El D.092 reemplaza el literal (b) sin repetir esa frase; se lee (interpretación, no texto literal del decreto) que la frase sigue vigente porque el decreto sustituye solo las dos oraciones de ψe.
+    formula_lectura: >-
+      from math import sqrt;
+      raiz = min(sqrt(fc), 8.3)  # C.12.1.2;
+      tope = min(psi_t * psi_e, 1.7);
+      ld_tabla = (fy * tope / ((2.1 if db <= 20 else 1.7) if condicion_espaciamiento else (1.4 if db <= 20 else 1.1)) / (lam * raiz)) * db;
+      ld_ec = (fy / (1.1 * lam * raiz)) * (tope * psi_s / min((cb + Ktr) / db, 2.5)) * db;  Ktr = 40 * Atr / (s * n);
+      ld = max(ld_tabla_o_ec, 300)  # C.12.2.1 (antes de C.12.2.5)
+    variables:
+      fy: "resistencia a la fluencia especificada del refuerzo longitudinal (MPa)"
+      fc: "resistencia especificada a la compresión del concreto f'c (MPa)"
+      db: "diámetro nominal de la barra (mm)"
+      psi_t: "factor de ubicación ψt: 1.3 si hay más de 300 mm de concreto fresco debajo; 1.0 en otros casos"
+      psi_e: "factor de revestimiento ψe: 1.5, 1.2 o 1.0 (sin recubrimiento o galvanizado)"
+      psi_s: "factor de tamaño ψs: 0.8 para No. 6 y menores; 1.0 para No. 7 y mayores (solo en C.12-1)"
+      lam: "λ: 1.0 concreto de peso normal; ≤ 0.75 concreto liviano sin fct"
+      cb: "menor entre la distancia del centro de la barra a la superficie más cercana y la mitad de la separación centro a centro (mm) (definición de la Notación C.2, no transcrita)"
+      Ktr: "índice de refuerzo transversal = 40 Atr/(s n) (mm); se permite 0"
+      Atr: "área total del refuerzo transversal dentro de s que cruza el plano de hendimiento (mm²)"
+      s: "separación centro a centro del refuerzo transversal en ℓd (mm)"
+      n: "número de barras que se empalman o desarrollan en el plano de hendimiento"
+    nota_lectura: >-
+      (1) ERRATA del texto 2010 en la tabla de C.12.2.2, celda "Otros casos / No. 7 y mayores": dice
+      (fy ψt ψe λ / (1.1 λ √f'c)) db, con λ en numerador y denominador (se anula); ACI 318-08 y el Comentario
+      (CR12.2.4: "λ trasladado del numerador al denominador") dan fy ψt ψe / (1.1 λ √f'c). Leído ampliado de la imagen. Ningún decreto revisado lo
+      corrige. No afecta a barras No. 6 y menores. (2) El tope del literal (b) es ψt ψe ≤ 1.7, correcto (a diferencia
+      de la E.060 peruana, que imprime "Ψt Ψs"). (3) Errata menor en (a): "se colocan más 300 mm" (falta "de").
+      (4) Con el texto vigente, ψs = 0.8 aparece solo en la ecuación C.12-1; la tabla de C.12.2.2 ya lo incorpora en
+      los coeficientes 2.1 y 1.4. (5) C.12.2.5 (refuerzo en exceso) y la definición de cb (C.2) no se transcribieron.
+      APLICACIÓN A MAMPOSTERÍA CONFINADA: C.12.2 es solo para barras y alambres CORRUGADOS (título y C.12.2.1-2.3);
+      no aplica a barras lisas como la No. 2 fy 240 de los estribos (los estribos se anclan con ganchos de C.7.1, no
+      con ℓd). Para longitudinal No. 3 / No. 4 fy 420, λ = 1, ψe = 1, ψt = 1 (columnas verticales): ld = 43.6 db
+      (2.1) o 65.5 db (1.4) con f'c = 21 MPa → No. 4: 554 mm / 831 mm; No. 3: 415 mm / 622 mm (cálculo de Claude,
+      ilustrativo; f'c no es dato de este pasaje).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p217.png, 04_reglas/pasajes/revision/NSR10-TituloC_p218.png, 04_reglas/pasajes/revision/NSR10-TituloC_p219.png, 04_reglas/pasajes/revision/NSR10-TituloC_p220.png, 04_reglas/pasajes/revision/NSR10-TituloC_C.12.2.4b_p220.png, 04_reglas/pasajes/revision/Decreto-092-2011_p029_TituloC.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloC#C.12.5"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.12.5.1 a C.12.5.3 (C.12.5.2 con el texto del Decreto 945 de 2017; C.12.5.3 a y b con el del Decreto 092 de 2011)"
+    tema: L
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: "222-223", pagina_impresa: "C-222 a C-223"}
+    modificado_por: >-
+      Decreto 945 de 2017 (02_corpus/10_Decreto-945-2017_modifica-NSR-10.pdf, pág. PDF 33, impresa 30/44): nueva
+      redacción de C.12.5.2 (ψe = 1.2 para barras con recubrimiento epóxico; λ = 0.75 para concreto con agregados
+      livianos). Decreto 092 de 2011 (Decreto-092-del-17_01_2011.pdf, pág. PDF 29, impresa 26/97): en los literales
+      (a) y (b) de C.12.5.3 "barras No. 36" pasa a "barras Nº 11 (1-3/8"), 32M (32 mm)".
+    texto: >-
+      C.12.5 — Desarrollo de ganchos estándar en tracción.
+      C.12.5.1 — La longitud de desarrollo para barras corrugadas en tracción que terminen en un gancho estándar
+      (véase C.7.1), ℓdh se debe calcular de C.12.5.2 y los factores de modificación de C.12.5.3, pero ℓdh no debe
+      ser menor que el mayor de 8db y 150 mm.
+      C.12.5.2 — Para las barras corrugadas, ℓdh debe ser (0.24 ψe fy / λ √f'c) db con ψe igual a 1.2 para barras
+      con recubrimiento epóxico y λ igual a 0.75 para concreto con agregados livianos. Para otros casos, ψe y λ deben
+      tomarse igual a 1.0.
+      C.12.5.3 — La longitud ℓdh en C.12.5.2 se puede multiplicar por los siguientes factores cuando corresponda:
+      a) Para ganchos de barras Nº 11 (1-3/8"), 32M (32 mm) y menores, con recubrimiento lateral (normal al plano del
+      gancho) no menor de 65 mm, y para ganchos de 90º, con recubrimiento en la extensión de la barra más allá del
+      gancho no menor de 50 mm .... 0.7
+      b) Para ganchos de 90º de barras Nº 11 (1-3/8"), 32M (32 mm) y menores que se encuentran confinados por
+      estribos perpendiculares a la barra que se está desarrollando, espaciados a lo largo de ℓdh a no más de 3db; o
+      bien, rodeado con estribos paralelos a la barra que se está desarrollando y espaciados a no más de 3db a lo
+      largo de la longitud de desarrollo del extremo del gancho más el doblez .... 0.8
+      c) Para ganchos de 180º de barra No. 11 (1-3/8") ó 36M (36 mm) y menores que se encuentran confinados con
+      estribos perpendiculares a la barra que se está desarrollando, espaciados a no más de 3db a lo largo de
+      ℓdh .... 0.8
+      d) Cuando no se requiera específicamente anclaje o longitud de desarrollo para fy, y se dispone de una cuantía
+      de refuerzo mayor a la requerida por análisis .... (As requerido) / (As proporcionado).
+      En C.12.5.3(b) y C.12.5.3(c), db es el diámetro de la barra del gancho, y el primer estribo debe confinar la
+      parte doblada del gancho, a una distancia menor a 2db del borde externo del gancho.
+    texto_original_2010: >-
+      C.12.5.2: "Para las barras corrugadas, ℓdh debe ser (0.24 ψe fy / λ √f'c) db con ψe igual a 0.75 para concreto
+      con agregados livianos. Para otros casos, ψe y λ deben tomarse igual a 1.0." (asignaba 0.75 a ψe en vez de λ y
+      no daba valor epóxico). C.12.5.3 a) y b): "Para ganchos de barras No. 36 y menores, [...]" y "Para ganchos de
+      90º de barras No. 36 y menores [...]".
+    formula_lectura: >-
+      from math import sqrt;
+      ldh_base = (0.24 * psi_e * fy / (lam * min(sqrt(fc), 8.3))) * db  # C.12.5.2, tope de C.12.1.2;
+      ldh = max(ldh_base * factores_C1253, 8 * db, 150)  # factores 0.7 (a), 0.8 (b) o (c), As_req/As_prop (d)
+    variables:
+      fy: "resistencia a la fluencia especificada de la barra (MPa)"
+      fc: "f'c del concreto (MPa)"
+      db: "diámetro nominal de la barra del gancho (mm)"
+      psi_e: "1.2 barras con recubrimiento epóxico; 1.0 otros casos"
+      lam: "0.75 concreto con agregados livianos; 1.0 otros casos"
+      ldh: "longitud de desarrollo del gancho estándar en tracción, medida desde la sección crítica hasta el extremo exterior del gancho (mm) (esta definición viene del Comentario CR12.5, no del Reglamento)"
+    nota_lectura: >-
+      (1) El D.092/2011 escribe "Nº 11 (1-3/8"), 32M (32 mm)" en (a) y (b), mientras (c) conserva "No. 11 (1-3/8") ó
+      36M (36 mm)": la barra No. 11 es 36M; "32M" parece errata del decreto (debería ser 36M). Para barras No. 3 y
+      No. 4 no cambia nada. (2) Que C.12.5.3 multiplique la ldh "en C.12.5.2" y que el mínimo 8db/150 mm de C.12.5.1
+      se aplique después de los factores es la lectura de Claude (así lo hace ACI 318-08). (3) Se asume que el tope
+      √f'c ≤ 8.3 MPa de C.12.1.2 aplica también aquí ("en este Capítulo"). APLICACIÓN: C.12.5 es solo para barras
+      corrugadas; no aplica a barras lisas No. 2 fy 240. Ejemplo ilustrativo (Claude, f'c = 21 MPa, fy = 420, sin
+      factores): ldh = 22.0 db → No. 3: 209 mm; No. 4: 279 mm (ambos mayores que 8db y 150 mm).
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p222.png, 04_reglas/pasajes/revision/NSR10-TituloC_p223.png, 04_reglas/pasajes/revision/Decreto-945-2017_p033_TituloC.png, 04_reglas/pasajes/revision/Decreto-092-2011_p029_TituloC.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"
+
+  - pasaje_id: "NSR10-TituloC#C.12.15"
+    doc_id: NSR10-TituloC
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "C.12.15.1 y C.12.15.2"
+    tema: P
+    fuente_trabajo: {archivo: 02_corpus/28_NSR-10_Titulo-C_Concreto-estructural.pdf, pagina_pdf: "240-241", pagina_impresa: "C-240 a C-241"}
+    texto: >-
+      C.12.15 — Empalmes de alambres y barras corrugadas a tracción.
+      C.12.15.1 — La longitud mínima del empalme por traslapo en tracción debe ser la requerida para empalmes por
+      traslapo Clases A o B, pero no menor que 300 mm, donde:
+      Empalme por traslapo Clase A .... 1.0ℓd
+      Empalme por traslapo Clase B .... 1.3ℓd
+      donde ℓd se calcula de acuerdo con C.12.2 para desarrollar fy, pero sin los 300 mm mínimos de C.12.2.1 y sin el
+      factor de modificación de C.12.2.5.
+      C.12.15.2 — Los empalmes por traslapo de alambres y barras corrugadas sometidas a tracción deben ser empalmes
+      por traslapo Clase B, excepto que se admiten empalmes por traslapo de Clase A cuando:
+      (a) el área de refuerzo proporcionada es al menos el doble que la requerido por análisis a todo lo largo del
+      empalme por traslapo y
+      (b) la mitad, o menos, del refuerzo total está empalmado dentro de la longitud de empalme por traslapo
+      requerido.
+    formula_lectura: "ls = max((1.0 if (As_prop >= 2 * As_req and fraccion_empalmada <= 0.5) else 1.3) * ld_sin_minimo, 300)  # ld de C.12.2 sin 300 mm y sin C.12.2.5"
+    variables:
+      ld_sin_minimo: "ℓd de C.12.2 para desarrollar fy, sin el mínimo de 300 mm y sin el factor de C.12.2.5 (mm)"
+      As_prop: "área de refuerzo proporcionada en el empalme (mm²)"
+      As_req: "área de refuerzo requerida por análisis (mm²)"
+      fraccion_empalmada: "fracción del refuerzo total empalmada dentro de la longitud de traslapo"
+      ls: "longitud mínima del empalme por traslapo en tracción (mm)"
+    nota_lectura: >-
+      Lectura limpia; ningún decreto revisado lo modifica. No hay tabla en el Reglamento: la "Tabla CR12.15.2" es del
+      Comentario y no se reproduce. Errata menor: "la requerido" en (a). En vivienda empírica sin cálculo de As no se
+      puede demostrar (a), así que rige Clase B (1.3ℓd), igual que la lectura aprobada para la E.060 peruana.
+      Ejemplo ilustrativo (Claude, f'c = 21 MPa, fy = 420, condición de espaciamiento de la tabla C.12.2.2):
+      No. 3: 1.3 × 415 = 539 mm; No. 4: 1.3 × 554.3 = 721 mm. Solo barras corrugadas: no aplica a barra lisa No. 2.
+      Falta cotejar si el Título E fija su propio traslapo para el refuerzo de columnas y vigas de confinamiento.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloC_p240.png, 04_reglas/pasajes/revision/NSR10-TituloC_p241.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-30"

@@ -1,0 +1,20 @@
+id,piso,direccion,x0,y0,x1,y1,L,t,portante,confinado,continuo_cimentacion,tiene_abertura,nota
+P1-Y-izq,1,Y,0.00,0.00,0.00,10.00,10.00,0.13,true,true,true,false,"Medianera ciega; columnas en y = 0; 3,40; 6,80; 10,00"
+P1-Y-der,1,Y,6.00,0.00,6.00,10.00,10.00,0.13,true,true,true,false,Medianera ciega
+P1-X-fach-a,1,X,0.00,0.00,1.00,0.00,1.00,0.13,true,true,true,false,"Fachada: tramo a la izquierda del portón (L < 1,20 m)"
+P1-X-fach-b,1,X,3.60,0.00,5.10,0.00,1.50,0.13,true,true,true,false,Fachada: tramo entre portón y puerta
+P1-X-fondo-a,1,X,0.00,10.00,1.50,10.00,1.50,0.13,true,true,true,false,Fondo: a la izquierda del vano al patio
+P1-X-fondo-b,1,X,4.50,10.00,6.00,10.00,1.50,0.13,true,true,true,false,Fondo: a la derecha del vano al patio
+P1-T-cocina,1,X,0.00,6.00,2.50,6.00,2.50,0.10,false,false,false,false,Tabique de ladrillo pandereta (no portante)
+P2-Y-izq,2,Y,0.00,0.00,0.00,10.00,10.00,0.13,true,true,true,false,Medianera ciega sobre P1-Y-izq
+P2-Y-der,2,Y,6.00,0.00,6.00,10.00,10.00,0.13,true,true,true,false,Medianera ciega sobre P1-Y-der
+P2-X-fach-a,2,X,0.00,0.00,2.40,0.00,2.40,0.13,true,true,false,false,Fachada 2.º piso: se apoya sobre el portón del 1.er piso (sin muro debajo)
+P2-X-fach-b,2,X,3.90,0.00,6.00,0.00,2.10,0.13,true,true,false,false,Fachada 2.º piso: se apoya en parte sobre la puerta del 1.er piso
+P2-X-dorm-a,2,X,0.00,5.00,2.00,5.00,2.00,0.13,true,true,false,false,Muro entre dormitorios: en el 1.er piso no hay muro debajo
+P2-X-dorm-b,2,X,2.90,5.00,6.00,5.00,3.10,0.13,true,true,false,false,Muro entre dormitorios: en el 1.er piso no hay muro debajo
+P2-X-fondo-a,2,X,0.00,10.00,1.50,10.00,1.50,0.13,true,true,true,false,Sobre P1-X-fondo-a
+P2-X-fondo-b,2,X,4.50,10.00,6.00,10.00,1.50,0.13,true,true,true,false,Sobre P1-X-fondo-b
+P2-T-estar-1,2,Y,2.00,5.00,2.00,6.00,1.00,0.10,false,false,false,false,Tabique pandereta: dormitorio 2 / estar
+P2-T-estar-2,2,Y,2.00,6.90,2.00,8.20,1.30,0.10,false,false,false,false,Tabique pandereta: dormitorio 2 y baño / estar
+P2-T-estar-3,2,Y,2.00,8.90,2.00,10.00,1.10,0.10,false,false,false,false,Tabique pandereta: baño / estar
+P2-T-baño,2,X,0.00,7.50,2.00,7.50,2.00,0.10,false,false,false,false,Tabique pandereta: dormitorio 2 / baño

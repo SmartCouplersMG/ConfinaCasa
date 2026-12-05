@@ -1,0 +1,93 @@
+# Regla — contrato del esquema §3.2. BORRADOR de Claude (30-nov-2026), pendiente de preguntas y aprobación de Sergio.
+# Origen: crítica externa al prototipo ("una columna en cada esquina de cada ambiente"). La regla fija dónde exige
+# columnas el Título E, y nada más: extremos y cruces de muros ESTRUCTURALES, bordes de vanos y separación máxima.
+# Prototipo previo (no liberado): separaciones() en 05_demo/plano_usuario_12x10/revisar.py.
+# (d) ya existe en motor/metodos.py: co_separacion_columnas_E433 (LIBERADO, prueba TC-M-CO-E433-columnas aprobada).
+# Lo nuevo de esta regla es (a)–(c): ubicación sobre la planta completa, que recorre los muros y llama a ese método.
+
+id: R-CO-NSR10-E.4.3.3
+titulo: "Columnas de amarre: ubicación (extremos, intersecciones, bordes de vanos) y separación máxima"
+jurisdiccion: CO
+alcance: {sistema: mamposteria_confinada, pisos: [1, 2], uso: vivienda, titulo_nsr: E}
+naturaleza: requisito-prescriptivo
+automatizacion: validador+confirmacion
+estado: borrador
+
+fuente:
+  doc_id: NSR10-TituloE
+  version_id: NSR-10-Decreto-926-2010
+  sha256_pdf: ab56accc3c99f654c1ab9628ed34cc7ab45533ce77c6be3fbb0fd9e55a532795
+  pagina_pdf: 15
+  numeral: "E.4.3.3"
+  pasaje_id: "NSR10-TituloE#E.4.3.2-E.4.3.4"      # aprobado (DETALLES_CO.yaml)
+  complementarios:
+    - "NSR10-TituloE#E.4.2.1"                     # aprobado: materiales de los elementos de confinamiento
+    - "NSR10-TituloE#E.3.4.2-E.3.4.3"             # aprobado: los vanos se refuerzan con vigas y columnas alrededor
+    - "NSR10-TituloE#E.3.6.5"                     # aprobado: solo cuentan muros confinados, sin abertura entre columnas
+
+texto_clave: >-
+  E.4.3.3: "Deben colocarse columnas de amarre en los extremos de los muros estructurales seleccionados, en las
+  intersecciones con otros muros estructurales y en lugares intermedios a distancias no mayores de 35 veces el
+  espesor efectivo del muro, 1.5 veces la distancia vertical entre elementos horizontales de confinamiento ó 4 m."
+  E.3.4.3: "Se deben reforzar los vanos con vigas y columnas de concreto reforzado alrededor de los mismos [...]"
+
+criterio: >-
+  Para cada muro marcado estructural (C-C1):
+  (a) columna en cada extremo del muro;
+  (b) columna en cada intersección con otro muro estructural (encuentros L, T y +);
+  (c) columna en cada jamba de vano (E.3.4.3; ver C-C2);
+  (d) separación entre columnas consecutivas sobre el muro <= s_max = min(35·t, 1,5·h, 4,0 m), con t = espesor
+      efectivo del muro y h = distancia vertical entre elementos horizontales de confinamiento (C-C3, C-C4).
+  Muros no estructurales (divisorios): la regla no les exige columnas; se informa que no cuentan en E.3.6.4.
+
+entradas:
+  h_m: "distancia vertical entre elementos horizontales de confinamiento, por piso (m)"
+  muros: "[{id, x0, y0, x1, y1, piso, t (m), estructural: bool}] — medidas a ejes"
+  columnas: "[{id, x, y, bx, by, piso}] — centro y sección (m)"
+  vanos: "[{muro, desde, hasta, tipo: puerta|ventana}] — distancias sobre el eje del muro (m)"
+
+validacion_unidades:
+  - "t entre 0,08 y 0,40 m (si llega en mm, pedir corrección; no convertir en silencio)"
+  - "h entre 2,0 y 4,0 m"
+  - "columnas y vanos dentro de la longitud de su muro"
+
+salidas:
+  cumple_requisito: "(a)–(d) sin faltantes en todos los muros estructurales"
+  hallazgo: "lista de faltantes: punto sin columna (extremo, intersección o jamba) o tramo con separación > s_max, con el muro, la cota y el s_max usado"
+  no_evaluable: "falta h, t o la marca estructural de algún muro; o cotas que no cierran (bloqueo entrada_sin_cota)"
+  nota_diseno: "C-C6: columnas muy cercanas por muros desalineados (informativo, sin numeral)"
+
+aplicabilidad:
+  condiciones: [tipologia_confirmada, pais_confirmado_CO, alcance_titulo_E, pisos_en_alcance, datos_geometricos_suficientes]
+  bloqueos: [entrada_sin_cota, muro_sin_direccion]
+
+interpretaciones_pendientes:   # para Sergio
+  - id: C-C1
+    pregunta: "'Muros estructurales seleccionados': ¿son los que el propietario marca como estructurales en la tabla, o todos los muros de mampostería?"
+    propuesta_claude: "Los marcados estructurales (los que entran en E.3.6.4). Un divisorio no estructural no obliga columna en su cruce; así se responde a la crítica de 'columna en cada esquina de cada ambiente'."
+    estado: decidida
+    decision: "Sergio 30-nov: se acepta la propuesta."
+  - id: C-C2
+    pregunta: "E.3.4.3 ('vigas y columnas alrededor' del vano): ¿columna en cada jamba siempre? ¿y viga bajo el alféizar de ventana?"
+    propuesta_claude: "Columna en cada jamba: sí (sin umbral de tamaño en el texto). Viga de alféizar: advertencia, no hallazgo, hasta que Sergio decida."
+  - id: C-C3
+    pregunta: "h en '1,5 veces la distancia vertical entre elementos horizontales de confinamiento': ¿de la cara superior del sobrecimiento a la cara inferior de la viga de amarre, o a ejes?"
+    propuesta_claude: "Altura libre del piso que confirma el propietario; con viga intermedia (E.4.4), la menor distancia entre elementos horizontales."
+  - id: C-C4
+    pregunta: "'Espesor efectivo' en 35·t: ¿espesor nominal del muro (Tabla E.3.5-1) o descontando huecos/pañete?"
+    propuesta_claude: "Espesor nominal confirmado. Con t >= 0,12 m y h = 2,40 m gobierna 1,5·h = 3,60 m; 35·t gobierna solo si t < 0,103 m."
+  - id: C-C5
+    pregunta: "Tolerancia para dar por 'colocada' una columna en un punto exigido."
+    propuesta_claude: "La sección de la columna debe cubrir el punto (eje del muro que llega); fuera de eso, faltante."
+  - id: C-C6
+    pregunta: "Columnas a menos de ~1 m por muros desalineados (crítica externa): ¿la app lo advierte?"
+    propuesta_claude: "Sí, como nota de diseño sin numeral: 'alinear los muros ahorra columnas'. En CO el tramo corto sí cuenta en E.3.6.4, así que no es incumplimiento."
+
+revision: {estado: borrador, revisor: null, fecha: 2026-11-30, motivo: "borrador de Claude; faltan respuestas C-C1..C-C6, pruebas independientes de Sergio (TC-COLUMNAS.yaml) e implementación en motor/"}
+publicacion: {afirmacion_normativa_permitida: false}
+generado_por: {borrador: claude-opus, fecha: 2026-11-30, aprobado_por: null}
+
+decisiones_sergio_2026-11-30: >-
+  Aceptada la propuesta en C-C2 (columna a cada lado de todo vano; la viga de alféizar solo advierte), C-C4 (t nominal),
+  C-C5 (la sección de la columna cubre el punto) y C-C6 (nota de diseño). C-C3: separación a ejes y h = altura libre.
+  Implementado en motor/chequeos_co.py (co_columnas); la regla sigue en borrador.

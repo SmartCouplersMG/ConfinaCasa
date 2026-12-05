@@ -1,0 +1,957 @@
+{
+ "limites_m": {
+  "PE": 4.8,
+  "CO": 3.5999999999999996
+ },
+ "supuestos": {
+  "h_m": 2.4,
+  "t_m": 0.12,
+  "columneta_m": [
+   0.12,
+   0.2
+  ],
+  "col_aislada_m": [
+   0.2,
+   0.2
+  ],
+  "viga_m": [
+   0.12,
+   0.3
+  ],
+  "pisos": 1,
+  "Ap_m2": 120.0,
+  "PE": "Huancayo zona 3, S1",
+  "CO": "Villavicencio Aa 0,35"
+ },
+ "original": {
+  "separaciones": [
+   {
+    "muro": "sup",
+    "desde": 0,
+    "hasta": 3.3,
+    "L": 3.3,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 3.3,
+    "hasta": 5.65,
+    "L": 2.35,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 5.65,
+    "hasta": 8.75,
+    "L": 3.1,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 8.75,
+    "hasta": 12,
+    "L": 3.25,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "inf",
+    "desde": 0,
+    "hasta": 12,
+    "L": 12,
+    "sin_columna_en": [
+     0,
+     12
+    ],
+    "PE": "falla",
+    "CO": "falla"
+   },
+   {
+    "muro": "izq",
+    "desde": 0,
+    "hasta": 3.8,
+    "L": 3.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "falla"
+   },
+   {
+    "muro": "izq",
+    "desde": 3.8,
+    "hasta": 6.3,
+    "L": 2.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "izq",
+    "desde": 6.3,
+    "hasta": 8.8,
+    "L": 2.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "izq",
+    "desde": 8.8,
+    "hasta": 10,
+    "L": 1.2,
+    "sin_columna_en": [
+     10
+    ],
+    "PE": "falla",
+    "CO": "falla"
+   },
+   {
+    "muro": "der",
+    "desde": 0,
+    "hasta": 3.35,
+    "L": 3.35,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "der",
+    "desde": 3.35,
+    "hasta": 10,
+    "L": 6.65,
+    "sin_columna_en": [
+     10
+    ],
+    "PE": "falla",
+    "CO": "falla"
+   },
+   {
+    "muro": "dorm1-sala",
+    "desde": 0,
+    "hasta": 3.3,
+    "L": 3.3,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm1-sala",
+    "desde": 3.3,
+    "hasta": 4.3,
+    "L": 1.0,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm1-der",
+    "desde": 0,
+    "hasta": 3.8,
+    "L": 3.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "falla"
+   },
+   {
+    "muro": "sala-der",
+    "desde": 3.8,
+    "hasta": 6.3,
+    "L": 2.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-der",
+    "desde": 6.3,
+    "hasta": 8.8,
+    "L": 2.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-inf",
+    "desde": 0,
+    "hasta": 2.15,
+    "L": 2.15,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-inf",
+    "desde": 2.15,
+    "hasta": 4.3,
+    "L": 2.15,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-izq",
+    "desde": 0,
+    "hasta": 3.8,
+    "L": 3.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "falla"
+   },
+   {
+    "muro": "dorm2-inf",
+    "desde": 5.65,
+    "hasta": 8.75,
+    "L": 3.1,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-cocina",
+    "desde": 0,
+    "hasta": 3.35,
+    "L": 3.35,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-cocina",
+    "desde": 3.35,
+    "hasta": 3.8,
+    "L": 0.45,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "cocina-inf",
+    "desde": 8.75,
+    "hasta": 12,
+    "L": 3.25,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   }
+  ],
+  "densidad": {
+   "PE": {
+    "estado": "cumple_requisito",
+    "base": "cumple_requisito",
+    "zona": 3,
+    "S": 1.0,
+    "requerido": 0.00625,
+    "falla": [],
+    "detalle": {
+     "piso1X": [
+      0.01495,
+      [
+       "dorm1-sala[0.00-4.30]",
+       "sala-inf[0.00-4.30]",
+       "dorm2-inf[5.65-8.75]",
+       "cocina-inf[8.75-12.00]"
+      ]
+     ],
+     "piso1Y": [
+      0.0164,
+      [
+       "dorm1-der[0.00-3.80]",
+       "sala-der[3.80-8.80]",
+       "dorm2-izq[0.00-3.80]",
+       "dorm2-cocina[0.00-3.80]"
+      ]
+     ]
+    },
+    "advertencias": []
+   },
+   "CO": {
+    "losa_concreto": {
+     "estado": "no_cumple_requisito",
+     "base": "no_cumple_requisito",
+     "Aa": "0.35",
+     "Mo": 30.0,
+     "falla": [
+      "nivel 1 X",
+      "nivel 1 Y"
+     ],
+     "detalle": {
+      "nivel1X": [
+       14.95,
+       30.0,
+       [
+        "dorm1-sala[0.00-4.30]",
+        "sala-inf[0.00-4.30]",
+        "dorm2-inf[5.65-8.75]",
+        "cocina-inf[8.75-12.00]"
+       ]
+      ],
+      "nivel1Y": [
+       16.4,
+       30.0,
+       [
+        "dorm1-der[0.00-3.80]",
+        "sala-der[3.80-8.80]",
+        "dorm2-izq[0.00-3.80]",
+        "dorm2-cocina[0.00-3.80]"
+       ]
+      ]
+     },
+     "advertencias": []
+    },
+    "liviana": {
+     "estado": "no_cumple_requisito",
+     "base": "no_cumple_requisito",
+     "Aa": "0.35",
+     "Mo": 30.0,
+     "falla": [
+      "nivel 1 X",
+      "nivel 1 Y"
+     ],
+     "detalle": {
+      "nivel1X": [
+       14.95,
+       20.0,
+       [
+        "dorm1-sala[0.00-4.30]",
+        "sala-inf[0.00-4.30]",
+        "dorm2-inf[5.65-8.75]",
+        "cocina-inf[8.75-12.00]"
+       ]
+      ],
+      "nivel1Y": [
+       16.4,
+       20.0,
+       [
+        "dorm1-der[0.00-3.80]",
+        "sala-der[3.80-8.80]",
+        "dorm2-izq[0.00-3.80]",
+        "dorm2-cocina[0.00-3.80]"
+       ]
+      ]
+     },
+     "advertencias": []
+    }
+   }
+  },
+  "diafragma": [
+   {
+    "eje": "X",
+    "coord": 3.8,
+    "desde": 4.3,
+    "hasta": 5.65,
+    "L": 1.35
+   },
+   {
+    "eje": "Y",
+    "coord": 4.3,
+    "desde": 8.8,
+    "hasta": 10,
+    "L": 1.2
+   },
+   {
+    "eje": "Y",
+    "coord": 8.75,
+    "desde": 3.8,
+    "hasta": 10,
+    "L": 6.2
+   }
+  ]
+ },
+ "propuesto": {
+  "separaciones": [
+   {
+    "muro": "sup",
+    "desde": 0,
+    "hasta": 1.05,
+    "L": 1.05,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 1.05,
+    "hasta": 2.5,
+    "L": 1.45,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 2.5,
+    "hasta": 3.3,
+    "L": 0.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 3.3,
+    "hasta": 5.65,
+    "L": 2.35,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 5.65,
+    "hasta": 6.5,
+    "L": 0.85,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 6.5,
+    "hasta": 8.0,
+    "L": 1.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 8.0,
+    "hasta": 8.75,
+    "L": 0.75,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 8.75,
+    "hasta": 9.5,
+    "L": 0.75,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 9.5,
+    "hasta": 11.0,
+    "L": 1.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sup",
+    "desde": 11.0,
+    "hasta": 12,
+    "L": 1.0,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "inf",
+    "desde": 0,
+    "hasta": 2.15,
+    "L": 2.15,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "inf",
+    "desde": 2.15,
+    "hasta": 4.3,
+    "L": 2.15,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "inf",
+    "desde": 4.3,
+    "hasta": 5.65,
+    "L": 1.35,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "inf",
+    "desde": 5.65,
+    "hasta": 7.0,
+    "L": 1.35,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "inf",
+    "desde": 7.0,
+    "hasta": 8.0,
+    "L": 1.0,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "inf",
+    "desde": 8.0,
+    "hasta": 8.75,
+    "L": 0.75,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "inf",
+    "desde": 8.75,
+    "hasta": 12,
+    "L": 3.25,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "izq",
+    "desde": 0,
+    "hasta": 1.9,
+    "L": 1.9,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "izq",
+    "desde": 1.9,
+    "hasta": 3.8,
+    "L": 1.9,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "izq",
+    "desde": 3.8,
+    "hasta": 6.3,
+    "L": 2.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "izq",
+    "desde": 6.3,
+    "hasta": 8.8,
+    "L": 2.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "izq",
+    "desde": 8.8,
+    "hasta": 10,
+    "L": 1.2,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "der",
+    "desde": 0,
+    "hasta": 3.35,
+    "L": 3.35,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "der",
+    "desde": 3.35,
+    "hasta": 6.3,
+    "L": 2.95,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "der",
+    "desde": 6.3,
+    "hasta": 8.8,
+    "L": 2.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "der",
+    "desde": 8.8,
+    "hasta": 10,
+    "L": 1.2,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm1-sala",
+    "desde": 0,
+    "hasta": 3.3,
+    "L": 3.3,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm1-sala",
+    "desde": 3.3,
+    "hasta": 4.3,
+    "L": 1.0,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm1-der",
+    "desde": 0,
+    "hasta": 1.9,
+    "L": 1.9,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm1-der",
+    "desde": 1.9,
+    "hasta": 2.4,
+    "L": 0.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm1-der",
+    "desde": 2.4,
+    "hasta": 3.2,
+    "L": 0.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm1-der",
+    "desde": 3.2,
+    "hasta": 3.8,
+    "L": 0.6,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-der",
+    "desde": 3.8,
+    "hasta": 4.6,
+    "L": 0.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-der",
+    "desde": 4.6,
+    "hasta": 5.6,
+    "L": 1.0,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-der",
+    "desde": 5.6,
+    "hasta": 6.3,
+    "L": 0.7,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-der",
+    "desde": 6.3,
+    "hasta": 8.8,
+    "L": 2.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-inf",
+    "desde": 0,
+    "hasta": 2.15,
+    "L": 2.15,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "sala-inf",
+    "desde": 2.15,
+    "hasta": 4.3,
+    "L": 2.15,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-izq",
+    "desde": 0,
+    "hasta": 1.9,
+    "L": 1.9,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-izq",
+    "desde": 1.9,
+    "hasta": 2.4,
+    "L": 0.5,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-izq",
+    "desde": 2.4,
+    "hasta": 3.2,
+    "L": 0.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-izq",
+    "desde": 3.2,
+    "hasta": 3.8,
+    "L": 0.6,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-inf",
+    "desde": 5.65,
+    "hasta": 8.75,
+    "L": 3.1,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-cocina",
+    "desde": 0,
+    "hasta": 3.35,
+    "L": 3.35,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "dorm2-cocina",
+    "desde": 3.35,
+    "hasta": 3.8,
+    "L": 0.45,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "cocina-inf",
+    "desde": 8.75,
+    "hasta": 9.4,
+    "L": 0.65,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "cocina-inf",
+    "desde": 9.4,
+    "hasta": 10.2,
+    "L": 0.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "cocina-inf",
+    "desde": 10.2,
+    "hasta": 12,
+    "L": 1.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "bano-inf",
+    "desde": 3.3,
+    "hasta": 4.1,
+    "L": 0.8,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "bano-inf",
+    "desde": 4.1,
+    "hasta": 4.8,
+    "L": 0.7,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   },
+   {
+    "muro": "bano-inf",
+    "desde": 4.8,
+    "hasta": 5.65,
+    "L": 0.85,
+    "sin_columna_en": [],
+    "PE": "ok",
+    "CO": "ok"
+   }
+  ],
+  "densidad": {
+   "PE": {
+    "estado": "cumple_requisito",
+    "base": "cumple_requisito",
+    "zona": 3,
+    "S": 1.0,
+    "requerido": 0.00625,
+    "falla": [],
+    "detalle": {
+     "piso1X": [
+      0.03,
+      [
+       "sup[2.50-6.50]",
+       "sup[8.00-9.50]",
+       "inf[0.00-7.00]",
+       "inf[8.00-12.00]",
+       "dorm1-sala[0.00-4.30]",
+       "sala-inf[0.00-4.30]",
+       "dorm2-inf[5.65-8.75]",
+       "cocina-inf[10.20-12.00]"
+      ]
+     ],
+     "piso1Y": [
+      0.0318,
+      [
+       "izq[0.00-10.00]",
+       "der[0.00-10.00]",
+       "dorm1-der[0.00-2.40]",
+       "sala-der[5.60-8.80]",
+       "dorm2-izq[0.00-2.40]",
+       "dorm2-cocina[0.00-3.80]"
+      ]
+     ]
+    },
+    "advertencias": []
+   },
+   "CO": {
+    "losa_concreto": {
+     "estado": "cumple_requisito",
+     "base": "cumple_requisito",
+     "Aa": "0.35",
+     "Mo": 30.0,
+     "falla": [],
+     "detalle": {
+      "nivel1X": [
+       34.35,
+       30.0,
+       [
+        "sup[0.00-1.05]",
+        "sup[2.50-6.50]",
+        "sup[8.00-9.50]",
+        "sup[11.00-12.00]",
+        "inf[0.00-7.00]",
+        "inf[8.00-12.00]",
+        "dorm1-sala[0.00-4.30]",
+        "sala-inf[0.00-4.30]",
+        "dorm2-inf[5.65-8.75]",
+        "cocina-inf[8.75-9.40]",
+        "cocina-inf[10.20-12.00]",
+        "bano-inf[3.30-4.10]",
+        "bano-inf[4.80-5.65]"
+       ]
+      ],
+      "nivel1Y": [
+       33.8,
+       30.0,
+       [
+        "izq[0.00-10.00]",
+        "der[0.00-10.00]",
+        "dorm1-der[0.00-2.40]",
+        "dorm1-der[3.20-3.80]",
+        "sala-der[3.80-4.60]",
+        "sala-der[5.60-8.80]",
+        "dorm2-izq[0.00-2.40]",
+        "dorm2-izq[3.20-3.80]",
+        "dorm2-cocina[0.00-3.80]"
+       ]
+      ]
+     },
+     "advertencias": []
+    },
+    "liviana": {
+     "estado": "cumple_requisito",
+     "base": "cumple_requisito",
+     "Aa": "0.35",
+     "Mo": 30.0,
+     "falla": [],
+     "detalle": {
+      "nivel1X": [
+       34.35,
+       20.0,
+       [
+        "sup[0.00-1.05]",
+        "sup[2.50-6.50]",
+        "sup[8.00-9.50]",
+        "sup[11.00-12.00]",
+        "inf[0.00-7.00]",
+        "inf[8.00-12.00]",
+        "dorm1-sala[0.00-4.30]",
+        "sala-inf[0.00-4.30]",
+        "dorm2-inf[5.65-8.75]",
+        "cocina-inf[8.75-9.40]",
+        "cocina-inf[10.20-12.00]",
+        "bano-inf[3.30-4.10]",
+        "bano-inf[4.80-5.65]"
+       ]
+      ],
+      "nivel1Y": [
+       33.8,
+       20.0,
+       [
+        "izq[0.00-10.00]",
+        "der[0.00-10.00]",
+        "dorm1-der[0.00-2.40]",
+        "dorm1-der[3.20-3.80]",
+        "sala-der[3.80-4.60]",
+        "sala-der[5.60-8.80]",
+        "dorm2-izq[0.00-2.40]",
+        "dorm2-izq[3.20-3.80]",
+        "dorm2-cocina[0.00-3.80]"
+       ]
+      ]
+     },
+     "advertencias": []
+    }
+   }
+  },
+  "diafragma": []
+ }
+}

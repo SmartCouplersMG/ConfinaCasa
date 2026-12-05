@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Su casa en 3D</title>
+<!-- Entrada: postMessage({tipo: "modelo3d", datos, opciones?: {detalles}}) desde la app, o ?archivo=ruta.json para pruebas.
+     `datos` es la salida de app/modelo3d.py (contrato en su docstring). Opcional ?detalles=/detalles (ruta del detalle constructivo).
+     Salida: al abrir, {tipo: "visor3d_listo"}; con «Girar cubierta», {tipo: "visor3d_cubierta", cumbrera: "x"|"y"}: el padre vuelve a
+     pedir el modelo con esa cumbrera y lo reenvía con {tipo: "modelo3d"}. En pruebas: ?archivo_x=…&archivo_y=… (un modelo por dirección). -->
+<style>
+:root{--bg:#eef0ee;--pan:rgba(255,255,255,.96);--ink:#1f2a33;--mut:#64707b;--line:#dfe3e6;--head:#1d2a33;--acc:#c4643e;--sel:#e0a800;--sh:0 8px 28px rgba(20,30,40,.16);
+  --dib:#2f6fb3;--esp:#2f8a55;--sup:#b7791f;--hal:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;min-height:48px;background:var(--head);color:#eef2f4;display:flex;align-items:center;gap:6px;padding:6px 12px;z-index:10;border-bottom:3px solid var(--acc);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 6px 0 0;font-weight:650;white-space:nowrap}
+header .st{color:#a9b7c0;font-size:12px;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{background:#2a3a45;color:#e8eef0;border:1px solid #3a4c57;border-radius:8px;padding:5px 10px;white-space:nowrap;font-size:12.5px;min-height:32px}
+.hb:hover{background:#344954}.hb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#bArbol{display:none}
+.panel{position:fixed;top:62px;bottom:12px;background:var(--pan);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);display:flex;flex-direction:column;z-index:6}
+#izq{left:12px;width:290px}
+#der{right:12px;width:360px;transition:transform .2s,opacity .2s}
+#der.off{transform:translateX(400px);opacity:0;pointer-events:none}
+.panel h2{font-size:15px;margin:12px 44px 2px 16px;font-weight:650}
+.panel .sub{margin:0 16px 6px;color:var(--mut);font-size:12px}
+.scroll{overflow:auto;flex:1;padding:0 10px 12px;-webkit-overflow-scrolling:touch}
+.sec{display:flex;align-items:center;gap:6px;margin:10px 4px 2px;padding:4px 6px;border-radius:8px;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#46525c;cursor:pointer;user-select:none}
+.sec:hover{background:#f1f3f4}
+.fila{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:7px;cursor:pointer;user-select:none;min-height:30px}
+.fila:hover{background:#f0f3f5}.fila.on{background:#fff2c2}
+.fila input{accent-color:var(--acc);margin:0;width:16px;height:16px}
+.fila .sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.2)}
+.fila .n{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums;font-size:11.5px}
+.fila.g{padding-left:14px}.fila.el{padding-left:40px;font-size:12.5px}
+.fila.el span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.car{width:12px;color:var(--mut);display:inline-block;transition:transform .15s;flex:none}.abierto .car{transform:rotate(90deg)}
+.hd{width:8px;height:8px;border-radius:50%;background:var(--hal);flex:none}
+.pie{border-top:1px solid var(--line);padding:8px 12px;font-size:11.5px;color:var(--mut);max-height:34%;overflow:auto}
+.pie b{color:var(--ink)}
+.pie ul{margin:4px 0 0;padding-left:16px}
+.x{position:absolute;right:10px;top:10px;border:0;background:#eef0f2;border-radius:8px;width:32px;height:32px;font-size:15px}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 6px}
+.ficha dt{color:var(--mut)}.ficha dd{margin:0;font-variant-numeric:tabular-nums}
+.org{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:650;color:#fff;margin:4px 6px}
+.org.dibujo{background:var(--dib)}.org.especificación{background:var(--esp)}.org.supuesto{background:var(--sup)}
+.pas{margin:4px 6px;font-size:12px;color:var(--mut)}.pas code{background:#f2f4f5;border-radius:5px;padding:1px 6px;color:var(--ink)}
+.notas{margin:6px 6px;padding-left:18px;color:#3d4954;font-size:12.5px}.notas li{margin:2px 0}
+.hal{margin:8px 6px;padding:8px 10px;background:#fdecea;border:1px solid #f3c0b9;border-radius:9px;color:#7d2418;font-size:12.5px}
+.hal b{display:block;margin-bottom:2px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:9px;padding:9px 14px;margin:10px 6px;font-weight:600;min-height:40px}
+.btn.sec2{background:#fff;color:var(--ink);border-color:var(--line)}
+#vistas{position:fixed;top:62px;left:314px;display:flex;gap:4px;flex-wrap:wrap;z-index:4}
+body.der #vistas{right:384px}
+#vistas button{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;min-height:32px}
+#vistas button:hover{border-color:var(--acc)}#vistas button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#ley{position:fixed;left:314px;bottom:12px;background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:11.5px;z-index:4;max-width:calc(100% - 340px)}
+body.der #ley{max-width:calc(100% - 700px)}
+#ley span{margin-right:12px;white-space:nowrap;display:inline-block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;background:#16222c;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px;display:none;z-index:40}
+#vacio{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;color:var(--mut);font-size:14px;text-align:center;padding:30px}
+#err{position:fixed;left:50%;top:90px;transform:translateX(-50%);max-width:520px;background:#fff;border:2px solid var(--hal);border-radius:10px;padding:14px;z-index:99;display:none}
+#cortes{position:fixed;top:100px;left:314px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:6px 10px;z-index:5;display:none;box-shadow:var(--sh);font-size:12px}
+#cortes.on{display:block}
+#cortes .fc{display:flex;align-items:center;gap:6px;min-height:30px}
+#cortes input[type=range]{width:160px;accent-color:var(--acc)}
+#cortes .v{width:52px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+#cortes button{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:30px;min-height:26px}
+#sisp{position:fixed;right:12px;bottom:12px;width:330px;background:var(--pan);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:8px 12px;z-index:5;display:none;font-size:12px}
+#sisp.on{display:block}#sisno{position:fixed;right:12px;bottom:12px;width:300px;background:var(--pan);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:10px 12px;z-index:5;font-size:13px}#bSis.apagado{opacity:.6}body.der #sisp{right:384px}
+#sisp .fila2{display:flex;align-items:center;gap:4px;margin-bottom:4px;font-size:13px}
+#sisp button{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:32px;min-height:28px}#sisp button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#sisp .p{display:flex;justify-content:space-between;margin:2px 0}#sisp .ley2 span{margin-right:8px;white-space:nowrap;display:inline-block;color:var(--mut)}
+#sisp .nota2{color:var(--mut);font-size:11px;margin-top:4px}
+#cos{position:fixed;left:314px;bottom:12px;width:280px;background:var(--pan);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:10px 12px;z-index:7;display:none;font-size:12.5px;cursor:move}
+#cos.on{display:block}#cos h3{margin:0 0 2px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#cos .big{font-size:21px;font-weight:700;line-height:1.15}#cos .m2{font-size:14px;font-weight:600;margin-top:2px}
+#cos .det{color:var(--mut);margin-top:6px;line-height:1.45}#cos .cab{display:flex;align-items:center;gap:6px}
+#cos .cab button{margin-left:auto;background:none;border:0;color:var(--mut);font-size:15px;cursor:pointer;padding:0 2px}
+#cos .mem{margin-top:8px;width:100%;padding:6px 8px;border:1px solid var(--acc);border-radius:8px;background:#fff;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}
+#cos .av{color:#8a5a00;background:#fff6e5;border-radius:7px;padding:5px 7px;margin-top:7px;line-height:1.4}
+#bCos.apagado{opacity:.6}@media(max-width:860px){#cos{left:12px;right:12px;width:auto}}
+#menu{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:4px;display:none;min-width:220px;max-width:320px}
+#menu .mt{padding:6px 10px 4px;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:7px;min-height:32px}
+#menu button:hover,#menu button:focus{background:#f0f3f5;outline:none}
+.ilus{margin:4px 6px;padding:6px 9px;background:#fff6e5;border:1px solid #f0d49a;border-radius:8px;font-size:12px;color:#7a4b00}
+.mini{margin:8px 6px 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#f4f5f6}
+.mini iframe{width:100%;height:230px;border:0;display:block}
+.mini .mc{display:flex;gap:8px;align-items:center;padding:5px 8px;font-size:12px;color:var(--mut)}
+.mini .mc a{margin-left:auto;color:var(--acc)}
+#det{position:fixed;inset:0;background:rgba(20,28,34,.55);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#det .caja{background:#fff;border-radius:12px;width:min(1100px,100%);height:min(780px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--sh)}
+#det .cab{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:650}
+#det .cab button{margin-left:auto}
+#det iframe{flex:1;border:0;width:100%}
+@media (max-width:720px){
+  header{padding:6px 8px;gap:4px}header h1{font-size:14px}header .st{display:none}
+  .hb{padding:4px 8px;font-size:12px}.hb .largo{display:none}
+  #bArbol{display:inline-block}
+  .panel{left:0!important;right:0!important;width:auto!important;top:auto;bottom:0;border-radius:14px 14px 0 0;max-height:56vh}
+  #izq{display:none;height:56vh}#izq.abre{display:flex}
+  #izq .pie{max-height:26%}
+  #der{height:56vh}#der.off{transform:translateY(60vh)}
+  #vistas{left:8px;top:auto;bottom:10px;right:8px!important}
+  body.sheet #vistas,body.sheet #ley{display:none}
+  #ley{left:8px;bottom:94px;max-width:calc(100% - 16px)!important;font-size:11px}#ley .largo{display:none}
+  #det{padding:0}#det .caja{border-radius:0;height:100%}
+  #sisp{left:8px;right:8px!important;width:auto;bottom:56px}body.sheet #sisp{display:none}
+  #cortes{left:8px;right:8px;top:auto;bottom:56px}#cortes input[type=range]{flex:1;width:auto}
+  .mini iframe{height:180px}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header>
+  <h1>Su casa en 3D</h1>
+  <div class="st" id="st">Esperando el modelo…</div>
+  <button class="hb" id="bArbol" aria-expanded="false">☰ Elementos</button>
+  <button class="hb on" id="bCub" aria-pressed="true">Cubierta</button>
+  <button class="hb" id="bHal" aria-pressed="false" title="Atenuar todo menos lo que tiene hallazgo">Hallazgos</button>
+  <button class="hb" id="bSis" aria-pressed="false" title="Cómo se movería la casa en un sismo y cuánto trabaja cada muro" style="display:none">Sismo</button>
+  <button class="hb" id="bCos" aria-pressed="false" title="Costo estimado de la casa" style="display:none">Costo</button>
+  <button class="hb" id="bAc" aria-pressed="false" title="Ver el acero de refuerzo dentro del concreto">Acero</button>
+  <button class="hb" id="bGir" title="Girar la cubierta 90°">Girar <span class="largo">cubierta</span></button>
+  <button class="hb" id="bCor" aria-pressed="false" title="Cortar la casa con planos en X, Y y Z">Cortes</button>
+  <button class="hb" id="bTodo">Mostrar todo</button>
+</header>
+<div id="vistas">
+  <button data-v="iso" class="on">3D</button><button data-v="planta">Planta</button><button data-v="frente">Frente</button><button data-v="lado">Lado</button>
+  <span id="pisos"></span>
+</div>
+<aside id="cos" aria-label="Costo estimado">
+  <div class="cab"><h3>Costo estimado</h3><button type="button" id="cos-x" title="Cerrar" aria-label="Cerrar">×</button></div>
+  <div class="big" id="cos-tot">—</div>
+  <div class="m2" id="cos-m2"></div>
+  <div class="det" id="cos-det"></div>
+  <div class="av" id="cos-av" hidden></div>
+  <button type="button" class="mem" id="cos-mem">Ver la memoria de presupuesto</button>
+  <button type="button" class="mem" id="cos-lis">Ver la lista de compras</button>
+</aside>
+<section class="panel" id="izq" aria-label="Elementos de la casa">
+  <h2>Elementos</h2>
+  <div class="sub">Toque una pieza en el 3D o en la lista para ver su ficha.</div>
+  <div class="scroll" id="arbol"></div>
+  <div class="pie" id="pie"></div>
+</section>
+<section class="panel off" id="der" aria-label="Ficha del elemento">
+  <button class="x" id="cerrar" title="Cerrar (Esc)" aria-label="Cerrar ficha">✕</button>
+  <h2 id="fT"></h2>
+  <div class="scroll ficha" id="fB"></div>
+</section>
+<div id="cortes" role="group" aria-label="Planos de corte">
+  <div class="fc"><label><input type="checkbox" data-k="x"> Corte X</label><input type="range" data-k="x" step="0.01" aria-label="Posición del corte X"><span class="v" data-k="x"></span><button data-f="x" title="Ver el otro lado">⇄</button></div>
+  <div class="fc"><label><input type="checkbox" data-k="y"> Corte Y</label><input type="range" data-k="y" step="0.01" aria-label="Posición del corte Y"><span class="v" data-k="y"></span><button data-f="y" title="Ver el otro lado">⇄</button></div>
+  <div class="fc"><label><input type="checkbox" data-k="z"> Corte Z</label><input type="range" data-k="z" step="0.01" aria-label="Altura del corte Z"><span class="v" data-k="z"></span><button data-f="z" title="Ver el otro lado">⇄</button></div>
+</div>
+<div id="menu" role="menu"></div>
+<section id="sisno" role="status" hidden></section>
+<section id="sisp" aria-label="Sismo">
+  <div class="fila2"><b>Sismo de diseño</b><span style="margin-left:auto"></span>
+    <button data-sd="X">X</button><button data-sd="Y">Y</button><button data-sp="1" id="sisPlay" title="Pausar o seguir">❚❚</button></div>
+  <div id="sisPisos"></div>
+  <div class="ley2"><span><i class="dot" style="background:#2f8a55"></i>hasta 75 %</span><span><i class="dot" style="background:#e0a526"></i>75–100 %</span><span><i class="dot" style="background:#d00000"></i>más de 100 %</span><span><i class="dot" style="background:#c9cfd4"></i>no trabaja en esta dirección</span><span><i class="dot" style="background:repeating-linear-gradient(45deg,#7c858d 0 2px,#d6dade 2px 5px)"></i>no cuenta (sin confinar o sin apoyo): solo rigidez</span></div>
+  <div class="ley2"><span><i class="dot" style="background:#1d2733;border-radius:50%"></i>centro de masas</span><span><i class="dot" style="background:#d00000;border-radius:50%"></i>centro de rigidez</span><span><i class="dot" style="background:#7b4fb0"></i>fuerza E del nivel</span></div>
+  <div class="nota2"><span id="sisNorma">Color: cuánto trabaja cada muro (Vu/φVn, NSR-10 D.10.7-18, f'm supuesto).</span> El movimiento está <b>exagerado</b> y solo muestra la forma: desplazamiento y giro por torsión (Δmáx/Δprom). No reemplaza <span id="sisNorma2">el Título E</span> ni al ingeniero.</div>
+</section>
+<div id="ley"></div>
+<div id="tip"></div>
+<div id="vacio">Esperando el modelo de la casa…</div>
+<div id="err" role="alert"></div>
+<div id="det" role="dialog" aria-modal="true" aria-label="Detalle constructivo"><div class="caja">
+  <div class="cab"><span id="detT">Detalle constructivo</span><button class="btn sec2" id="detX" style="margin:0">Cerrar</button></div>
+  <iframe id="detF" title="Detalle constructivo en 3D"></iframe>
+</div></div>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const err = t => { const d = $('#err'); d.style.display = 'block'; d.textContent = t; };
+if (!window.THREE || !THREE.OrbitControls) { err('La vista 3D necesita internet para cargar Three.js (cdnjs / jsdelivr).'); return; }
+const Q = new URLSearchParams(location.search);
+let DETALLES = Q.get('detalles') || '/detalles';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const ORIGEN = {dibujo: 'De su plano', 'especificación': 'Mínimo de la norma', supuesto: 'Supuesto para dibujar'};
+const CUB = ['cuchilla', 'viga_cierre', 'correa', 'teja'];
+const SECC = [['cim', 'Cimentación'], ['p1', 'Piso 1'], ['p2', 'Piso 2'], ['cub', 'Cubierta'], ['rev', 'Revisión de la app']];
+const ACERO = ['acero', 'acero_opcional'], CONC = ['columna', 'viga', 'dintel', 'cimiento', 'sobrecimiento', 'losa'];
+const esAcero = e => ACERO.includes(e.grupo);
+const seccion = e => e.padre && EL[e.padre] ? seccion(EL[e.padre].d) :
+  ['cimiento', 'sobrecimiento', 'contrapiso'].includes(e.grupo) ? 'cim' : CUB.includes(e.grupo) ? 'cub' : ['propuesta', 'hallazgo'].includes(e.grupo) ? 'rev' : 'p' + e.piso;
+
+// ---------- escena: plano (x, y, z arriba) → three (x, z, -y)
+const cv = $('#c');
+const ren = new THREE.WebGLRenderer({canvas: cv, antialias: true, preserveDrawingBuffer: true});
+ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.setClearColor(0xeef0ee);
+const esc3 = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, 1, 0.05, 500);
+const ctl = new THREE.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.screenSpacePanning = true;
+esc3.add(new THREE.HemisphereLight(0xffffff, 0x8a8674, 0.85));
+const sol = new THREE.DirectionalLight(0xffffff, 0.65); sol.position.set(10, 18, 8); esc3.add(sol);
+const V = (x, y, z) => new THREE.Vector3(x, z, -y);
+let raiz = null, EL = {}, D = null, SEL = null, VER_HAL = false, CUB_ON = true, PISO_MAX = 9, ocultos = new Set(['g:acero', 'g:acero_opcional']), abiertos = new Set(['cim', 'p1', 'p2', 'cub', 'rev']);
+let ACM = [], GIRO = null, AIS = null, SIS = null, SIS_ON = false, SIS_DIR = 'X', SIS_PLAY = true, sisG = null, SISM = [], SIS_T0 = 0;      // AIS: {id} o {g}: aislar un elemento o los de su tipo (clic derecho)
+const CORTE = {x: {on: false, v: 0, s: 1}, y: {on: false, v: 0, s: 1}, z: {on: false, v: 0, s: 1}};
+const PL = {x: new THREE.Plane(), y: new THREE.Plane(), z: new THREE.Plane()};
+const ESQ = {muro: 'Muro y unión con la columna', aberturas: 'Puertas y ventanas', entrepiso: 'Entrepiso', encuentro: 'Encuentro en T',
+  parapeto: 'Parapeto y culata', intermedia: 'Viga intermedia', juntas: 'Junta con el vecino'};                 // mallas instanciadas del acero; estado de la cámara mientras se gira la cubierta
+const matGhost = new THREE.MeshLambertMaterial({color: 0x9aa4ad, transparent: true, opacity: 0.10, depthWrite: false});
+const matSel = new THREE.MeshLambertMaterial({color: 0xffc300, emissive: 0x6b4d00});
+const matHal = new THREE.MeshLambertMaterial({color: 0xd23a2a, emissive: 0x3a0a05});
+const matLin = new THREE.LineBasicMaterial({color: 0x24313a, transparent: true, opacity: 0.28});
+const matLinG = new THREE.LineBasicMaterial({color: 0x24313a, transparent: true, opacity: 0.05});
+const matLinHal = new THREE.LineBasicMaterial({color: 0xd00000});
+const matMortero = new THREE.MeshLambertMaterial({color: 0xd9d0c3});
+
+function hash(i) { let x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+function cajaGeo(f) {
+  const [x0, y0, z0] = f.min, [x1, y1, z1] = f.max, g = new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0);
+  g.translate((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2); return g;
+}
+function prismaGeo(f) {
+  const map = (u, v, w) => f.eje === 'x' ? V(w, u, v) : f.eje === 'y' ? V(u, w, v) : V(u, v, w);
+  let pol = f.poligono.map(q => new THREE.Vector2(q[0], q[1]));
+  let hs = (f.huecos || []).map(h => h.map(q => new THREE.Vector2(q[0], q[1])));
+  if (THREE.ShapeUtils.isClockWise(pol)) pol.reverse();
+  hs = hs.map(h => THREE.ShapeUtils.isClockWise(h) ? h : h.reverse());
+  const tris = THREE.ShapeUtils.triangulateShape(pol, hs), all = pol.concat(...hs), pos = [];
+  const put = (q, w) => { const p = map(q.x, q.y, w); pos.push(p.x, p.y, p.z); };
+  for (const [a, b, c] of tris) { [a, c, b].forEach(i => put(all[i], f.desde)); [a, b, c].forEach(i => put(all[i], f.hasta)); }
+  for (const r of [pol, ...hs]) for (let i = 0; i < r.length; i++) {
+    const p = r[i], q = r[(i + 1) % r.length];
+    put(p, f.desde); put(q, f.desde); put(q, f.hasta); put(p, f.desde); put(q, f.hasta); put(p, f.hasta);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
+}
+// intervalo [lo, hi] de un polígono convexo a la altura v
+function franja(pol, v) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < pol.length; i++) {
+    const [u0, v0] = pol[i], [u1, v1] = pol[(i + 1) % pol.length];
+    if ((v0 - v) * (v1 - v) <= 0) {
+      if (Math.abs(v1 - v0) < 1e-9) { lo = Math.min(lo, u0, u1); hi = Math.max(hi, u0, u1); }
+      else { const u = u0 + (u1 - u0) * (v - v0) / (v1 - v0); lo = Math.min(lo, u); hi = Math.max(hi, u); }
+    }
+  }
+  return [lo, hi];
+}
+// ladrillos de una pieza de mampostería: filas de alto 0,10 m (junta 1 cm), trabadas medio ladrillo
+function ladrillos(e, mat, lad) {
+  const f = e.forma, M = lad.largo, A = lad.alto, J = lad.junta, items = [];
+  let pol, t, c, z0, z1;
+  if (f.tipo === 'caja') {
+    const i = e.mamposteria.eje === 'x' ? 0 : 1, j = 1 - i;
+    pol = [[f.min[i], f.min[2]], [f.max[i], f.min[2]], [f.max[i], f.max[2]], [f.min[i], f.max[2]]];
+    t = f.max[j] - f.min[j]; c = (f.max[j] + f.min[j]) / 2;
+  } else { pol = f.poligono; t = f.hasta - f.desde; c = (f.hasta + f.desde) / 2; }
+  z0 = Math.min(...pol.map(q => q[1])); z1 = Math.max(...pol.map(q => q[1]));
+  for (let k = 0, z = z0; z < z1 - 0.012; k++, z += A) {
+    const h = Math.min(A - J, z1 - z - 0.002); if (h < 0.01) break;
+    const [a0, b0] = franja(pol, z + 0.001), [a1, b1] = franja(pol, z + h), lo = Math.max(a0, a1), hi = Math.min(b0, b1);
+    if (!(hi - lo > 0.02)) continue;
+    for (let s = lo - (k % 2 ? M / 2 : 0); s < hi; s += M) {
+      const a = Math.max(lo, s), b = Math.min(hi, s + M - J); if (b - a > 0.02) items.push([a, b, z, h]);
+    }
+  }
+  if (!items.length) return null;
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, items.length), o = new THREE.Object3D(), col = new THREE.Color();
+  const lx = f.tipo === 'caja' ? e.mamposteria.eje === 'x' : f.eje === 'y';     // ¿el largo va en x del plano?
+  items.forEach(([a, b, z, h], n) => {
+    const s = (a + b) / 2, L = b - a;
+    o.position.copy(lx ? V(s, c, z + h / 2) : V(c, s, z + h / 2));
+    o.scale.set(lx ? L : t, h, lx ? t : L); o.updateMatrix(); im.setMatrixAt(n, o.matrix);
+    const g = 0.84 + 0.16 * hash(n + s * 31); im.setColorAt(n, col.setRGB(g, g * 0.98, g * 0.96));
+  });
+  im.raycast = () => {};
+  return im;
+}
+function material(g) {
+  const gr = D.meta.grupos.find(x => x.id === g) || {color: '#999'};
+  const tr = {teja: .42, abertura: .45, propuesta: .55, hallazgo: .55}[g];
+  return new THREE.MeshLambertMaterial({color: new THREE.Color(gr.color), transparent: !!tr, opacity: tr || 1, depthWrite: !tr, side: THREE.DoubleSide});
+}
+
+function cargar(datos, opciones) {
+  if (!datos || !Array.isArray(datos.elementos) || !datos.meta) { err('El modelo recibido no tiene la forma esperada.'); finGiro(); return; }
+  if (opciones && opciones.detalles) DETALLES = opciones.detalles;
+  const giro = GIRO;
+  D = datos; $('#vacio').style.display = 'none'; $('#err').style.display = 'none';
+  if (raiz) { esc3.remove(raiz); raiz.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  raiz = new THREE.Group(); esc3.add(raiz); EL = {}; SEL = null; ACM = [];
+  if (!giro) { const ac = [...ocultos].filter(k => k.startsWith('g:acero')); ocultos.clear(); ac.forEach(k => ocultos.add(k)); }
+  const mats = {}, lad = D.meta.ladrillo, mb = {};
+  const nLad = D.elementos.filter(e => e.mamposteria).reduce((s, e) => s + vol(e.forma) / (lad.largo * lad.alto * 0.12), 0);
+  const conLad = nLad < 80000;
+  for (const e of D.elementos) {
+    if (esAcero(e)) continue;
+    const m = mats[e.grupo] || (mats[e.grupo] = material(e.grupo));
+    const geo = e.forma.tipo === 'caja' ? cajaGeo(e.forma) : prismaGeo(e.forma);
+    const o = {d: e, mallas: [], lineas: [], ladr: null};
+    if (e.mamposteria && conLad) {
+      const back = new THREE.Mesh(geo, matMortero); back.scale.set(.999, .999, .999);       // junta; el ladrillo encima
+      const c = new THREE.Vector3(); geo.computeBoundingBox(); geo.boundingBox.getCenter(c);
+      back.geometry.translate(-c.x, -c.y, -c.z); back.position.copy(c);
+      const sx = e.forma.tipo === 'caja' ? (e.mamposteria.eje === 'x' ? [1, .997, .96] : [.96, .997, 1]) : (e.forma.eje === 'x' ? [.95, .997, 1] : [1, .997, .95]);
+      back.scale.set(...sx);
+      back.userData.el = e.id; raiz.add(back); o.mallas.push(back);
+      const mb_ = mb[e.grupo] || (mb[e.grupo] = new THREE.MeshLambertMaterial({color: new THREE.Color(D.meta.grupos.find(x => x.id === e.grupo).color)}));
+      o.ladr = ladrillos(e, mb_, lad); if (o.ladr) { raiz.add(o.ladr); o.ladrMat = mb_; }
+    } else {
+      const me = new THREE.Mesh(geo, m); me.userData.el = e.id; raiz.add(me); o.mallas.push(me);
+      if (CONC.includes(e.grupo)) me.userData.matT = mats['T' + e.grupo] || (mats['T' + e.grupo] = Object.assign(m.clone(), {transparent: true, opacity: 0.16, depthWrite: false}));
+      if (!['teja', 'abertura'].includes(e.grupo)) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), matLin); raiz.add(l); o.lineas.push(l); }
+    }
+    if (e.hallazgos && e.grupo !== 'hallazgo') { const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), matLinHal); l.userData.hal = 1; l.position.copy(o.mallas[0].position); l.scale.copy(o.mallas[0].scale); raiz.add(l); o.lineas.push(l); }
+    o.mallas.forEach(x => x.userData.mat = x.material);
+    EL[e.id] = o;
+  }
+  armarAcero(D.elementos.filter(esAcero));
+  const N = D.pisos; if (!giro) PISO_MAX = N;
+  $('#pisos').innerHTML = N > 1 ? ' ' + [...Array(N)].map((_, i) => `<button data-p="${i + 1}">Hasta piso ${i + 1}</button>`).join('') : '';
+  const piezas = D.elementos.filter(e => !esAcero(e)), nh = piezas.filter(e => e.hallazgos && e.hallazgos.length).length;
+  const nB = D.elementos.filter(e => e.forma.tipo === 'barra').length, nE = D.elementos.filter(e => e.forma.tipo === 'estribos').reduce((s, e) => s + e.forma.instancias.length, 0);
+  $('#bHal').style.display = nh || D.meta.hallazgos_sin_ubicacion.length ? '' : 'none';
+  if (!giro) VER_HAL = nh > 0;                    // con hallazgos, el 3D abre mostrándolos (el resto atenuado)
+  $('#bAc').style.display = nB ? '' : 'none';
+  const cub = D.meta.cubierta;
+  $('#bGir').style.display = cub.tipo === 'dos_aguas' ? '' : 'none';
+  $('#bGir').title = cub.tipo === 'dos_aguas' ? `Cumbrera paralela al eje ${cub.cumbrera}: girar 90°` : '';
+  $('#st').textContent = `${D.pais === 'CO' ? 'Colombia' : 'Perú'} · ${N} piso${N > 1 ? 's' : ''} · ${piezas.length} piezas · ` +
+    (cub.tipo === 'dos_aguas' ? `cubierta a dos aguas, ${Math.round(cub.pendiente * 100)} %, cumbrera en ${cub.cumbrera} (supuesta)` : 'cubierta de losa') +
+    (nB ? ` · acero: ${nB} barras, ${nE} estribos` : '') + (nh ? ` · ${nh} con hallazgo` : '');
+  const sup = D.meta.supuestos, av = D.meta.avisos, hs = D.meta.hallazgos_sin_ubicacion;
+  $('#pie').innerHTML = `<b>Este 3D no es un plano para construir.</b> Muestra su dibujo con los mínimos de la norma y supuestos rotulados.` +
+    (av.length ? `<div style="margin-top:6px;color:#8a4b00"><b>Avisos</b><ul>${av.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : '') +
+    (hs.length ? `<div style="margin-top:6px;color:#7d2418"><b>Hallazgos sin lugar en el 3D</b><ul>${hs.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : '') +
+    `<div style="margin-top:6px"><b>Supuestos</b><ul>${sup.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
+  if (!giro) {                                   // cortes: rango = envolvente; por defecto, a media altura del piso 1 y al centro
+    const [x0, y0, z0, x1, y1, z1] = D.meta.envolvente, n1 = D.meta.niveles[1] || D.meta.niveles['1'];
+    const R = {x: [x0, x1, (x0 + x1) / 2], y: [y0, y1, (y0 + y1) / 2], z: [z0, z1, n1 ? n1.z_base + 1.2 : (z0 + z1) / 2]};
+    for (const k of 'xyz') { const r = document.querySelector(`#cortes input[type=range][data-k="${k}"]`); r.min = R[k][0]; r.max = R[k][1]; CORTE[k].v = +R[k][2].toFixed(2); r.value = CORTE[k].v; }
+    AIS = null;
+  }
+  sismoArmar(opciones && opciones.sismo, giro, opciones && opciones.sismo_no);
+  costoArmar(opciones && opciones.presupuesto, opciones && opciones.presupuesto_no);
+  cortes();
+  aplicar();
+  if (giro) { cam.position.copy(giro.cam); ctl.target.copy(giro.tgt); ctl.update(); finGiro(); } else { vista('iso'); cerrar(); }
+}
+function finGiro() { GIRO = null; $('#bGir').disabled = false; $('#bGir').innerHTML = 'Girar <span class="largo">cubierta</span>'; }
+// ---------- acero: barras como segmentos de cilindro instanciados; estribos, un InstancedMesh por plantilla (a, b, db, R)
+const COL_AC = {acero: '#1f5fa8', acero_opcional: '#7b4fb0'};
+function armarAcero(ac) {
+  const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), o3 = new THREE.Object3D();
+  const rectos = {acero: [], acero_opcional: []}, planti = {};
+  for (const e of ac) {
+    const f = e.forma, o = {d: e, mallas: [], lineas: [], caja: new THREE.Box3()};
+    EL[e.id] = o;
+    if (f.tipo === 'barra' || f.tipo === 'rectas') {
+      const pares = f.tipo === 'barra' ? f.puntos.slice(1).map((p, i) => [f.puntos[i], p]) : f.segs.map(s => [s.slice(0, 3), s.slice(3)]);
+      for (const [a, b] of pares) { const A = V(...a), B = V(...b); rectos[e.grupo].push([A, B, f.db / 2, e.id]); o.caja.expandByPoint(A); o.caja.expandByPoint(B); }
+    } else if (f.tipo === 'estribos') {
+      const k = [f.a, f.b, f.db, f.R].join('|');
+      (planti[k] || (planti[k] = {f, inst: []})).inst.push(...f.instancias.map(i => [i, e.id]));
+      for (const i of f.instancias) o.caja.expandByPoint(V(i[0], i[1], i[2]));
+      o.caja.expandByScalar(Math.max(f.a, f.b));
+    }
+  }
+  const malla = (geo, n, base) => {
+    const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({color: 0xffffff, side: THREE.DoubleSide}), n);
+    m.frustumCulled = false; m.userData = {ids: [], M0: [], base}; raiz.add(m); ACM.push(m); return m;
+  };
+  for (const g of ACERO) {
+    const L = rectos[g]; if (!L.length) continue;
+    const m = malla(new THREE.CylinderGeometry(1, 1, 1, 7, 1, true), L.length, COL_AC[g]);
+    L.forEach(([A, B, r, id], i) => {
+      const d = B.clone().sub(A), len = d.length();
+      o3.position.copy(A).add(B).multiplyScalar(0.5); o3.quaternion.copy(q.setFromUnitVectors(up, d.divideScalar(len || 1)));
+      o3.scale.set(r, len + r, r); o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); m.userData.M0.push(o3.matrix.clone()); m.userData.ids.push(id);
+    });
+  }
+  const conv = (x, y, z) => new THREE.Vector3(x, z, -y);
+  for (const {f, inst} of Object.values(planti)) {
+    const path = new THREE.CurvePath(), P = f.plantilla.map(p => new THREE.Vector3(...p));
+    for (let i = 0; i < P.length - 1; i++) if (P[i].distanceTo(P[i + 1]) > 1e-7) path.add(new THREE.LineCurve3(P[i], P[i + 1]));
+    // una matriz con determinante negativo (estribo reflejado) deja la malla de espaldas a la luz: esas instancias usan la
+    // plantilla reflejada en n (mismos puntos en el mundo, caras bien orientadas)
+    const g1 = new THREE.TubeGeometry(path, Math.max(24, path.curves.length * 2), f.db / 2, 6, false), g2 = g1.clone().scale(1, 1, -1);
+    const ix = g2.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 2]; ix[i + 2] = t; } g2.computeVertexNormals();
+    const M = new THREE.Matrix4(), filas = [[], []];
+    for (const [[x, y, z, fu, fv], id] of inst) {
+      const n = EL[id].d.forma.normal;
+      const [U, W, Nn] = n === 'z' ? [conv(fu, 0, 0), conv(0, fv, 0), conv(0, 0, 1)] : n === 'x' ? [conv(0, fu, 0), conv(0, 0, fv), conv(1, 0, 0)] : [conv(fu, 0, 0), conv(0, 0, fv), conv(0, 1, 0)];
+      M.makeBasis(U, W, Nn).setPosition(V(x, y, z));
+      if (M.determinant() < 0) filas[1].push([M.clone().makeBasis(U, W, Nn.clone().negate()).setPosition(V(x, y, z)), id]); else filas[0].push([M.clone(), id]);
+    }
+    filas.forEach((fs, k) => { if (!fs.length) return; const m = malla(k ? g2 : g1, fs.length, COL_AC.acero);
+      fs.forEach(([Mi, id], i) => { m.setMatrixAt(i, Mi); m.userData.M0.push(Mi); m.userData.ids.push(id); }); });
+  }
+}
+function pintarAcero(fantasma) {
+  const z0 = new THREE.Matrix4().makeScale(0, 0, 0), c = new THREE.Color();
+  for (const m of ACM) {
+    let alguno = false;
+    m.userData.ids.forEach((id, i) => {
+      const e = EL[id].d, vis = visible(e) || SEL === id;
+      alguno = alguno || vis;
+      m.setMatrixAt(i, vis ? m.userData.M0[i] : z0);
+      m.setColorAt(i, c.set(SEL === id ? '#ffb000' : fantasma ? '#c3ccd3' : m.userData.base));
+    });
+    m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.visible = alguno;
+  }
+}
+const vol = f => f.tipo === 'caja' ? (f.max[0] - f.min[0]) * (f.max[1] - f.min[1]) * (f.max[2] - f.min[2]) : 0.5;
+
+// ---------- visibilidad y materiales
+function visible(e) {
+  if (ocultos.has(e.id) || ocultos.has('g:' + e.grupo) || ocultos.has('s:' + seccion(e))) return false;
+  if (!CUB_ON && CUB.includes(e.grupo)) return false;
+  if (e.piso > PISO_MAX || (PISO_MAX < D.pisos && CUB.includes(e.grupo))) return false;
+  if (AIS) {
+    const pa = e.padre && EL[e.padre] ? EL[e.padre].d : null;
+    if (AIS.id && ![e.id, e.padre, e.nudo_de, pa && pa.nudo_de].includes(AIS.id)) return false;
+    if (AIS.g && e.grupo !== AIS.g && !(pa && pa.grupo === AIS.g)) return false;
+  }
+  return true;
+}
+// ---------- planos de corte (coordenadas del plano: x, y, z arriba; en three: x, z = -y, y = z)
+function cortes() {
+  const act = [];
+  for (const k of 'xyz') {
+    const c = CORTE[k], n = k === 'x' ? new THREE.Vector3(-1, 0, 0) : k === 'y' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, -1, 0);
+    if (c.on) { PL[k].set(n.multiplyScalar(c.s), c.s * c.v); act.push(PL[k]); }
+    document.querySelector(`#cortes .v[data-k="${k}"]`).textContent = (+c.v).toFixed(2).replace('.', ',') + ' m';
+    document.querySelector(`#cortes input[type=checkbox][data-k="${k}"]`).checked = c.on;
+  }
+  ren.clippingPlanes = act;
+  const on = act.length > 0; $('#bCor').classList.toggle('on', on || $('#cortes').classList.contains('on'));
+}
+const recortado = p => ren.clippingPlanes.some(pl => pl.distanceToPoint(p) < -1e-4);
+$('#bCor').onclick = () => { const a = $('#cortes').classList.toggle('on'); $('#bCor').setAttribute('aria-pressed', a); cortes(); };
+$('#cortes').addEventListener('input', ev => {
+  const k = ev.target.dataset.k; if (!k) return;
+  if (ev.target.type === 'checkbox') CORTE[k].on = ev.target.checked; else { CORTE[k].v = +ev.target.value; CORTE[k].on = true; }
+  cortes();
+});
+$('#cortes').addEventListener('click', ev => { const k = ev.target.dataset.f; if (k) { CORTE[k].s *= -1; CORTE[k].on = true; cortes(); } });
+function aplicar() {
+  if (!D) return;
+  const fantasma = !!SEL || VER_HAL || SIS_ON, acOn = ACM.length > 0 && !ocultos.has('g:acero');
+  for (const o of Object.values(EL)) {
+    const e = o.d, vis = visible(e) || SEL === e.id, sel = SEL === e.id, hal = !!(e.hallazgos && e.hallazgos.length);
+    const mat = sel ? matSel : SIS_ON ? matGhost : (VER_HAL && hal && !SEL) ? matHal : fantasma && !(VER_HAL && hal && !SEL) ? matGhost : null;
+    o.mallas.forEach(m => { m.visible = vis; m.material = mat || (acOn && m.userData.matT) || m.userData.mat; });
+    o.lineas.forEach(l => { l.visible = vis; l.material = l.userData.hal ? (fantasma && !sel && !VER_HAL ? matLinG : matLinHal) : fantasma && !sel ? matLinG : matLin; });
+    if (o.ladr) { o.ladr.visible = vis && (!mat || mat === matSel || mat === matHal); o.ladr.material = mat === matSel ? matSel : mat === matHal ? matHal : o.ladrMat; }
+  }
+  pintarAcero(fantasma);
+  $('#bAc').classList.toggle('on', acOn); $('#bAc').setAttribute('aria-pressed', acOn);
+  const nh = D.elementos.some(e => e.hallazgos && e.hallazgos.length);
+  $('#ley').innerHTML = (nh ? `<span><i class="dot" style="background:none;border:2px solid #d00000"></i>Borde rojo: el motor encontró algo ahí</span>` : '') +
+    (acOn ? `<span><i class="dot" style="background:${COL_AC.acero}"></i>Acero (concreto transparente)</span>` : '') +
+    (ACM.length && !ocultos.has('g:acero_opcional') ? `<span><i class="dot" style="background:${COL_AC.acero_opcional}"></i>Opción en juntas</span>` : '') +
+    (AIS ? `<span><b>Aislado:</b> ${esc(AIS.id ? EL[AIS.id].d.ficha.titulo : (D.meta.grupos.find(g => g.id === AIS.g) || {}).nombre)} <button class="hb" style="min-height:24px;padding:1px 8px;background:var(--acc);border-color:var(--acc)" data-todo="1">Mostrar todo</button></span>` : '') +
+    `<span class="largo" style="color:var(--mut)">Clic derecho: ocultar o aislar. Toque una pieza: la ficha dice si la medida es de su plano, un mínimo de la norma o un supuesto.</span>`;
+  $('#bCub').classList.toggle('on', CUB_ON); $('#bCub').setAttribute('aria-pressed', CUB_ON);
+  sismoPintar();
+  $('#bHal').classList.toggle('on', VER_HAL); $('#bHal').setAttribute('aria-pressed', VER_HAL);
+  document.querySelectorAll('#pisos button').forEach(b => b.classList.toggle('on', +b.dataset.p === PISO_MAX && PISO_MAX < D.pisos));
+  arbol();
+}
+
+// ---------- árbol: sección (cimentación, pisos, cubierta) → grupo → elementos
+function arbol() {
+  let h = '';
+  for (const [s, nom] of SECC) {
+    const es = D.elementos.filter(e => seccion(e) === s); if (!es.length) continue;
+    const hal = es.some(e => e.hallazgos && e.hallazgos.length);
+    h += `<div class="sec ${abiertos.has(s) ? 'abierto' : ''}" data-s="${s}"><span class="car">▸</span><input type="checkbox" data-os="${s}" ${ocultos.has('s:' + s) ? '' : 'checked'} aria-label="Mostrar ${nom}">${nom}${hal ? '<i class="hd" title="Con hallazgo"></i>' : ''}<span class="n" style="margin-left:auto;font-weight:400">${es.length}</span></div>`;
+    if (!abiertos.has(s)) continue;
+    for (const gr of D.meta.grupos) {
+      const ge = es.filter(e => e.grupo === gr.id); if (!ge.length) continue;
+      const k = s + '|' + gr.id, gh = ge.some(e => e.hallazgos && e.hallazgos.length);
+      h += `<label class="fila g ${abiertos.has(k) ? 'abierto' : ''}" data-g="${k}"><span class="car">▸</span><input type="checkbox" data-og="${gr.id}" ${ocultos.has('g:' + gr.id) ? '' : 'checked'}><span class="sw" style="background:${gr.color}"></span>${esc(gr.nombre)}${gh ? '<i class="hd"></i>' : ''}<span class="n">${ge.length}</span></label>`;
+      if (abiertos.has(k)) for (const e of ge)
+        h += `<label class="fila el ${SEL === e.id ? 'on' : ''}" data-e="${e.id}"><input type="checkbox" data-oe="${e.id}" ${ocultos.has(e.id) ? '' : 'checked'}><span class="t">${esc(e.ficha.titulo)}</span>${e.hallazgos ? '<i class="hd"></i>' : ''}</label>`;
+    }
+  }
+  $('#arbol').innerHTML = h;
+}
+$('#arbol').addEventListener('click', ev => {
+  const cb = ev.target.closest('input');
+  if (cb) { const k = cb.dataset.os ? 's:' + cb.dataset.os : cb.dataset.og ? 'g:' + cb.dataset.og : cb.dataset.oe; cb.checked ? ocultos.delete(k) : ocultos.add(k); ev.stopPropagation(); aplicar(); return; }
+  const fe = ev.target.closest('[data-e]'); if (fe) { ev.preventDefault(); seleccionar(fe.dataset.e, true); return; }
+  const fg = ev.target.closest('[data-g],[data-s]'); if (fg) { ev.preventDefault(); const k = fg.dataset.g || fg.dataset.s; abiertos.has(k) ? abiertos.delete(k) : abiertos.add(k); arbol(); }
+});
+
+// ---------- selección y ficha
+function seleccionar(id, encuadra) {
+  SEL = id; const e = EL[id].d;
+  abiertos.add(seccion(e)); abiertos.add(seccion(e) + '|' + e.grupo);
+  aplicar(); ficha(e);
+  if (encuadra) { const o = EL[id]; if (o.mallas.length) encuadrar(o.mallas); else if (o.caja && !o.caja.isEmpty()) encuadrarCaja(o.caja); }
+  if (innerWidth <= 720) { $('#izq').classList.remove('abre'); $('#bArbol').setAttribute('aria-expanded', 'false'); }
+}
+function ficha(e) {
+  const f = e.ficha, d = f.detalle;
+  $('#fT').textContent = f.titulo;
+  let h = `<span class="org ${f.origen}">${ORIGEN[f.origen] || f.origen}</span>`;
+  if (e.hallazgos) h += `<div class="hal"><b>El motor encontró aquí:</b>${e.hallazgos.map(esc).join('<br>')}</div>`;
+  h += `<dl>${f.medidas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  if (f.pasaje_id) h += `<div class="pas">Norma (pasaje aprobado): <code>${esc(f.pasaje_id)}</code></div>`;
+  if (f.origen === 'supuesto') h += `<div class="ilus">${f.pasaje_id ? 'Las medidas de esta pieza son ilustrativas: la norma citada no las fija; lo define el ingeniero.' : 'Ilustrativo: ninguna norma aprobada fija esta pieza; lo define el ingeniero.'}</div>`;
+  if (f.notas.length) h += `<ul class="notas">${f.notas.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
+  const hijos = D.elementos.filter(x => x.padre === e.id), nb = hijos.filter(x => x.forma.tipo === 'barra').length,
+    ne = hijos.filter(x => x.forma.tipo === 'estribos').reduce((s, x) => s + x.forma.instancias.length, 0);
+  if (hijos.length) h += `<div class="pas">Acero de esta pieza: ${nb} barra${nb === 1 ? '' : 's'}${ne ? `, ${ne} estribos` : ''}${hijos.some(x => x.forma.tipo === 'rectas') ? ', malla o alambrón' : ''}.</div><button class="btn sec2" id="bSuAc">Ver solo esta pieza con su acero</button>`;
+  if (d) h += `<div class="mini"><iframe loading="lazy" title="Detalle constructivo" src="${esc(urlDetalle(d))}"></iframe><div class="mc">Detalle: ${esc(ESQ[d.esc] || d.esc)}${d.vano ? ' (' + esc(d.vano) + ')' : ''}<a href="${esc(urlDetalle(d).replace('embed=1', 'embed=0'))}" target="_blank" rel="noopener">Abrir aparte</a></div></div><button class="btn" id="bDet">Ver detalle constructivo grande</button>`;
+  else if (!esAcero(e)) h += `<div class="pas">Esta pieza no tiene detalle constructivo en la app.</div>`;
+  h += `<button class="btn sec2" id="bVolver">Mostrar todo</button>`;
+  $('#fB').innerHTML = h;
+  if (d) $('#bDet').onclick = () => abrirDetalle(d);
+  if (hijos.length) $('#bSuAc').onclick = () => { AIS = {id: e.id}; ocultos.delete('g:acero'); SEL = null; aplicar(); const o = EL[e.id]; if (o.mallas.length) encuadrar(o.mallas); };
+  $('#bVolver').onclick = mostrarTodo;
+  $('#der').classList.remove('off'); document.body.classList.add('der');
+  if (innerWidth <= 720) document.body.classList.add('sheet');
+}
+function urlDetalle(d) {
+  const p = new URLSearchParams({pais: d.pais, esc: d.esc, pisos: String(d.pisos)}); if (d.vano) p.set('vano', d.vano); p.set('embed', '1');
+  return DETALLES + (DETALLES.includes('?') ? '&' : '?') + p.toString();
+}
+function abrirDetalle(d) { $('#detF').src = urlDetalle(d); $('#detT').textContent = 'Detalle constructivo · ' + (d.pais === 'CO' ? 'Colombia' : 'Perú'); $('#det').style.display = 'flex'; }
+$('#detX').onclick = () => { $('#det').style.display = 'none'; $('#detF').src = 'about:blank'; };
+function cerrar() { $('#der').classList.add('off'); document.body.classList.remove('der', 'sheet'); if (SEL) { SEL = null; aplicar(); } }
+$('#ley').addEventListener('click', ev => { if (ev.target.dataset.todo) mostrarTodo(); });
+function mostrarTodo() { SEL = null; VER_HAL = false; SIS_ON = false; AIS = null; const ac = [...ocultos].filter(k => k.startsWith('g:acero')); ocultos.clear(); ac.forEach(k => ocultos.add(k)); CUB_ON = true; PISO_MAX = D ? D.pisos : 9; aplicar(); cerrar(); vista('iso'); }
+$('#cerrar').onclick = cerrar; $('#bTodo').onclick = mostrarTodo;
+$('#bCub').onclick = () => { CUB_ON = !CUB_ON; aplicar(); };
+$('#bAc').onclick = () => { ocultos.has('g:acero') ? ocultos.delete('g:acero') : ocultos.add('g:acero'); aplicar(); };
+$('#bGir').onclick = () => {
+  if (!D || D.meta.cubierta.tipo !== 'dos_aguas' || GIRO) return;
+  const c = D.meta.cubierta.cumbrera === 'x' ? 'y' : 'x', alt = Q.get('archivo_' + c);
+  GIRO = {cam: cam.position.clone(), tgt: ctl.target.clone()};
+  $('#bGir').disabled = true; $('#bGir').textContent = 'Girando…';
+  setTimeout(() => { if (GIRO) { finGiro(); err('La app no devolvió el modelo con la cubierta girada.'); } }, 20000);
+  if (alt) fetch(alt).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => cargar(d)).catch(e => { finGiro(); err('No se pudo abrir ' + alt + ': ' + e.message); });
+  else if (parent !== window) parent.postMessage({tipo: 'visor3d_cubierta', cumbrera: c}, location.origin === 'null' ? '*' : location.origin);
+  else { finGiro(); err('Para girar la cubierta la app debe volver a pedir el modelo (en pruebas: ?archivo_x= y ?archivo_y=).'); }
+};
+$('#bHal').onclick = () => { VER_HAL = !VER_HAL; SIS_ON = false; SEL = null; aplicar(); cerrar(); };
+$('#bArbol').onclick = () => { const a = $('#izq').classList.toggle('abre'); $('#bArbol').setAttribute('aria-expanded', a); if (a) { $('#der').classList.add('off'); document.body.classList.add('sheet'); } else document.body.classList.remove('sheet'); };
+$('#vistas').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.v) vista(b.dataset.v);
+  if (b.dataset.p) { PISO_MAX = PISO_MAX === +b.dataset.p ? D.pisos : +b.dataset.p; aplicar(); }
+});
+addEventListener('keydown', ev => { if (ev.key === 'Escape') { if ($('#menu').style.display === 'block') cerrarMenu(); else if ($('#det').style.display === 'flex') $('#detX').onclick(); else if (SEL) cerrar(); else mostrarTodo(); } });
+
+// ---------- cámara
+function caja3(objs) { const b = new THREE.Box3(); objs.forEach(o => b.expandByObject(o)); return b; }
+function encuadrar(objs, dir) {
+  const b = caja3(objs); if (b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 0.6);
+  const d = (dir || cam.position.clone().sub(ctl.target)).clone().normalize(), hv = cam.fov * Math.PI / 360, hh = Math.atan(Math.tan(hv) * cam.aspect), dist = r / Math.sin(Math.min(hv, hh)) * (cam.aspect < 1 ? 0.92 : 1.05);
+  ctl.target.copy(c); cam.position.copy(c.clone().add(d.multiplyScalar(dist))); cam.near = dist / 100; cam.far = dist * 20; cam.updateProjectionMatrix(); ctl.update();
+}
+function encuadrarCaja(b) {
+  const s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(s.x, .3), Math.max(s.y, .3), Math.max(s.z, .3)));
+  m.position.copy(c); m.updateMatrixWorld(); encuadrar([m]);
+}
+function vista(k) {
+  if (!D) return;
+  document.querySelectorAll('#vistas [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === k));
+  const [x0, y0, z0, x1, y1, z1] = D.meta.envolvente, todo = [new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0))];
+  todo[0].position.copy(V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); todo[0].updateMatrixWorld();
+  const dir = {iso: V(1, -1.25, 0.95), planta: V(0, -0.0001, 1), frente: V(0, -1, 0.12), lado: V(1, 0, 0.12)}[k];
+  cam.up.set(0, 1, 0); if (k === 'planta') cam.up.set(0, 0, -1);
+  encuadrar(todo, dir);
+}
+
+// ---------- puntero: clic = ficha; pasar = nombre
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+function en(x, y) {
+  const r = cv.getBoundingClientRect(); ptr.set((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, cam);
+  const vale = h => h && !recortado(h.point) && (!h.object.userData.ids || visible(EL[h.object.userData.ids[h.instanceId]].d) || SEL === h.object.userData.ids[h.instanceId]);
+  const ac = ACM.filter(m => m.visible), ha = ac.length && !ocultos.has('g:acero') ? ray.intersectObjects(ac, false).find(vale) : null;
+  if (ha) return ha.object.userData.ids[ha.instanceId];      // con el acero encendido, el acero se toca primero
+  const ms = Object.values(EL).flatMap(o => o.mallas).filter(m => m.visible && m.material !== matGhost);
+  const h = ray.intersectObjects(ms.concat(ac), false).find(vale); return h ? (h.object.userData.ids ? h.object.userData.ids[h.instanceId] : h.object.userData.el) : null;
+}
+let abajo = null, abajoD = null;
+cv.addEventListener('pointerdown', ev => { cerrarMenu(); if (ev.button === 2) abajoD = [ev.clientX, ev.clientY]; else abajo = [ev.clientX, ev.clientY]; });
+cv.addEventListener('pointerup', ev => {
+  if (ev.button !== 0 || !abajo || Math.hypot(ev.clientX - abajo[0], ev.clientY - abajo[1]) > 6) return; abajo = null;
+  const q = sismoEn(ev.clientX, ev.clientY); if (q) { fichaSis(q); return; }
+  const id = en(ev.clientX, ev.clientY); if (id) seleccionar(id, false); else if (SEL) cerrar();
+});
+// ---------- clic derecho: ocultar / aislar / mostrar todo
+function cerrarMenu() { $('#menu').style.display = 'none'; }
+function menu(id, x, y) {
+  const m = $('#menu'), e = id ? EL[id].d : null, g = e && D.meta.grupos.find(q => q.id === e.grupo);
+  m.innerHTML = (e ? `<div class="mt">${esc(e.ficha.titulo)}</div><button role="menuitem" data-a="ocultar">Ocultar</button>` +
+    `<button role="menuitem" data-a="aislar">Aislar este elemento</button><button role="menuitem" data-a="tipo">Aislar todos: ${esc(g ? g.nombre : e.grupo)}</button>` +
+    `<button role="menuitem" data-a="ficha">Ver ficha</button>` : '') + `<button role="menuitem" data-a="todo">Mostrar todo</button>`;
+  m.dataset.id = id || ''; m.style.display = 'block';
+  m.style.left = Math.min(x, innerWidth - m.offsetWidth - 6) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 6) + 'px';
+  m.querySelector('button').focus();
+}
+cv.addEventListener('contextmenu', ev => {
+  ev.preventDefault();
+  if (abajoD && Math.hypot(ev.clientX - abajoD[0], ev.clientY - abajoD[1]) > 6) { abajoD = null; return; }   // fue un arrastre (paneo)
+  abajoD = null; if (D) menu(en(ev.clientX, ev.clientY), ev.clientX, ev.clientY);
+});
+$('#menu').addEventListener('click', ev => {
+  const a = ev.target.dataset.a, id = $('#menu').dataset.id; if (!a) return; cerrarMenu();
+  if (a === 'ocultar') { ocultos.add(id); if (SEL === id) cerrar(); aplicar(); }
+  else if (a === 'aislar') { AIS = {id}; SEL = null; aplicar(); }
+  else if (a === 'tipo') { AIS = {g: EL[id].d.grupo}; SEL = null; aplicar(); }
+  else if (a === 'ficha') seleccionar(id, false);
+  else mostrarTodo();
+});
+addEventListener('pointerdown', ev => { if (!ev.target.closest('#menu')) cerrarMenu(); }, true);
+let tH = 0;
+cv.addEventListener('pointermove', ev => {
+  if (ev.buttons || ev.pointerType !== 'mouse' || performance.now() - tH < 60) return; tH = performance.now();
+  const id = en(ev.clientX, ev.clientY), t = $('#tip'); cv.style.cursor = id ? 'pointer' : '';
+  if (!id) { t.style.display = 'none'; return; }
+  t.textContent = EL[id].d.ficha.titulo; t.style.display = 'block'; t.style.left = ev.clientX + 14 + 'px'; t.style.top = ev.clientY + 12 + 'px';
+});
+
+function tamano() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', tamano); tamano();
+ren.setAnimationLoop(() => { ctl.update(); sismoMover(); ren.render(esc3, cam); });
+
+// ---------- ventana flotante de costo (opciones.presupuesto = resumen de /api/presupuesto; el detalle va en la memoria)
+let COS = null, COS_NO = '';
+const miles = (v, m) => v == null ? '—' : v.toLocaleString('es-CO', {maximumFractionDigits: 0}) + ' ' + m;
+
+function costoArmar(pre, motivo) {
+  COS = pre || null; COS_NO = pre ? '' : (motivo || '');
+  const b = $('#bCos'), w = $('#cos');
+  $('#cos-mem').hidden = $('#cos-lis').hidden = false;
+  b.style.display = (COS || COS_NO) ? '' : 'none';
+  b.classList.toggle('apagado', !COS);
+  if (!COS) { w.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); return; }
+  const m = COS.moneda;
+  $('#cos-tot').textContent = COS.estimable ? miles(COS.total, m) : 'sin precios suficientes';
+  $('#cos-m2').textContent = COS.estimable ? miles(COS.por_m2, m) + ' por m² construido' : '';
+  $('#cos-det').innerHTML = `Área construida <b>${(COS.area_construida_m2 || 0).toLocaleString('es-CO', {maximumFractionDigits: 2})} m²</b><br>`
+    + `Materiales ${miles(COS.materiales_total, m)}<br>Mano de obra ${miles(COS.mano_obra_total, m)}`;
+  const av = $('#cos-av');
+  av.textContent = COS.estimable
+    ? 'Estimación de referencia, sin A.I.U. ni acabados. No sirve para contratar.'
+    : (COS.avisos && COS.avisos.length ? COS.avisos[COS.avisos.length - 1] : 'Faltan precios para estimar.');
+  av.hidden = false;
+  w.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+}
+$('#bCos').onclick = () => {
+  if (!COS && COS_NO) { const n = $('#cos'); if (n.classList.toggle('on')) { $('#cos-tot').textContent = 'sin costo'; $('#cos-m2').textContent = '';
+    $('#cos-det').textContent = COS_NO; $('#cos-av').hidden = true; $('#cos-mem').hidden = $('#cos-lis').hidden = true; } return; }
+  const on = $('#cos').classList.toggle('on'); $('#bCos').setAttribute('aria-pressed', on ? 'true' : 'false');
+};
+$('#cos-x').onclick = () => { $('#cos').classList.remove('on'); $('#bCos').setAttribute('aria-pressed', 'false'); };
+$('#cos-mem').onclick = () => { if (parent !== window) parent.postMessage({tipo: 'visor3d_presupuesto'}, location.origin === 'null' ? '*' : location.origin); };
+// la lista de compras solo se arma si la persona la pide: el servidor no la calcula en cada evaluación
+$('#cos-lis').onclick = () => { if (parent !== window) parent.postMessage({tipo: 'visor3d_compras'}, location.origin === 'null' ? '*' : location.origin); };
+// arrastrar la ventana por cualquier punto que no sea un botón
+(() => { const w = $('#cos'); let d = null;
+  w.addEventListener('pointerdown', ev => { if (ev.target.closest('button')) return;
+    const r = w.getBoundingClientRect(); d = {x: ev.clientX - r.left, y: ev.clientY - r.top}; w.setPointerCapture(ev.pointerId); });
+  w.addEventListener('pointermove', ev => { if (!d) return;
+    const x = Math.max(4, Math.min(innerWidth - w.offsetWidth - 4, ev.clientX - d.x));
+    const y = Math.max(54, Math.min(innerHeight - w.offsetHeight - 4, ev.clientY - d.y));
+    w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.bottom = 'auto'; });
+  w.addEventListener('pointerup', () => { d = null; });
+})();
+
+// ---------- capa «Sismo» (opciones.sismo = vista3d de app/analisis_sismico.py; Colombia y Perú, `pais`)
+// Paños confinados del análisis como cajas que se deforman: la base sigue al nivel de abajo y la cabeza al de arriba.
+// Cada nivel se traslada (forma lineal con la altura, como Fx con k = 1) y gira de modo que el borde lejos del centro de
+// rigidez se mueve Δmáx/Δprom veces el promedio. Amplitud exagerada: es una forma, no un desplazamiento calculado.
+const SIS_COL = {ok: new THREE.MeshLambertMaterial({color: 0x2f8a55}), amb: new THREE.MeshLambertMaterial({color: 0xe0a526}),
+  rojo: new THREE.MeshLambertMaterial({color: 0xd00000, emissive: 0x3a0000}),
+  nada: new THREE.MeshLambertMaterial({color: 0xc9cfd4, transparent: true, opacity: 0.45, depthWrite: false}),
+  raya: new THREE.MeshLambertMaterial({map: (() => {                  // muro que no cuenta: gris rayado (da rigidez, no resistencia)
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = '#d6dade'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#7c858d'; x.lineWidth = 7;
+    for (let i = -64; i <= 128; i += 21) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 2); return t; })()})};
+const matLosaSis = new THREE.MeshLambertMaterial({color: 0x6f8fb0, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide});
+const pct = u => Math.round(u * 100) + ' %', fmt = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+function clase(u) { return u == null ? 'nada' : u > 1 ? 'rojo' : u > 0.75 ? 'amb' : 'ok'; }
+let SIS_NO = '';           // por qué no hay capa «Sismo» (lo manda la app): el botón queda a la vista y lo explica
+function sismoArmar(S, giro, motivo) {
+  SIS_NO = S ? '' : (motivo || ''); $('#sisno').hidden = true; $('#bSis').classList.toggle('apagado', !!SIS_NO);
+  if (sisG) { esc3.remove(sisG); sisG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  sisG = null; SISM = [];
+  if (!S || !S.pisos || !S.pisos.length) { SIS = null; SIS_ON = false; $('#bSis').style.display = SIS_NO ? '' : 'none'; $('#sisp').classList.remove('on'); return; }
+  SIS = S; if (!giro) SIS_ON = !!S.abrir;
+  $('#sisNorma2').textContent = S.pais == 'PE' ? 'la revisión de la E.070' : 'el Título E';
+  $('#sisNorma').textContent = S.pais == 'PE' ? "Color: cuánto trabaja cada muro con el sismo severo (Vu/Vm, E.030 y E.070 26.3, ladrillo supuesto si no se declaró)." : "Color: cuánto trabaja cada muro (Vu/φVn, NSR-10 D.10.7-18, f'm supuesto)."; if (SIS_ON) VER_HAL = false;        // una capa a la vez
+  $('#bSis').style.display = '';
+  sisG = new THREE.Group(); esc3.add(sisG);
+  const caja = new THREE.BoxGeometry(1, 1, 1), base = caja.attributes.position.array.slice();
+  for (const q of [...S.panos, ...(S.no_cuentan || []).map(q => ({...q, uso: {}}))]) {
+    const P = S.pisos.find(p => p.piso === q.piso); if (!P) continue;
+    const g = caja.clone(), m = new THREE.Mesh(g, SIS_COL.nada); m.userData.q = q; m.userData.P = P; m.userData.base = base;
+    sisG.add(m); SISM.push(m);
+  }
+  for (const P of S.pisos) {                         // losa del nivel (rectángulo de muros), centro de masas y de rigidez
+    const [x0, y0, x1, y1] = P.rect, z = P.z0 + P.h;
+    const losa = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.3, 0.06, y1 - y0 + 0.3), matLosaSis);
+    const cm = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshBasicMaterial({color: 0x1d2733}));
+    const cr = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshBasicMaterial({color: 0xd00000}));
+    const fl = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, 0x7b4fb0, 0.35, 0.22);
+    losa.raycast = cm.raycast = cr.raycast = () => {};
+    [losa, cm, cr, fl].forEach(o => { o.userData.P = P; sisG.add(o); });
+    P._o = {losa, cm, cr, fl, z, c: [(x0 + x1) / 2, (y0 + y1) / 2]};
+  }
+  SIS_T0 = performance.now();
+}
+// desplazamiento (dx, dy) en planta del nivel n en el punto (x, y), con amplitud a (−1…1)
+function mov(n, x, y, a) {
+  if (!SIS || n < 1) return [0, 0];
+  const P = SIS.pisos.find(p => p.piso === n), top = Math.max(...SIS.pisos.map(p => p.z0 + p.h));
+  const [x0, y0, x1, y1] = P.rect, [xc, yc] = P.cm, [xr, yr] = P.cr, d = SIS_DIR;
+  const span = Math.max(x1 - x0, y1 - y0), u = a * Math.max(0.25, 0.04 * span) * (P.z0 + P.h) / top;   // exagerado: en la cubierta, 4 % del largo
+  const ex = (P.delta[d] || 1) - 1;
+  if (d === 'X') { const B = (y1 - y0) / 2 || 1, th = -ex * u * Math.sign(yc - yr) / B; return [u - th * (y - yc), th * (x - xc)]; }
+  const B = (x1 - x0) / 2 || 1, th = ex * u * Math.sign(xc - xr) / B; return [-th * (y - yc), u + th * (x - xc)];
+}
+function sismoMover() {
+  if (!sisG || !sisG.visible) return;
+  const a = SIS_PLAY ? Math.sin((performance.now() - SIS_T0) / 1000 * 2 * Math.PI / 1.8) : 0.85;
+  for (const m of SISM) {
+    if (!m.visible) continue;
+    const q = m.userData.q, P = m.userData.P, b = m.userData.base, arr = m.geometry.attributes.position.array;
+    const L = Math.hypot(q.x1 - q.x0, q.y1 - q.y0) || 1, c = (q.x1 - q.x0) / L, s = (q.y1 - q.y0) / L, t = q.t + 0.03;
+    for (let i = 0; i < b.length; i += 3) {
+      const u = (b[i] + 0.5) * L, v = b[i + 2] * t, f = b[i + 1] + 0.5;                // a lo largo, a lo ancho, altura 0…1
+      const x = q.x0 + u * c - v * s, y = q.y0 + u * s + v * c;
+      const d0 = mov(q.piso - 1, x, y, a), d1 = mov(q.piso, x, y, a);
+      const p = V(x + d0[0] + f * (d1[0] - d0[0]), y + d0[1] + f * (d1[1] - d0[1]), P.z0 + f * P.h);
+      arr[i] = p.x; arr[i + 1] = p.y; arr[i + 2] = p.z;
+    }
+    m.geometry.attributes.position.needsUpdate = true; m.geometry.computeBoundingSphere();
+  }
+  for (const P of SIS.pisos) {
+    const o = P._o; if (!o.losa.visible) continue;
+    const [dx, dy] = mov(P.piso, o.c[0], o.c[1], a);
+    o.losa.position.copy(V(o.c[0] + dx, o.c[1] + dy, o.z)); o.losa.rotation.y = dx - mov(P.piso, o.c[0], o.c[1] + 1, a)[0];
+    const pc = mov(P.piso, P.cm[0], P.cm[1], a), pr = mov(P.piso, P.cr[0], P.cr[1], a);
+    o.cm.position.copy(V(P.cm[0] + pc[0], P.cm[1] + pc[1], o.z + 0.1)); o.cr.position.copy(V(P.cr[0] + pr[0], P.cr[1] + pr[1], o.z + 0.1));
+    const Emax = Math.max(...SIS.pisos.map(p => p.E_kN)) || 1, len = (0.6 + 1.6 * P.E_kN / Emax) * Math.max(Math.abs(a), 0.15);
+    const dir = SIS_DIR === 'X' ? [a >= 0 ? 1 : -1, 0] : [0, a >= 0 ? 1 : -1];          // la fuerza acompaña el movimiento
+    o.fl.setDirection(V(dir[0], dir[1], 0)); o.fl.setLength(len, Math.min(0.35, len * 0.5), 0.22);
+    o.fl.position.copy(V(P.cm[0] + pc[0] - dir[0] * len / 2, P.cm[1] + pc[1] - dir[1] * len / 2, o.z + 0.45));
+  }
+}
+function sismoPintar() {
+  $('#bSis').classList.toggle('on', SIS_ON); $('#bSis').setAttribute('aria-pressed', SIS_ON);
+  $('#sisp').classList.toggle('on', !!SIS && SIS_ON);
+  if (!sisG) return;
+  sisG.visible = SIS_ON;
+  for (const m of SISM) { const q = m.userData.q, u = q.uso[SIS_DIR]; m.material = q.motivo ? SIS_COL.raya : SIS_COL[clase(u && u.uso)]; m.visible = q.piso <= PISO_MAX; }
+  for (const P of SIS.pisos) Object.values(P._o).forEach(o => { if (o.isObject3D) o.visible = P.piso <= PISO_MAX; });
+  document.querySelectorAll('#sisp [data-sd]').forEach(b => b.classList.toggle('on', b.dataset.sd === SIS_DIR));
+  $('#sisPlay').textContent = SIS_PLAY ? '❚❚' : '▶';
+  $('#sisPisos').innerHTML = SIS.pisos.map(P => {
+    const us = SIS.panos.filter(q => q.piso === P.piso && q.uso[SIS_DIR]).map(q => q.uso[SIS_DIR]), mx = us.length ? Math.max(...us.map(u => u.uso)) : null;
+    const nr = us.filter(u => u.uso > 1).length;
+    return `<div class="p"><span>Piso ${P.piso} · dirección ${SIS_DIR}</span><span style="color:${mx > 1 ? '#d00000' : mx > 0.75 ? '#9a6200' : '#1f7a4d'}">${mx == null ? 'sin muros' : nr ? nr + ' muro' + (nr > 1 ? 's' : '') + ' sobre 100 %' : 'el más exigido al ' + pct(mx)}</span></div>` +
+      (P.delta[SIS_DIR] > 1.2 ? `<div class="p" style="color:#7d2418"><span>Gira por torsión (Δmáx/Δprom ${fmt(P.delta[SIS_DIR])})</span></div>` : '');
+  }).join('');
+}
+function sismoEn(x, y) {
+  if (!SIS_ON || !SISM.length) return null;
+  const r = cv.getBoundingClientRect(); ptr.set((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, cam);
+  const h = ray.intersectObjects(SISM.filter(m => m.visible), false).find(h => !recortado(h.point)); return h ? h.object.userData.q : null;
+}
+function fichaSis(q) {
+  $('#fT').textContent = `Muro ${q.muro} · piso ${q.piso}`;
+  if (q.motivo) {
+    $('#fB').innerHTML = `<span class="org supuesto">Cálculo aproximado</span><p><b>No cuenta para resistir el sismo: ${q.motivo}.</b></p>` +
+      `<div class="pas">${q.motivo == 'sin apoyo' ? 'Este tramo no tiene muro confinado debajo (queda sobre una puerta, una ventana o en el aire).' : q.motivo == 'divisorio' ? 'Es un muro divisorio: no se diseña para cargar.' : 'Le falta columna en un extremo o la columna de arriba no tiene columna debajo.'} ` +
+      `Sí se tiene en cuenta su rigidez (por eso cuenta para el centro de rigidez y el giro), pero su resistencia no se suma: la del piso sale solo de los muros que cuentan (lado seguro).</div>` +
+      `<dl><dt>Largo</dt><dd>${fmt(Math.hypot(q.x1 - q.x0, q.y1 - q.y0))} m · espesor ${Math.round(q.t * 1000)} mm</dd></dl>`;
+    $('#der').classList.remove('off'); document.body.classList.add('der');
+    if (innerWidth <= 720) document.body.classList.add('sheet');
+    return;
+  }
+  const fila = d => { const u = q.uso[d]; return u ? `<dt>Dirección ${d}</dt><dd>le llega ${fmt(u.Vu_kN)} kN; resiste ${fmt(u.phiVn_kN)} kN · <b style="color:${u.uso > 1 ? '#d00000' : u.uso > 0.75 ? '#9a6200' : '#1f7a4d'}">trabaja al ${pct(u.uso)}</b></dd>` : `<dt>Dirección ${d}</dt><dd>no trabaja en esta dirección</dd>`; };
+  $('#fB').innerHTML = `<span class="org supuesto">Cálculo aproximado</span><dl>${fila('X')}${fila('Y')}<dt>Largo</dt><dd>${fmt(Math.hypot(q.x1 - q.x0, q.y1 - q.y0))} m · espesor ${Math.round(q.t * 1000)} mm</dd></dl>` +
+    (SIS.pais == 'PE' ?
+    `<div class="pas">Le llega: cortante del sismo severo del piso (E.030, R = 3) por la parte que toma este muro según su rigidez. Resiste: Vm = 0,5 v'm·α·t·L + 0,23 Pg con α = 1/3 y Pg = carga muerta + 25 % de la viva.${['X', 'Y'].some(d => q.uso[d] && q.uso[d].fisura) ? ' <b>Con un sismo moderado (la mitad) este muro podría agrietarse (26.2).</b>' : ''}</div>` +
+    `<div class="pas">Norma (pasajes aprobados): <code>E030-2026#34</code> <code>E030-2026#35</code> <code>E070-2006#26.3</code> <code>E070-2006#26.2</code></div>` +
+    `<div class="ilus">Informativo: no cambia el resultado de la revisión (E.070). Un muro sobre 100 % es un lugar para revisar con el ingeniero.</div>` :
+    `<div class="pas">Le llega: cortante de diseño del piso (E = Fs/R) por la parte que toma este muro según su rigidez. Resiste: φVn con φ = 0,50 y la carga vertical 0,9D menos el volteo (combinación B.2.4-7), f'm = ${fmt(SIS.fm_MPa)} MPa supuesto.</div>` +
+    `<div class="pas">Norma (pasajes aprobados): <code>NSR10-TituloD#D.10.7.7</code> <code>NSR10-TituloB#B.2.4.2</code> <code>NSR10-TituloA#A.3.1.1</code></div>` +
+    `<div class="ilus">Informativo: no cambia el resultado de la revisión (Título E). Un muro sobre 100 % es un lugar para revisar con el ingeniero.</div>`);
+  $('#der').classList.remove('off'); document.body.classList.add('der');
+  if (innerWidth <= 720) document.body.classList.add('sheet');
+}
+$('#bSis').onclick = () => { if (!SIS && SIS_NO) { const n = $('#sisno'); n.textContent = SIS_NO; n.hidden = !n.hidden; return; } SIS_ON = !SIS_ON; if (SIS_ON) VER_HAL = false; SEL = null; aplicar(); cerrar(); };
+$('#sisp').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.sd) SIS_DIR = b.dataset.sd; if (b.dataset.sp) SIS_PLAY = !SIS_PLAY; sismoPintar();
+});
+
+// ---------- entrada
+addEventListener('message', ev => {
+  if (ev.origin !== location.origin && location.origin !== 'null') return;
+  if (ev.data && ev.data.tipo === 'modelo3d') { try { cargar(ev.data.datos, ev.data.opciones); } catch (e) { err('No se pudo dibujar el modelo: ' + e.message); console.error(e); } }
+});
+if (Q.get('archivo') || Q.get('archivo_x')) fetch(Q.get('archivo') || Q.get('archivo_x')).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => cargar(d)).catch(e => err('No se pudo abrir el modelo: ' + e.message));
+if (parent !== window) parent.postMessage({tipo: 'visor3d_listo'}, location.origin === 'null' ? '*' : location.origin);
+window.__visor = {get EL() { return EL; }, cargar, seleccionar, vista, mostrarTodo, cam, ctl, get D() { return D; }, get n() { return Object.keys(EL).length; },
+  get ladrillos() { return Object.values(EL).reduce((s, o) => s + (o.ladr ? o.ladr.count : 0), 0); },
+  get acero() { return ACM.map(m => ({n: m.count, visible: m.visible})); }, ren, aplicar, get ocultos() { return ocultos; },
+  CORTE, cortes, menu, get SIS() { return SIS; }, get SIS_ON() { return SIS_ON; }, get SISM() { return SISM; }, sismoMover, set SIS_PLAY(v) { SIS_PLAY = v; sismoPintar(); }, get AIS() { return AIS; }, set AIS(v) { AIS = v; aplicar(); }};
+})();
+</script>
+</body>
+</html>

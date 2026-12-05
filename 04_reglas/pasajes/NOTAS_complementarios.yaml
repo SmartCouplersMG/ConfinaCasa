@@ -1,0 +1,224 @@
+# Pasajes complementarios para las notas-tema (esquema §3.4). APROBADOS por Sergio el 29-nov-2026,
+# comparándolos con la imagen de evidencia. Reemplazan las "referencias no verificadas" de las notas.
+# Texto literal de la página. 19.1a, 20.1 y la Tabla 2 (E.070) y la Tabla E.3.5-1 (NSR-10) se transcribieron
+# desde la imagen, porque la capa de texto del PDF pierde cifras o desordena la tabla.
+
+pasajes:
+
+  - pasaje_id: "E070-2006#2.3"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "2.3"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 6}
+    texto: >-
+      2.3 Las dimensiones y requisitos que se estipulan en esta Norma tienen el carácter de mínimos y no eximen
+      de manera alguna del análisis, cálculo y diseño correspondiente, que serán los que deben definir las
+      dimensiones y requisitos a usarse de acuerdo con la función real de los elementos y de la construcción.
+    evidencia: 04_reglas/pasajes/revision/E070-2006_2.3_p06.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "E070-2006#19.1a"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "19.1 a)"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 32}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 308, pagina_impresa: 306}
+    texto: >-
+      a) Espesor Efectivo "t". El espesor efectivo (ver Artículo 3 (3.13)) mínimo será:
+      t ≥ h/20  Para las Zonas Sísmicas 2 y 3  (19.1a)
+      t ≥ h/25  Para la Zona Sísmica 1
+      Donde "h" es la altura libre entre los elementos de arriostre horizontales o la altura efectiva de pandeo
+      (ver Artículo 3 (3.6)).
+    nota: "Transcrito desde la imagen: la capa de texto pierde 20 y 25. Cita 'zonas 2 y 3' (decisión de zona 4 abierta)."
+    evidencia: 04_reglas/pasajes/revision/E070-2006_19.1_p32.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "E070-2006#20.1"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "20.1"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: "33-34"}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 309, pagina_impresa: 307}
+    texto: >-
+      20.1 Se considerará como muro portante confinado, aquél que cumpla las siguientes condiciones:
+      a) Que quede enmarcado en sus cuatro lados por elementos de concreto armado verticales (columnas) y
+      horizontales (vigas soleras), aceptándose la cimentación de concreto como elemento de confinamiento
+      horizontal para el caso de los muros ubicados en el primer piso.
+      b) Que la distancia máxima centro a centro entre las columnas de confinamiento sea dos veces la distancia
+      entre los elementos horizontales de refuerzo y no mayor que 5 m. De cumplirse esta condición, así como de
+      emplearse el espesor mínimo especificado en el Artículo 19.1.a, la albañilería no necesitará ser diseñada
+      ante acciones sísmicas ortogonales a su plano, excepto cuando exista excentricidad de la carga vertical
+      (ver el Capítulo 10).
+      c) Que se utilice unidades de acuerdo a lo especificado en el Artículo 5 (5.3).
+      d) Que todos los empalmes y anclajes de la armadura desarrollen plena capacidad a la tracción. Ver NTE
+      E.060 Concreto Armado y Artículo 11 (11.5).
+      e) Que los elementos de confinamiento funcionen integralmente con la albañilería. Ver Artículo 11 (11.2 y 11.7).
+      f) Que se utilice en los elementos de confinamiento, concreto con f'c ≥ 17,15 MPa (175 kg/cm2).
+    nota: "f) transcrito desde la imagen: la capa de texto pierde 17,15 y 175."
+    evidencia: 04_reglas/pasajes/revision/E070-2006_20.1_p34.png; 04_reglas/pasajes/revision/E070-2006_19.2a-19.2b_p33.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "E070-2006#5.3-Tabla2"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "5.3, Tabla 2"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 14}
+    fuente_cita: {archivo: 02_corpus/_cotejo_E070/MVCS_RNE.pdf, pagina_pdf: 304, pagina_impresa: 302}
+    texto: >-
+      5.3 LIMITACIONES EN SU APLICACIÓN. El uso o aplicación de las unidades de albañilería estará condicionado
+      a lo indicado en la Tabla 2. Las zonas sísmicas son las indicadas en la NTE E.030 Diseño Sismorresistente.
+      TABLA 2 — LIMITACIONES EN EL USO DE LA UNIDAD DE ALBAÑILERÍA PARA FINES ESTRUCTURALES
+      (columnas: Zona Sísmica 2 y 3, muro portante en edificios de 4 pisos a más | Zona Sísmica 2 y 3, muro
+      portante en edificios de 1 a 3 pisos | Zona Sísmica 1, muro portante en todo edificio)
+      Sólido Artesanal*: No | Sí, hasta dos pisos | Sí.
+      Sólido Industrial: Sí | Sí | Sí.
+      Alveolar: Sí, celdas totalmente rellenas con grout | Sí, celdas parcialmente rellenas con grout | Sí,
+      celdas parcialmente rellenas con grout.
+      Hueca: No | No | Sí.
+      Tubular: No | No | Sí, hasta 2 pisos.
+      *Las limitaciones indicadas establecen condiciones mínimas que pueden ser exceptuadas con el respaldo de
+      un informe y memoria de cálculo sustentada por un ingeniero civil.
+    nota: "Transcrita desde la imagen (la capa de texto desordena la tabla); idéntica en UPN y MVCS (COTEJO_E070.md). Cita 'zona 2 y 3'."
+    evidencia: 04_reglas/pasajes/revision/E070-2006_5.3-Tabla2_p14.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "E070-2006#3.25-3.27"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "3.25 y 3.27"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 10}
+    texto: >-
+      3.25 Unidad de Albañilería Hueca. Unidad de Albañilería cuya sección transversal en cualquier plano
+      paralelo a la superficie de asiento tiene un área equivalente menor que el 70% del área bruta en el
+      mismo plano. [...]
+      3.27 Unidad de Albañilería Tubular (o Pandereta). Unidad de Albañilería con huecos paralelos a la
+      superficie de asiento.
+    evidencia: 04_reglas/pasajes/revision/E070-2006_3.25-3.27_p10.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "E070-2006#31.1"
+    doc_id: E070-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "31.1"
+    fuente_trabajo: {archivo: 02_corpus/02_E070-2006_copia-UPN.pdf, pagina_pdf: 55}
+    texto: >-
+      31.1 Los muros no portantes (cercos, tabiques y parapetos) podrán ser construidos empleando unidades de
+      albañilería sólida, hueca o tubular; pudiéndose emplear la albañilería armada parcialmente rellena.
+    evidencia: 04_reglas/pasajes/revision/E070-2006_31.1_p55.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "E030-2026#10.3"
+    doc_id: E030-2026
+    version_id: RM-183-2026-VIVIENDA
+    numeral: "10.3"
+    fuente_trabajo: {archivo: 02_corpus/01_E030-2026_RM183-2026.pdf, pagina_pdf: 8}
+    texto: "10.3. El Anexo II de la presente Norma Técnica contiene el listado de las provincias y distritos que corresponden a cada zona."
+    evidencia: 04_reglas/pasajes/revision/E030-2026_10.3_p08.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "NSR10-TituloE#E.3.4.1"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.4.1"
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 12, pagina_impresa: "E-12"}
+    texto: >-
+      E.3.4.1 — Las aberturas en los muros deben ser pequeñas, bien espaciadas y no pueden estar ubicadas en
+      las esquinas. El área de los vanos de un muro no debe ser mayor al 35% del área total del muro.
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.3.4-E.3.5_p12.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "NSR10-TituloE#E.3.5"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.5.1, E.3.5.2, E.3.5.3 y Tabla E.3.5-1"
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 12, pagina_impresa: "E-12"}
+    texto: >-
+      E.3.5.1 — DEBIDO A LA ALTURA LIBRE — Para muros estructurales la distancia libre vertical entre
+      diafragmas no puede exceder 25 veces el espesor efectivo del muro. [...]
+      E.3.5.2 — DEBIDO A LONGITUD LIBRE HORIZONTAL — Para los muros estructurales la distancia libre
+      horizontal no puede exceder 35 veces el espesor efectivo del muro. Se debe tomar como distancia libre
+      horizontal la existente entre columnas de amarre o entre muros transversales trabados con el muro bajo
+      consideración.
+      E.3.5.3 — ESPESOR MÍNIMO DE MUROS ESTRUCTURALES CONFINADOS — En ningún caso, el espesor nominal de los
+      muros estructurales de carga puede ser inferior al establecido en la tabla E.3.5-1. Estos espesores
+      mínimos nominales pueden disminuirse solo cuando se realiza el diseño completo de la edificación de
+      acuerdo con los requisitos del Título A y del Título D de este Reglamento.
+      Tabla E.3.5-1 — Espesores mínimos nominales para muros estructurales en casas de uno y dos pisos (mm)
+      (columnas: Un piso | Dos pisos, 1° nivel | Dos pisos, 2° nivel)
+      Alta: 110 | 110 | 100.  Intermedia: 100 | 110 | 95.  Baja: 95 | 110 | 95.
+      Nota: Para estos espesores mínimos nominales no se deben tener en cuenta los pañetes y acabados.
+    nota: >-
+      Tabla transcrita desde la imagen (la capa de texto no trae los valores). Ojo con el vault de Sergio:
+      100 mm en zona alta es correcto para el 2.º nivel de una casa de dos pisos; para un piso o el 1.er nivel es 110 mm.
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_Tabla-E.3.5-1_p12.png; 04_reglas/pasajes/revision/NSR10-TituloE_E.3.4-E.3.5_p12.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "NSR10-TituloE#E.3.6.3"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.3.6.3"
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 13, pagina_impresa: "E-13"}
+    texto: >-
+      E.3.6.3 — CANTIDAD DE MUROS EN CADA DIRECCIÓN — Para proveer un reparto uniforme de la responsabilidad
+      de resistir las fuerzas sísmicas en el rango inelástico, los muros confinados que se dispongan en cada una
+      de las direcciones principales deben tener longitudes similares. Las longitudes de aquellos muros
+      confinados que estén en un mismo plano vertical, no deben sumar más de la mitad de la longitud total de
+      muros confinados en esa dirección.
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.3.6.4-E.3.6.5_p13.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "NSR10-TituloE#E.5.3.1"
+    doc_id: NSR10-TituloE
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "E.5.3.1"
+    fuente_trabajo: {archivo: 02_corpus/08_NSR-10_Titulo-E_Casas-1y2-pisos.pdf, pagina_pdf: 19}
+    texto: >-
+      E.5.3.1 — GENERAL — Los muros divisorios sólo cumplen la función de separar espacios dentro de la
+      edificación y por lo tanto no se consideran estructurales. Deben ser capaces de resistir las fuerzas que
+      el sismo les impone bajo su propio peso. [...]
+    evidencia: 04_reglas/pasajes/revision/NSR10-TituloE_E.5.3_p19.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "Decreto-945-2017#A.1.3.11"
+    doc_id: Decreto-945-2017
+    version_id: Decreto-945-2017
+    numeral: "A.1.3.11 (texto modificado)"
+    fuente_trabajo: {archivo: 02_corpus/10_Decreto-945-2017_modifica-NSR-10.pdf, pagina_pdf: 7}
+    texto: >-
+      A.1.3.11 — CASAS DE UNO Y DOS PISOS — Las edificaciones de uno y dos pisos deben diseñarse de acuerdo con
+      los Capítulos A.1 a A.12 de este Reglamento. Las casas de uno y dos pisos del grupo de uso I, tal como lo
+      define A.2.5.1.4, que no formen parte de programas de cinco o más unidades de vivienda ni tengan o superen
+      los dos mil metros cuadrados (2000 m²) de área construida en conjunto, pueden diseñarse alternativamente de
+      acuerdo con los requisitos del Título E de este Reglamento, caso en el cual no estarán obligadas a contar
+      con la supervisión técnica independiente.
+    nota: "Base de la decisión C5 (5 o más viviendas → no_aplica)."
+    evidencia: 04_reglas/pasajes/revision/Decreto-945-2017_A.1.3.11_p07.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"
+
+  - pasaje_id: "Decreto-945-2017#E.1.1.1.1"
+    doc_id: Decreto-945-2017
+    version_id: Decreto-945-2017
+    numeral: "E.1.1.1.1 (texto modificado)"
+    fuente_trabajo: {archivo: 02_corpus/10_Decreto-945-2017_modifica-NSR-10.pdf, pagina_pdf: 34}
+    texto: >-
+      E.1.1.1.1 — En este título se dan los requisitos mínimos que se deben seguir en el diseño y construcción
+      de viviendas de uno y dos pisos, realizadas en muros de mampostería o en muros de bahareque encementado,
+      que pertenecen al grupo de uso I tal como lo define A.2.5.1.4 y dentro de las limitaciones establecidas en
+      A.1.3.11, es decir, construcciones de uno y dos pisos que formen parte de programas de máximo 5 viviendas
+      y menos de 2000 m2 (dos mil metros cuadrados) de área construida. [...]
+    nota: "Contradice a A.1.3.11 en el caso de exactamente 5 viviendas; decisión C5 de Sergio: se aplica A.1.3.11."
+    evidencia: 04_reglas/pasajes/revision/Decreto-945-2017_E.1.1.1.1_p34.png
+    estado: aprobado
+    revisado_por: "Sergio 2026-11-29"

@@ -1,0 +1,9 @@
+id,piso,tipo,x0,y0,x1,y1,ancho
+A1-porton,1,porton,1.00,0.00,3.60,0.00,2.60
+A1-puerta,1,puerta,5.10,0.00,6.00,0.00,0.90
+A1-patio,1,vano_patio,1.50,10.00,4.50,10.00,3.00
+A2-ventana-fach,2,ventana,2.40,0.00,3.90,0.00,1.50
+A2-puerta-dorm,2,puerta,2.00,5.00,2.90,5.00,0.90
+A2-ventana-fondo,2,ventana,1.50,10.00,4.50,10.00,3.00
+A2-puerta-dorm2,2,puerta,2.00,6.00,2.00,6.90,0.90
+A2-puerta-baño,2,puerta,2.00,8.20,2.00,8.90,0.70

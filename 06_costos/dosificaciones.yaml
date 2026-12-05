@@ -1,0 +1,313 @@
+# Dosificaciones y metrados de materiales — CANDIDATOS, ninguno aprobado.
+# Transcritos por Claude (4-dic-2026) de la capa de texto de los PDF del corpus. La capa de texto de
+# estas cartillas sale desordenada: cada entrada dice si su transcripción es legible o dudosa, y TODAS
+# necesitan verificación contra la imagen antes de aprobarse, como los pasajes de norma.
+# Unidades: "lata" = recipiente de obra usado como medida de volumen en la cartilla peruana; "bolsa" de
+# cemento = 42,5 kg en Perú y 50 kg en Colombia (confirmar en la fuente). "parte" = volumen, medido
+# siempre en el mismo recipiente. Las proporciones van como texto, no como números.
+meta:
+  fecha_transcripcion: '2026-12-04'
+  transcriptor: Claude
+  estado_global: candidato
+  verificacion: pendiente_contra_imagen
+  aprobacion_sergio: pendiente
+  cotejo_CAPECO:
+    fuente: CAPECO, Costos y Presupuestos en Edificacion, tabla de proporciones de concreto simple, pag. 64 del
+      PDF
+    cimiento: '1:10 + 30 % de piedra mediana da 2,9 bolsas de cemento, 0,83 m3 de hormigon, 0,48 m3 de piedra y
+      0,10 m3 de agua por m3, SIN desperdicios. La cartilla PUCP (MET-PE-cimiento-m3) da 3 bolsas/m3 incluyendo
+      3 % de desperdicio: 2,9 x 1,03 = 2,99. Las dos fuentes coinciden y las dos usan 30 % de piedra, no 40 %.'
+    sobrecimiento: '1:8 + 25 % de piedra mediana da 3,7 bolsas/m3 sin desperdicio; la cartilla PUCP da 3,6 bolsas/m3
+      con 3 % de desperdicio (base implicita 3,50). Diferencia de ~6 %: sin resolver. RESUELTO: lista_compra.py
+      usa la fila 1:8 + 25 % P.M. de CAPECO (3,7 bolsas, 0,85 m3 de hormigon, 0,40 m3 de piedra, 0,13 m3 de agua,
+      sin desperdicio) en vez de la transcripcion dudosa.'
+    ladrillos_por_m2: 'CAPECO pag. 65 da C = 1 / ((L + J) x (H + J)) con J = 1,0 cm cara vista y 1,5 cm para tarrajear.
+      Con el Bloque N.o 5 (0,33 x 0,23) y J = 1 cm: 1/(0,34 x 0,24) = 12,25 un/m2, igual que cantidades.BLOQUE5[''unidades_por_m2''].'
+    advertencia: el libro es de ~2003; estas son cifras tecnicas, no legales ni de precio
+    morteros: 'tabla ''Cantidad de materiales por m3 de mortero'' (CAPECO pag. 71, sin cal, sin desperdicio): 1:4
+      = 8,9 bolsas de 42,5 kg + 1,00 m3 de arena + 272 L; 1:5 = 7,4 bolsas + 1,05 m3 + 268 L. Reemplaza la regla
+      ''arena suelta = volumen de mortero'' que habia derivado Claude, que daba ~20 % menos cemento.'
+  decisiones_Sergio_4dic:
+    a_c_concreto_CO: 0,50 (agua en peso = mitad del cemento, DOS-CO-concreto-AIS)
+    densidad_suelta_agregado: 1.600 kg/m3 para arena y grava (la de la arena en CAPECO pag. 67)
+    mortero_pega_CO: 1:4, el minimo de la cartilla
+    cita_250_kg_m3_doc_04: se DEJA en el corpus anotada como contradiccion; no se retira y no se usa en lista_compra.py
+    alcance: fijan la base de calculo de 06_costos/lista_compra.py; las cantidades que salen de ella siguen sin
+      aprobarse una por una
+dosificaciones:
+- id: DOS-PE-cimiento-ciclopeo
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  archivo: 02_corpus/03_PUCP-SENCICO_Blondet_Costa-2004.pdf
+  pagina_pdf: 58
+  elemento: cimiento (concreto ciclópeo)
+  por_volumen:
+    cemento: 1 lata
+    hormigon: 12 latas
+    piedra_grande: 30 % del volumen, tamaño máximo 10"
+    agua: 1 3/4 lata (38 litros)
+  transcripcion: legible
+  nota: la cartilla escribe el tamaño máximo como 10"; verificar si son 10 pulgadas o 10 cm
+- id: DOS-PE-sobrecimiento-ciclopeo
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 58
+  elemento: sobrecimiento (concreto ciclópeo)
+  por_volumen:
+    cemento: 1 lata
+    hormigon: 10 latas
+    piedra_mediana: 25 % del volumen
+    agua: 1 1/2 lata (32 litros)
+  condicion_piedra: muros de 15 cm, piedra mediana de hasta 4 pulgadas; muros de 25 cm, hasta 6 pulgadas
+  transcripcion: legible
+- id: DOS-PE-columnas-vigas-losas
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf:
+  - 37
+  - 46
+  - 58
+  elemento: columnas, vigas (solera, peraltada, chata), losas y escaleras
+  por_volumen:
+    cemento: 1 lata
+    arena_gruesa: 2 latas
+    piedra_chancada_1/2: 4 latas
+    agua: 1 lata (22 litros)
+  transcripcion: legible
+  nota: la cartilla remite a las proporciones del concreto de columnas en su página 29; esa página no se localizó
+    en el PDF. Verificar si el concreto de columnas lleva la misma proporción que vigas y losas.
+- id: DOS-PE-falso-piso
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 58
+  elemento: falso piso
+  por_volumen:
+    cemento: 1 lata
+    hormigon: 9 latas
+    agua: 1 1/4 lata (28 litros)
+  transcripcion: legible
+- id: DOS-PE-mortero-pega
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 27
+  elemento: mortero de pega de muros
+  por_volumen:
+    cemento: 1 lata
+    arena_gruesa_de_rio_limpia: 5 latas
+  transcripcion: legible
+  cruce_norma: comparar con E.070 art. 6 y Tabla 4 (tipos de mortero P1, P2, NP); el pasaje aprobado de E.070 6.3-6.4
+    + Tabla 4 ya está en 04_reglas/pasajes/SET_complementarios.yaml
+- id: DOS-PE-tarrajeo
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 58
+  elemento: tarrajeo
+  por_volumen:
+    primario_forjado: 1 lata de cemento y 5 latas de arena de río; agua hasta que la mezcla esté trabajable
+    secundario_frotachado: 1 lata de cemento y 5 latas de arena fina; agua hasta que la mezcla esté trabajable
+  transcripcion: legible
+- id: MET-PE-cimiento-m3
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 59
+  unidad_de_obra: 1 m3 de cimiento
+  materiales:
+    cemento: 3 bolsas
+    hormigon: 1,24 m3
+    piedra_grande_10_pulg: 0,5 m3
+    agua: 155 litros
+  incluye_desperdicio_pct: 3
+  transcripcion: legible
+  cita: Las cantidades de materiales mostradas incluyen el 3 % de desperdicios (pág. 59)
+- id: MET-PE-sobrecimiento-m3
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 59
+  unidad_de_obra: 1 m3 de sobrecimiento simple
+  materiales:
+    cemento: 3,6 bolsas
+    hormigon: 1,24 m3 (dudoso)
+    piedra: 0,4 m3 (dudoso)
+    agua: 155 litros
+  incluye_desperdicio_pct: 3
+  transcripcion: DUDOSA
+  problema: la capa de texto entrelaza las columnas de esta fila con la siguiente; solo 3,6 bolsas y 155 litros
+    se leen sin ambigüedad. Verificar la fila completa contra la imagen.
+- id: MET-PE-columnas-vigas-losa-m3
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 59
+  unidad_de_obra: 1 m3 de columnas, vigas de confinamiento y losa
+  materiales:
+    cemento: 7,2 bolsas
+    arena_gruesa: 0,44 m3
+    ripio_3/4: 0,9 m3
+    agua: 175 litros
+  incluye_desperdicio_pct: 3
+  transcripcion: legible
+- id: MET-PE-falso-piso-m2
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 60
+  unidad_de_obra: 1 m2 de falso piso
+  materiales:
+    cemento: 0,4 bolsas
+    hormigon: 0,124 m3
+    agua: 16 litros
+  incluye_desperdicio_pct: 3
+  transcripcion: legible
+  nota: la cartilla no dice a qué espesor de falso piso corresponde ese m2. Verificar.
+- id: MET-PE-muro-cabeza-m2
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 60
+  unidad_de_obra: 1 m2 de muro de cabeza
+  materiales:
+    cemento: 0,4 bolsas
+    arena_gruesa: 0,07 m3
+    ladrillo_king_kong: 59 unidades
+  dimension_ladrillo: probablemente 10 x 13 x 24 cm; la capa de texto da lOxl x24cm, verificar
+  incluye_desperdicio_pct: 3
+  transcripcion: legible
+- id: MET-PE-muro-soga-m2
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 60
+  unidad_de_obra: 1 m2 de muro de soga
+  materiales:
+    cemento: 0,23 bolsas
+    arena_gruesa: 0,04 m3
+    ladrillo_king_kong: 36 unidades
+    ladrillo_pandereta: 36 unidades
+  incluye_desperdicio_pct: 3
+  transcripcion: legible
+  nota: los 36 de king kong y los 36 de pandereta son alternativas (un muro lleva uno u otro), no una suma. Verificar
+    contra la imagen.
+- id: MET-PE-losa-aligerada-m2
+  pais: PE
+  doc: PUCP-SENCICO-2004
+  pagina_pdf: 60
+  unidad_de_obra: 1 m2 de losa aligerada
+  materiales:
+    cemento: 0,23 bolsas (dudoso)
+    arena_gruesa: 0,04 m3 (dudoso)
+    ripio_3/4: 0,056 m3
+    agua: 14 litros
+    ladrillo_de_techo: 8,4 unidades de 12 x 30 x 30 cm
+  incluye_desperdicio_pct: 3
+  transcripcion: DUDOSA
+  problema: las cifras de cemento y arena coinciden exactamente con las del muro de soga, lo que sugiere que la
+    capa de texto las arrastró de la fila anterior; además aparece 10,5 unidades dos veces sin material asociado
+    (probablemente ladrillo de techo de otro espesor). Para una losa de 20 cm, 0,23 bolsas/m2 parece bajo. Verificar
+    la fila entera contra la imagen antes de usarla.
+- id: DOS-CO-concreto-AIS
+  pais: CO
+  doc: AIS-LARED-2001
+  archivo: 02_corpus/12_AIS-LARED_Manual-mamposteria-2001.pdf
+  pagina_pdf: 21
+  elemento: 'tabla Dosificación del Concreto, por volumen, cemento : arena lavada : grava'
+  por_volumen:
+    bases: '1 : 2 : 2 1/2'
+    columnas_y_vigas: '1 : 2 : 2'
+    pisos: '1 : 2 : 3'
+    dinteles: '1 : 2 : 3'
+  agua: en lo posible, la cantidad de agua en peso = la mitad de la cantidad de cemento en peso
+  medicion: las partes se deben medir en el mismo recipiente (balde, tarro o cajón)
+  transcripcion: legible
+  nota: la piedra o cascajo no debe ser frágil ni tener tamaños mayores a 7 cm (misma página)
+- id: DOS-CO-mortero-pega-AIS
+  pais: CO
+  doc: AIS-LARED-2001
+  pagina_pdf: 24
+  elemento: mortero de pega
+  por_volumen: 'nunca inferior a 1 : 4 (cemento : arena)'
+  cal: la cal no reemplaza el cemento pero mejora la mezcla; 40 kg de cal por 55 galones de agua
+  transcripcion: legible
+- id: DOS-CO-cimiento-ciclopeo-AIS
+  pais: CO
+  doc: AIS-LARED-2001
+  pagina_pdf: 28
+  elemento: cimiento de concreto ciclópeo
+  composicion: '60 % de concreto 1:2:3 (cemento : arena : grava, en volumen) más 40 % de piedra rajón o media zonga'
+  geometria_minima: altura no inferior a 30 cm; ancho nunca menor a 30 cm
+  viga_de_cimentacion: concreto 1:2:3, espesor mayor que el muro que recibe, altura no inferior a 20 cm, 4 varillas
+    longitudinales de diámetro mínimo 3/8 de pulgada, estribos de 1/4 de pulgada cada 20 cm
+  transcripcion: legible
+  cruce_norma: comparar con NSR-10 E.2 (pasajes aprobados de E.2.1.4, E.2.1.5, E.2.2.3-E.2.2.5); si la norma fija
+    un mínimo distinto, manda la norma y la cartilla queda solo como dosificación
+- id: DOS-CO-mortero-resistencia-UNGRD
+  pais: CO
+  doc: UNGRD-2021
+  archivo: 02_corpus/23_UNGRD_Guia-mamposteria-confinada-2021.pdf
+  pagina_pdf: 29
+  elemento: mortero de pega, resistencia
+  valor: resistencia mínima a compresión a los 28 días de 7,5 MPa (75 kg/cm2), medida en cilindros de 75 mm de diámetro
+  cal: 40 kg de cal por 55 galones de agua
+  transcripcion: legible
+- id: DOS-CO-ciclopeo-PROSOFI
+  pais: CO
+  doc: Javeriana-PROSOFI-2013
+  archivo: 02_corpus/13_Javeriana-PROSOFI_Cartilla-autoconstruccion-2013.pdf
+  pagina_pdf:
+  - 19
+  - 24
+  elemento: concreto ciclópeo de cimentación
+  composicion: 'concreto 1:2:3 (cemento : arena : grava, en volumen); el PDF dice aproximadamente un 30 % de su
+    volumen total de piedra en la pág. 19 y el 40 % del volumen del cimiento en la pág. 24'
+  medicion: 'una caneca de 5 galones sirve de recipiente de medida; ejemplo de la cartilla: 1 caneca de cemento,
+    2 de arena y 2 de grava para una columna'
+  transcripcion: legible
+  DISCREPANCIA: 30 % (pág. 19) contra 40 % (pág. 24) en el mismo documento, y 40 % en el doc 12. Hay que decidir
+    el valor que usa la app.
+- id: DOS-BIN-concreto-CMN
+  pais: PE+CO
+  doc: CMN-2018
+  archivo: 02_corpus/04_ConfinedMasonryNetwork_Manual-1y2pisos-2018.pdf
+  pagina_pdf:
+  - 34
+  - 35
+  elemento: concreto
+  por_volumen: '1 : 2 : 3 (cemento : arena : grava) más 0,5 a 1 de agua respecto del cemento'
+  equivalencia: 1:2:3 equivale a unos 250 kg de cemento por m3 de concreto fresco, con el que el manual asume una
+    resistencia a compresión de 15 N/mm2 (clase C12/15)
+  minimo_expuesto: concreto expuesto al medio ambiente, mínimo 300 kg de cemento por m3 (clase C25/30)
+  agua: el agua nunca debe ser mayor que el volumen de cemento usado en la mezcla
+  transcripcion: legible
+  nota: la tabla de la Figura 54 (equivalencias de 200, 250 y 350 kg/m3 con sus proporciones) salió incompleta en
+    la capa de texto. Verificar contra la imagen.
+  CONTRADICCION: la equivalencia '1:2:3 ~ 250 kg de cemento por m3' NO cuadra con la proporcion. Calculando 1:2:3
+    por volumenes absolutos con las densidades de CAPECO (pag. 67) salen 8,35 bolsas de 42,5 kg = 355 kg/m3, y 1:2:2
+    da 9,72 bolsas, practicamente igual al APU de f'c = 210 del mismo libro (9,73). Los 250 kg/m3 corresponden a
+    una mezcla mucho mas pobre (del orden de 1:3:5). lista_compra.py NO usa esta cita; usa el metodo de CAPECO.
+  decision_Sergio: '4-dic-2026: se deja anotada, no se retira del corpus; la app no la usa.'
+- id: DOS-BIN-mortero-CMN
+  pais: PE+CO
+  doc: CMN-2018
+  pagina_pdf: 38
+  elemento: mortero de cemento (Figura 65)
+  tabla:
+  - tipo: mortero de cemento
+    cemento: 1 parte
+    arena: 3 partes
+    resistencia: 12 N/mm2
+  - tipo: mortero de cemento
+    cemento: 1 parte
+    arena: 5 partes
+    resistencia: 4 N/mm2
+  condicion: el mortero 1:5 solo puede usarse si los bloques de mampostería tienen un ancho mayor a 15 cm
+  transcripcion: legible
+- id: DOS-BIN-desencofrado-CMN
+  pais: PE+CO
+  doc: CMN-2018
+  pagina_pdf: 38
+  elemento: días de espera para remover el encofrado (Figura 64)
+  tabla:
+    lados_de_vigas_de_amarre: 2 días, cubrir inmediatamente con lonas
+    lados_de_columnas_de_amarre: 3 días
+    fondo_de_losas_vigas_o_dinteles_luz_hasta_3_m: 8 a 14 días
+    fondo_luz_entre_3_y_6_m: 16 a 24 días
+    fondo_luz_mayor_a_6_m: 24 a 35 días
+    voladizos: lo más posible, por lo menos 35 días
+  transcripcion: legible
+  uso: 'no es dosificación, pero manda en el rendimiento del encofrado: cuántas veces se reusa el tablero y cuánto
+    dura cada ciclo'
