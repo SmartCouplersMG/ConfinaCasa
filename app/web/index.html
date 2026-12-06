@@ -933,14 +933,20 @@ async function indLeerPlantas(I, sel, R, pais) {   // un dibujo a la vez, recort
       let cuerpo = I.f, tipo = I.f.type;
       if (I.ctx.length) { cuerpo = new FormData(); cuerpo.append("bosquejo", I.f); I.ctx.forEach(c => cuerpo.append("contexto", c)); tipo = "multipart"; }
       const r = await api("/api/leer", cuerpo, tipo, {"X-Contexto": encodeURIComponent(JSON.stringify(ctx))}); if (!r.ok) throw new Error(errorDe(r));
-      const tarde = E !== E0 || REV !== rev0;                        // antes de importar: importaLectura sube REV
+      // antes de importar (importaLectura sube REV). Solo para el primer dibujo: después, las columnetas automáticas del piso
+      // recién cargado cambian E/REV solas y el piso siguiente quedaba aparte sin juntarse (5-dic); juntaPiso solo toca su piso.
+      const tarde = E !== E0 || (p === sel[0] && REV !== rev0);       // otro plano abierto mientras tanto: siempre aparte
       const M = importaLectura(r.d.lectura, pais), av = `Piso ${p.piso}: ${(r.d.avisos || []).join(" ")}`;
       if (tarde) { UI.lectura = {M, av}; break; }                     // se trabajó mientras se esperaba: se ofrece aparte
       if (E && otro) juntaPiso(M, p.piso); else carga(M);
       UI.ocupado = "foto";                                           // carga() lo limpia: sigue la lectura del piso siguiente
       avs.push(av); }
     UI.aviso = `Se leyeron ${avs.length} dibujo(s) por separado. ${avs.join(" ")}`; }
-  catch (e) { UI.ocupado = ""; autoCols(); return falla(e); }
+  catch (e) { UI.ocupado = "";
+    const faltan = sel.slice(avs.length).map(p => p.piso);          // lo ya leído se conserva; se dice qué piso falta y cómo leerlo
+    if (avs.length && E) UI.aviso = `Se leyó ${avs.length} dibujo(s), pero el piso ${faltan.join(" y ")} no se pudo leer (${e.message || e}). ${avs.join(" ")} `
+      + `Para leerlo: en el editor vaya al piso ${faltan[0]} y use «Subir foto del piso ${faltan[0]}» con la misma foto, o dibújelo.`;
+    autoCols(); return falla(e); }
   UI.ocupado = ""; autoCols(); pinta();
 }
 function caja(M, piso) {                         // rectángulo de los nudos de un piso, o null si está vacío
