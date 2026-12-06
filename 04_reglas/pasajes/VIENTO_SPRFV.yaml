@@ -1,0 +1,150 @@
+# Viento sobre la casa entera (sistema principal: muros que llevan la fuerza horizontal al suelo), para compararlo con
+# el sismo en la memoria. Pedido de Sergio (5-dic-2026): «en la memoria incluir el análisis sísmico y el de viento»;
+# eligió transcribir primero la Figura B.6.4-2 (Método 1 del SPRFV) en vez de usar solo el mínimo de B.6.1.3.1.
+# Redactados por Claude el 5-dic-2026; APROBADOS por Sergio el 6-dic-2026 (con las lecturas de cada nota_lectura), desde las imágenes renderizadas a 170 dpi (no desde la capa de texto).
+# Documento: Titulo-B.pdf de G:\Mi unidad\03_CORPUS\01_Normas\01-NSR-10\01-Titulos\ (sha256 a45d7e1e…c82d;
+# página impresa B-n = página PDF n + 6). El Decreto 340 de 2012 cambia solo la tabla y la nota de la Fig. B.6.4-1
+# (ya en VIENTO_CUBIERTA.yaml) y corrige la Fig. B.6.4-2 de componentes (B.6.4-3 en esta numeración); no se revisaron
+# otros decretos para B.6.4.1.1, B.6.4.2.1 ni la tabla ps10.
+# Verificación independiente: revision/VERIFICACION_VIENTO_SPRFV.md (transcripción a ciegas por un subagente).
+# Unidades: kN/m², m. Solo se transcriben las columnas de presión horizontal (A, B, C, D): las verticales (E a H) y las
+# de alero no entran en la fuerza horizontal que se compara con el sismo.
+
+pasajes:
+
+  - pasaje_id: "NSR10-TituloB#B.6.4.1.1-B.6.4.2.1"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "B.6.4.1.1 (a)-(h), B.6.4.2.1 (ec. B.6.4-1) y B.6.4.2.1.1"
+    tema: W
+    fuente_trabajo: {archivo: "G:/Mi unidad/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-B.pdf", pagina_pdf: "31, 32", pagina_impresa: "B-25, B-26"}
+    texto: >-
+      B.6.4.1.1 — Sistema Principal de Resistencia de Fuerzas de Viento (SPRFV) — Para el diseño del SPRFV el edificio
+      debe cumplir todas las siguientes condiciones: (a) El edificio sea de diafragma simple como se define en la sección
+      B.6.2. (b) El edificio sea bajo de acuerdo con la sección B.6.2. (c) El edificio sea cerrado como se define en la
+      sección B.6.2 y cumpla las provisiones de zonas propensas a huracanes de acuerdo con la sección B.6.5.9.3. (d) El
+      edificio sea de forma regular como se define en la sección B.6.2. (e) El edificio no sea clasificado como flexible
+      como se define en la sección B.6.2. (f) Las características de respuesta del edificio sean tales que el mismo no
+      esté sujeto a cargas por viento a través de él, a generación de vórtices, a inestabilidad por golpeteo o aleteo, y
+      no esté ubicado en un sitio en el que se puedan presentar efectos de canalización o sacudimiento por la estela de
+      obstrucciones en barlovento, que obliguen a consideraciones especiales. (g) El edificio tenga una sección
+      transversal aproximadamente simétrica en cada dirección y tenga una cubierta plana o cubierta a dos o cuatro aguas
+      con ángulo de inclinación θ ≤ 45°. (h) El edificio esta eximido de los casos de carga torsional indicados en la
+      Nota 5 de la fig. B.6.5-7, o estos casos no controlan el diseño de ninguno de los elementos del SPRFV del edificio.
+      B.6.4.2.1 — Sistema Principal de Resistencia de Fuerzas de Viento (SPRFV) — Las presiones de viento de diseño
+      simplificado, ps, representan la presión neta (suma de presiones internas y externas) que se debe aplicar a las
+      proyecciones horizontales y verticales de las superficies del edificio como se muestra en la fig. B.6.4-2. Para la
+      presión horizontal (zonas A, B, C y D), ps es la combinación de las presiones netas a barlovento y sotavento, ps se
+      determinará con la siguiente Ec.:
+      ps = λ Kzt I PS10 (B.6.4-1)
+      donde; λ = factor de ajuste por altura y exposición, de la fig. B.6.4-2 (continuación). Kzt = factor topográfico
+      como se define en la sección B.6.5.7 evaluado a la altura promedio de la cubierta, h ecuación B.6.5-1. I = factor
+      de importancia como se define en la sección B.6.5.5. PS10 = presión de viento de diseño simplificada para la
+      categoría de exposición B, con h=10 m de la fig. B.6.4-2.
+      B.6.4.2.1.1 - Presiones Mínimas - Los efectos de carga de las presiones de viento de diseño de la sección
+      B.6.4.2.1 no serán menores que el caso de carga mínima de la sección B.6.1.3.1, suponiendo presiones ps, de
+      +0.40 kN/m2 para las zonas A, B, C y D y de 0 kN/m2 para las zonas E, F, G y H.
+    formula_lectura: "ps = lam * Kzt * I * ps10  # kN/m2; fuerza = suma(ps_zona * area_zona) y no menos que 0.40 * area proyectada total"
+    nota_lectura: >-
+      Lecturas de Claude, aceptadas por Sergio (6-dic-2026): (1) una casa de 1 o 2 pisos de mampostería confinada con losa o cubierta a dos
+      aguas se toma como baja, cerrada, regular, rígida y de diafragma simple (condiciones a–e y g); (f) y (h) no se
+      verifican: la app lo dice en la memoria. (2) Como en la correa, la tabla ps10 se lee con la velocidad de B.2.3 de
+      la región y se escala por (V B.2.4 / V B.2.3)² para usarla con las combinaciones de B.2.4 (1.0W), lectura ya
+      aceptada por Sergio el 3-dic-2026 para la Fig. B.6.4-3. (3) El mínimo de B.6.4.2.1.1 se aplica como un caso
+      aparte: 0,40 kN/m² sobre toda la proyección vertical (muros y cubierta) y se toma el mayor de los dos casos.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p031.png, 04_reglas/pasajes/revision/NSR10-TituloB_p032.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-06 (verificación independiente 150/150: revision/VERIFICACION_VIENTO_SPRFV.md; lecturas de nota_lectura aceptadas)"
+
+  - pasaje_id: "NSR10-TituloB#FiguraB.6.4-2-ps10"
+    doc_id: NSR10-TituloB
+    version_id: NSR-10-Decreto-926-2010
+    numeral: "Figura B.6.4-2 (notas 1 a 10) y Figura B.6.4-2 (continuación): presión ps10 del SPRFV, zonas A a D, y factor λ"
+    tema: W
+    fuente_trabajo: {archivo: "G:/Mi unidad/03_CORPUS/01_Normas/01-NSR-10/01-Titulos/Titulo-B.pdf", pagina_pdf: "46, 47, 48", pagina_impresa: "B-40, B-41, B-42"}
+    texto: >-
+      Sistema Principal de Resistencia de Fuerza de Viento (SPRFV) – Método 1. Figura B.6.4-2. Presiones de Viento de
+      Diseño. Edificios Cerrados. h ≤ 18.0 m. Muros y Cubiertas.
+      Notas: 1. Las presiones mostradas se aplican a las proyecciones verticales y horizontales para la categoría de
+      exposición B, a una altura h = 10.0 m, I = 1.0 y Kzt = 1.0. Para ajustar a otras condiciones se debe usar la
+      Ecuación B.6.4-1. 2. Los patrones de carga mostrados deben aplicarse a cada esquina del edificio y se tomara cada
+      una como la esquina de referencia (Véase Figura B 6.5-7). 3. Para el diseño del SPRFV longitudinal use θ = 0°, y
+      localice la zona de borde E/F, G/H a la mitad de longitud del edificio. 4. Los casos de carga 1 y 2 deben
+      verificarse para 25° < θ ≤ 45°. Se da el caso de carga 2 a 25° solo para interpolaciones entre 25° y 30°. 5. Los
+      signos positivo y negativo significan presiones y succiones actuando sobre las superficies respectivamente. 6. Se
+      permite interpolación lineal para pendientes diferentes a las mostradas. 7. La carga total horizontal no será
+      menor de la determinada suponiendo ps = 0 en las zonas B y D. 8. Las zonas de presión representan lo siguiente:
+      Zonas Horizontales de Presión – Suma de las presiones netas (internas y externas) a barlovento y sotavento, en la
+      proyección vertical de: A – Zona final del muro; B – Zona final de la cubierta; C – Zona interior del muro; D – Zona
+      interior de la cubierta. [...] 10. Notación: a : 10% de la menor dimensión horizontal o 0.4h, la que sea menor. No
+      debe ser menor al 4% de la menor dimensión horizontal o 0.9m. h : altura media de la cubierta en metros. Cuando
+      θ ≤ 10°, se usara la altura hasta el alero. θ : Angulo de inclinación de la cubierta, en grados.
+      [Figura: la zona A (y B en la cubierta) tiene ancho 2a desde la esquina de referencia.]
+      Figura B.6.4-2 (Continuación). Procedimiento Simplificado: Presión Básica de Viento, ps10 (kN/m2) (Exposición B a
+      una altura h = 10.0 m, Kzt = 1.0, con I = 1.0). Columnas: Velocidad Básica de Viento m/s (km/h) | Angulo de
+      Inclinación de la cubierta (grados) | Caso de Carga | Zonas: Presiones Horizontales A B C D; Presiones Verticales
+      E F G H; Aleros EOH GOH. [Las cifras de A a D se transcriben en "tabla"; el caso 2 a 25° no trae valores en A–D
+      ("----") y a 30–45° repite el caso 1 en A–D.]
+      Factor de Ajuste por Altura del Edificio y Exposición, λ (B-42): Altura Media del Edificio (m) | Exposición B | C
+      | D: 4,5 | 1.00 | 1.21 | 1.47; 6,0 | 1.00 | 1.29 | 1.55; 7,5 | 1.00 | 1.35 | 1.61; 9,0 | 1.00 | 1.40 | 1.66;
+      10,5 | 1.05 | 1.45 | 1.70; 12,0 | 1.09 | 1.49 | 1.74; 13,5 | 1.12 | 1.53 | 1.78; 15,0 | 1.16 | 1.56 | 1.81; 16,5
+      | 1.19 | 1.59 | 1.84; 18,0 | 1.22 | 1.62 | 1.87.
+    tabla:
+      velocidades_m_s: [17, 22, 28, 33, 36]
+      angulos: [5, 10, 15, 20, 25, 30]          # "0 a 5" -> 5 (vale de 0 a 5); "30 a 45" -> 30 (vale de 30 a 45)
+      # velocidad -> ángulo -> [A, B, C, D], caso de carga 1
+      ps10:
+        17: {5: [0.11, -0.05, 0.07, -0.03], 10: [0.12, -0.05, 0.08, -0.03], 15: [0.13, -0.04, 0.09, -0.02],
+             20: [0.15, -0.04, 0.10, -0.02], 25: [0.13, 0.02, 0.10, 0.02], 30: [0.12, 0.08, 0.09, 0.06]}
+        22: {5: [0.19, -0.10, 0.12, -0.06], 10: [0.21, -0.09, 0.14, -0.05], 15: [0.24, -0.08, 0.16, -0.04],
+             20: [0.26, -0.07, 0.17, -0.04], 25: [0.24, 0.04, 0.17, 0.04], 30: [0.21, 0.14, 0.17, 0.11]}
+        28: {5: [0.29, -0.15, 0.19, -0.09], 10: [0.33, -0.14, 0.22, -0.08], 15: [0.37, -0.12, 0.25, -0.07],
+             20: [0.41, -0.11, 0.27, -0.06], 25: [0.37, 0.06, 0.27, 0.06], 30: [0.33, 0.23, 0.26, 0.18]}
+        33: {5: [0.42, -0.22, 0.28, -0.13], 10: [0.48, -0.20, 0.32, -0.11], 15: [0.53, -0.18, 0.35, -0.10],
+             20: [0.59, -0.15, 0.39, -0.08], 25: [0.53, 0.08, 0.38, 0.09], 30: [0.48, 0.32, 0.38, 0.26]}
+        36: {5: [0.50, -0.26, 0.33, -0.15], 10: [0.56, -0.23, 0.37, -0.13], 15: [0.62, -0.21, 0.41, -0.12],
+             20: [0.69, -0.18, 0.46, -0.10], 25: [0.62, 0.10, 0.45, 0.10], 30: [0.56, 0.38, 0.44, 0.30]}
+      lambda:   # altura media (m): [B, C, D]
+        4.5: [1.00, 1.21, 1.47]
+        6.0: [1.00, 1.29, 1.55]
+        7.5: [1.00, 1.35, 1.61]
+        9.0: [1.00, 1.40, 1.66]
+        10.5: [1.05, 1.45, 1.70]
+        12.0: [1.09, 1.49, 1.74]
+        13.5: [1.12, 1.53, 1.78]
+        15.0: [1.16, 1.56, 1.81]
+        16.5: [1.19, 1.59, 1.84]
+        18.0: [1.22, 1.62, 1.87]
+    formula_lectura: "ps10 = tabla['ps10'][V23] interpolada linealmente en θ (nota 6; θ < 5 -> fila 5, θ > 30 -> fila 30); a = max(min(0.1*Bmin, 0.4*h), 0.04*Bmin, 0.9); zona A y B de ancho 2a, C y D el resto; B y D no menos que 0 (nota 7)"
+    nota_lectura: >-
+      Lecturas de Claude, aceptadas por Sergio (6-dic-2026): (1) dirección transversal (viento perpendicular a la cumbrera) con el θ real de
+      la cubierta; longitudinal (paralelo a la cumbrera) con θ = 0 (nota 3), y entonces la culata triangular se carga
+      como muro (A y C). Cubierta de losa: θ = 0 en las dos direcciones. (2) La zona A se pone en una sola esquina
+      (la de referencia); el resultado no cambia al rotarla porque se compara la fuerza total por piso. (3) B y D se
+      toman ≥ 0 (nota 7: la succión en la cubierta no puede rebajar la fuerza horizontal total). (4) La tabla del λ de
+      esta figura es la misma que la de la Fig. B.6.4-3 ya aprobada hasta 12 m; aquí se agrega de 13,5 a 18 m.
+    evidencia: [04_reglas/pasajes/revision/NSR10-TituloB_p046.png, 04_reglas/pasajes/revision/NSR10-TituloB_p047.png, 04_reglas/pasajes/revision/NSR10-TituloB_p048.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-06 (verificación independiente 150/150: revision/VERIFICACION_VIENTO_SPRFV.md; lecturas de nota_lectura aceptadas)"
+
+  - pasaje_id: "E020-2006#12-muros"
+    doc_id: E020-2006
+    version_id: DS-011-2006-VIVIENDA
+    numeral: "12.1, 12.4 y Tabla 4 (rotulada «TABLA 5.4»): superficies verticales"
+    tema: W
+    fuente_trabajo: {archivo: 02_corpus/25_E020-2006_Cargas.pdf, pagina_pdf: "11-13"}
+    texto: >-
+      12.1 [...] suponiendo que éste actúa en dos direcciones horizontales perpendiculares entre sí. En la estructura la
+      ocurrencia de presiones y/o succiones exteriores serán consideradas simultáneamente. [...] 12.4 [...] Ph = 0.005 C
+      Vh^2 [...] TABLA 5.4 FACTORES DE FORMA (C): Superficies verticales de edificios | BARLOVENTO +0.8 | SOTAVENTO -0.6.
+    tabla:
+      C_vertical: {barlovento: 0.8, sotavento: -0.6}
+    formula_lectura: "C_total = C_barlovento - C_sotavento = 0.8 + 0.6 = 1.4; F = 0.005 * C_total * Vh**2 * area_proyectada  # kgf"
+    nota_lectura: >-
+      Lectura de Claude, aceptada por Sergio (6-dic-2026): el texto es el del pasaje aprobado E020-2006#12 (no se transcribe de nuevo); lo
+      nuevo es usarlo para la casa entera: presión a barlovento y succión a sotavento simultáneas (12.1) empujan hacia el
+      mismo lado, C = 1,4 sobre la proyección vertical; la presión interior se anula entre las dos caras. Fuerza de
+      servicio (sin mayorar).
+    evidencia: [04_reglas/pasajes/revision/E020-2006_MVCS_p12.png]
+    estado: aprobado
+    revisado_por: "Sergio 2026-12-06 (verificación independiente 150/150: revision/VERIFICACION_VIENTO_SPRFV.md; lecturas de nota_lectura aceptadas)"

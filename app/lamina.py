@@ -518,6 +518,8 @@ def panos_losa(p, n):
 
     def cubierto(d, c, a, b, lista):
         ivs = sorted((o[2], o[3]) for o in lista if o[0] == d and abs(o[1] - c) <= TOL_LOSA)
+        if not ivs:                       # 6-dic: sin muro ni viga en la línea no hay apoyo, aunque el tramo mida ≤ TOL_LOSA
+            return False
         for i0, i1 in ivs:
             if i0 > a + TOL_LOSA:
                 return False
@@ -4667,6 +4669,13 @@ def _autoprueba():
     q6["vanos"] = [{"id": "V1", "piso": 1, "tipo": "puerta", "x0": 3, "y0": 2, "x1": 3, "y1": 3}]
     q6["muros"][4:] = [mu(5, 3, 0, 3, 2), mu(6, 3, 3, 3, 6)]       # puerta en el muro de carga: la viga sigue encima
     assert len(panos_losa(q6, 1)) == 2 and not any(r["libres"] for r in panos_losa(q6, 1))
+    # 6-dic: los bordes de dos ventanas dejan una columna de celdas de 0,10 m (x 3,4–3,5) y una fila que corta en y = 1,8;
+    # una línea sin muro ni viga no separa paños aunque el tramo mida ≤ TOL_LOSA (antes salía un paño de 0,20 m)
+    q7 = {"muros": [mu(1, 0, 0, 2.5, 0), mu(2, 3.5, 0, 6, 0), mu(3, 6, 0, 6, 4), mu(4, 6, 4, 0, 4), mu(5, 0, 4, 0, 1.8),
+                    mu(6, 0, 0.4, 0, 0), mu(7, 3.4, 0, 3.4, 4)],
+          "vanos": [{"id": "V1", "piso": 1, "tipo": "ventana", "x0": 2.5, "y0": 0, "x1": 3.5, "y1": 0},
+                    {"id": "V2", "piso": 1, "tipo": "ventana", "x0": 0, "y0": 0.4, "x1": 0, "y1": 1.8}]}
+    assert sorted(r["rect"] for r in panos_losa(q7, 1)) == [(0, 0, 3.4, 4), (3.4, 0, 6, 4)] and not any(r["libres"] for r in panos_losa(q7, 1)), panos_losa(q7, 1)
     assert all(ESP.EST.get(k) == "aprobado" for v in CIMENTAR.values() for _, k, _ in v if k)   # recomendaciones solo de pasajes aprobados
     assert "Recomendaciones para cimentar" in s and "SUELO NATURAL FIRME" in s and "(E.050 24)" in s_pe and "≥ 800" in s_pe
     # mampostería: solo pasajes aprobados; cuchilla dibujada desde el 3D; en Perú la junta lleva las cifras de 10.2

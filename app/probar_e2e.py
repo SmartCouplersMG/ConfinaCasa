@@ -456,14 +456,17 @@ def recorrido(nav, url, ancho):
     ok(f"chat (modo pasajes): pega el resultado del motor y muestra {len(c['fuentes'])} pasajes; el extracto literal se abre al tocarlo")
     # columnas: proponer → editar → evaluar la alternativa → aceptar → fijar de nuevo → evaluar → comparación
     abre(pg, "mejora"); pg.wait_for_function("UI.prop && UI.prop.estado == 'ok'", timeout=120000)
-    assert pg.locator("#mej button").count() == 1 and pg.locator("#prop, #pm").count() == 0              # Mejora: un solo botón (3-dic)
+    assert pg.locator("#mej button").count() == 1 and pg.locator("#prop").count() == 0                   # Mejora: un solo botón (3-dic)
+    assert ev("UI.mej") == "mur" and ev("UI.pm.auto") and pg.locator("#pm").count() == 1                 # 5-dic: Revisar ya pidió las mejoras
     assert "der" in pg.get_attribute("#tab", "class").split() and pg.locator("#semaforo").count() == 0            # Mejora: panel a la derecha
     prop = post(url, "/api/proponer", {"proyecto": p1})
     assert prop["columnas"] and all(k["bx"] and k["by"] for k in prop["columnas"])                       # cada una con su sección
-    with pg.expect_response(lambda r: r.url.endswith("/api/mejorar_ia"), timeout=300000) as rm:
-        pg.click("#b-mej-ia")                                       # muros + columnetas del programa, el motor revisa; consejos de IA
+    pg.wait_for_function("UI.pm.estado != 'esperando'", timeout=300000)      # la de Revisar: muros + columnetas del programa y consejos de IA
+    pedidos = []; pg.on("request", lambda r: r.url.endswith("/api/mejorar_ia") and pedidos.append(r))
+    pg.click("#b-mej-ia")                                           # dibuja la propuesta que ya llegó, sin pedirla otra vez
     pg.wait_for_selector("#pm-lista, #pm-nada, #pm-error", timeout=300000)
-    MI = rm.value.json(); n = len(MI["columnas"])
+    MI = ev("UI.pm.d"); n = len(MI["columnas"])
+    assert not pedidos and ev("UI.capaM"), pedidos
     assert n > 0 and "Arregla" in pg.inner_text("#mej-resumen"), (n, MI["mensaje"])
     assert pg.is_visible("#mej-aviso-ia") and "Recomendaciones de IA" in pg.inner_text("#mej-aviso-ia") and pg.is_visible("#ia-sin-consejos")   # sin modelo: sin consejos, dicho
     assert ev("E.columnas.length") == 0 and ev("vigente()") and not errores, errores                    # proponer no toca el plano

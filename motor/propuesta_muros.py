@@ -14,7 +14,9 @@ Además, continuidad entre pisos (continuidad()): un tramo del 2.º piso que que
 no tiene muro debajo, y una columna al borde de una abertura de arriba que no cae sobre una de abajo no llega al motor.
   alinear_vano   la abertura del 2.º piso que pisa parte de una del 1.º sin cubrirla entera se ensancha hasta cubrirla
                  (decisión de Sergio, 2-dic-2026: si la de arriba ya cubre la de abajo, el muro de arriba se apoya en
-                 muro y no se propone nada; las otras salidas, achicar la de abajo o una viga, no se proponen)
+                 muro; las otras salidas, achicar la de abajo o una viga, no se proponen). Desde el 5-dic, si la de
+                 arriba sobresale menos de 0,50 m, se achica al ancho de la de abajo para que sus columnas bajen
+Y (5-dic) aberturas() corrige E.3.4 en un mismo muro y divisorios() vuelve de carga los divisorios que pueden contar.
   abrir_arriba   si encima de una abertura del 1.º hay muro corrido, se abre arriba una ventana del mismo ancho
 
 Cuidado con los espacios (decisión de Sergio, 1-dic-2026), sobre una malla de 10 cm de la planta:
@@ -36,6 +38,7 @@ TOL = 0.05
 MIN_NUEVO = 1.0          # m: tramos más cortos no se proponen
 CAJA_ALINEADA = 0.15     # m: ejes paralelos a menos de esto (y a más de TOL) son un error de proyecto.validar
 MIN_ENTRE = 4.8          # m: separación mínima entre dos líneas para proponer una intermedia (deja un cuarto de 2,40 m a cada lado)
+ACHICA_MAX = 0.5        # m: si la abertura de arriba sobresale menos que esto de la de abajo, se achica (5-dic)
 ORDEN = {("convertir", None): 0, ("nuevo", "existente"): 1, ("nuevo", "intermedia"): 2, ("cerrar_ventana", None): 3}
 
 
@@ -150,7 +153,17 @@ def continuidad(p):
                 usados.add(a["id"])
                 a0, a1 = _iv(a, d)
                 if _cubierto([_iv(x, d) for x in altos], b0, b1) >= b1 - b0 - TOL:
-                    continue                                   # arriba cubre toda la abertura de abajo: el muro se apoya en muro
+                    # arriba cubre toda la abertura de abajo: el muro se apoya en muro. Pero si sobresale poco por un lado,
+                    # las columnas de sus bordes caen junto a las de abajo sin coincidir (más de 5 cm) y no llegan al motor:
+                    # esos muros del 2.º piso no cuentan. Se achica la de arriba al ancho de la de abajo (pedido de Sergio,
+                    # 5-dic-2026: «hacer un vano más corto para que las columnas continúen abajo»).
+                    if len(altos) == 1 and (TOL < b0 - a0 < ACHICA_MAX or TOL < a1 - b1 < ACHICA_MAX) \
+                            and b0 - a0 < ACHICA_MAX + TOL and a1 - b1 < ACHICA_MAX + TOL and b1 - b0 >= 0.5:
+                        out.append({"tipo": "alinear_vano", "id": a["id"], "antes": [a0, a1], **base, **_seg(d, eje, b0, b1),
+                                    "texto": f"Achicar la {'puerta' if a.get('tipo') == 'puerta' else 'ventana'} {a['id']} del piso 2 "
+                                             f"de {a1 - a0:.2f} a {b1 - b0:.2f} m, justo encima de la abertura del piso 1: así las "
+                                             "columnas de sus bordes continúan hasta la cimentación y los muros de arriba cuentan".replace(".", ",", 2)})
+                    continue
                 n0, n1 = min(a0, b0), max(a1, b1)              # se ensancha hasta cubrir la de abajo
                 izq = next((m for m in linea if abs(_iv(m, d)[1] - a0) <= TOL), None)
                 der = next((m for m in linea if abs(_iv(m, d)[0] - a1) <= TOL), None)
@@ -159,6 +172,128 @@ def continuidad(p):
                 out.append({"tipo": "alinear_vano", "id": a["id"], "antes": [a0, a1], **base, "L": round(n1 - n0, 3), **_seg(d, eje, n0, n1)})
             elif any(_iv(m, d)[0] <= b0 - 0.1 + 1e-9 and _iv(m, d)[1] >= b1 + 0.1 - 1e-9 for m in linea):
                 out.append({"tipo": "abrir_arriba", **base})
+    return out
+
+
+# ---------------------------------------------------------------- aberturas E.3.4 y divisorios (pedido de Sergio, 5-dic-2026)
+# Hallazgos que «Mejorar» dejaba sueltos porque el programa solo buscaba muros. Ajustes mínimos, en este orden:
+#   - dos aberturas del mismo muro demasiado juntas: se corre una (si hay sitio); si no, se achica la ventana
+#   - aberturas que suman la mitad o más del muro: se achican las ventanas, centradas, hasta un 5 % por debajo
+#   - abertura pegada a la esquina: se corre hacia dentro para dejar 0,30 m de muro (si no cabe, se achica)
+# No toca aberturas que tienen otra encima o debajo (romperían la continuidad entre pisos). Cifras de la regla:
+# NSR-10 E.3.4.1-E.3.4.3 (las mismas de chequeos_co.co_aberturas); los márgenes (0,55 m, 5 %, 0,30 m) son de la app.
+SEP_OBJ, MARGEN_MITAD, ESQUINA, VENTANA_MIN = 0.55, 0.05, 0.30, 0.60
+
+
+def _cadenas_vanos(p, piso, d):
+    """[{eje, a, b, vanos}] por línea continua de muros y vanos del piso en la dirección d."""
+    vanos = [v for v in p.get("vanos", []) if v["piso"] == piso and _dir(v) == d]
+    ids = {v["id"] for v in vanos}
+    piezas = [m for m in p["muros"] if m["piso"] == piso and _dir(m) == d] + vanos
+    out = []
+    for x in sorted(piezas, key=lambda x: (round(_eje(x, d), 2), _iv(x, d))):
+        e, (a, b) = _eje(x, d), _iv(x, d)
+        es_vano = x["id"] in ids and x in vanos
+        g = out[-1] if out else None
+        if g and abs(g["eje"] - e) <= TOL and a <= g["b"] + TOL:
+            g["b"] = max(g["b"], b)
+            g["vanos"] += [x] * es_vano
+        else:
+            out.append({"eje": e, "a": a, "b": b, "vanos": [x] * es_vano})
+    return out
+
+
+def aberturas(p):
+    """Ajustes de puertas y ventanas para E.3.4 (ver arriba). Devuelve acciones alinear_vano (sobre: None)."""
+    out = []
+    for piso in sorted({m["piso"] for m in p["muros"]}):
+        for d in ("X", "Y"):
+            otros = [v for v in p.get("vanos", []) if v["piso"] != piso and _dir(v) == d]
+            for g in _cadenas_vanos(p, piso, d):
+                vs = sorted(g["vanos"], key=lambda v: _iv(v, d))
+                if not vs:
+                    continue
+                iv = {v["id"]: list(_iv(v, d)) for v in vs}
+                fijo = {v["id"] for v in vs if any(abs(_eje(o, d) - g["eje"]) <= TOL
+                                                    and min(_iv(o, d)[1], iv[v["id"]][1]) - max(_iv(o, d)[0], iv[v["id"]][0]) > TOL for o in otros)}
+                libre = lambda v: v["id"] not in fijo
+                ventana = lambda v: v.get("tipo") != "puerta" and libre(v)
+                # esquina: el borde del vano en el extremo de la línea
+                for i, v in enumerate(vs):
+                    a, b = iv[v["id"]]
+                    if not libre(v):
+                        continue
+                    if a - g["a"] <= TOL:
+                        tope = (iv[vs[i + 1]["id"]][0] - SEP_OBJ) if i + 1 < len(vs) else g["b"] - ESQUINA
+                        corre = g["a"] + ESQUINA - a
+                        if b + corre <= tope + 1e-9:
+                            iv[v["id"]] = [a + corre, b + corre]
+                        elif ventana(v) and b - (g["a"] + ESQUINA) >= VENTANA_MIN:
+                            iv[v["id"]] = [g["a"] + ESQUINA, b]
+                    a, b = iv[v["id"]]
+                    if g["b"] - b <= TOL:
+                        tope = (iv[vs[i - 1]["id"]][1] + SEP_OBJ) if i else g["a"] + ESQUINA
+                        corre = b - (g["b"] - ESQUINA)
+                        if a - corre >= tope - 1e-9:
+                            iv[v["id"]] = [a - corre, b - corre]
+                        elif ventana(v) and (g["b"] - ESQUINA) - a >= VENTANA_MIN:
+                            iv[v["id"]] = [a, g["b"] - ESQUINA]
+                # separación entre vecinos: > 0,50 y ≥ la mitad de la menor dimensión del mayor de los dos
+                for i in range(len(vs) - 1):
+                    v0, v1 = vs[i], vs[i + 1]
+                    (a0, b0), (a1, b1) = iv[v0["id"]], iv[v1["id"]]
+                    menor = max(min(b0 - a0, float(v0.get("alto") or 2.1)), min(b1 - a1, float(v1.get("alto") or 2.1)))
+                    falta = max(SEP_OBJ, menor / 2 + 0.01) - (a1 - b0)
+                    if falta <= 0:
+                        continue
+                    sig = iv[vs[i + 2]["id"]][0] - SEP_OBJ if i + 2 < len(vs) else g["b"] - ESQUINA
+                    ant = iv[vs[i - 1]["id"]][1] + SEP_OBJ if i else g["a"] + ESQUINA
+                    if libre(v1) and b1 + falta <= sig + 1e-9:
+                        iv[v1["id"]] = [a1 + falta, b1 + falta]
+                    elif libre(v0) and a0 - falta >= ant - 1e-9:
+                        iv[v0["id"]] = [a0 - falta, b0 - falta]
+                    else:
+                        w = max((x for x in (v0, v1) if ventana(x)), key=lambda x: iv[x["id"]][1] - iv[x["id"]][0], default=None)
+                        if w is not None and iv[w["id"]][1] - iv[w["id"]][0] - falta >= VENTANA_MIN:
+                            iv[w["id"]] = [iv[w["id"]][0] + (falta if w is v1 else 0), iv[w["id"]][1] - (falta if w is v0 else 0)]
+                # mitad: Σ anchos < L / 2
+                L = g["b"] - g["a"]
+                sobra = sum(b - a for a, b in iv.values()) - L / 2 * (1 - MARGEN_MITAD)
+                vent = [v for v in vs if ventana(v)]
+                holgura = sum(max(0, iv[v["id"]][1] - iv[v["id"]][0] - VENTANA_MIN) for v in vent)
+                if sobra > 0 and holgura >= sobra:
+                    for v in vent:
+                        a, b = iv[v["id"]]
+                        quita = sobra * max(0, b - a - VENTANA_MIN) / holgura
+                        iv[v["id"]] = [a + quita / 2, b - quita / 2]
+                for v in vs:
+                    a, b = (round(x, 2) for x in iv[v["id"]])
+                    a0, b0 = _iv(v, d)
+                    if abs(a - a0) > 0.005 or abs(b - b0) > 0.005:
+                        tipo = "puerta" if v.get("tipo") == "puerta" else "ventana"
+                        que = "Correr" if abs((b - a) - (b0 - a0)) <= 0.005 else "Achicar"
+                        out.append({"tipo": "alinear_vano", "id": v["id"], "antes": [a0, b0], "sobre": None, "vano": tipo,
+                                    "piso": piso, "direccion": d, "L": round(b - a, 3), **_seg(d, g["eje"], a, b),
+                                    "texto": f"{que} la {tipo} {v['id']} del piso {piso}" + (f" a {b - a:.2f} m".replace(".", ",") if que == "Achicar" else "")
+                                             + ": así las aberturas de ese muro quedan separadas, lejos de la esquina y por debajo de la mitad de su largo (E.3.4)"})
+    return out
+
+
+def divisorios(p):
+    """Muros divisorios que pueden volverse de carga para que cuenten (pedido de Sergio, 5-dic-2026: «que todos los muros
+    sean partícipes si es posible»): en el 1.er piso todos; en el 2.º solo si van enteros sobre un muro de carga del 1.º."""
+    out = []
+    for m in p["muros"]:
+        d = _dir(m)
+        if m.get("estructural") or not d:
+            continue
+        if m["piso"] == 2:
+            abajo = [_iv(o, d) for o in p["muros"] if o["piso"] == 1 and o.get("estructural") and _dir(o) == d and abs(_eje(o, d) - _eje(m, d)) <= TOL]
+            a, b = _iv(m, d)
+            if _cubierto(abajo, a, b) < b - a - TOL:
+                continue
+        a, b = _iv(m, d)
+        out.append({"tipo": "convertir", "id": m["id"], "piso": m["piso"], "direccion": d, "L": round(b - a, 3), **_seg(d, _eje(m, d), a, b)})
     return out
 
 
@@ -555,12 +690,20 @@ def aplicar(p, acciones):
             linea = [m for m in q["muros"] if m["piso"] == a["piso"] and _dir(m) == d and abs(_eje(m, d) - _eje(a, d)) <= TOL]
             if a["tipo"] == "alinear_vano":
                 a0, a1 = a["antes"]
+                izq = der = None
                 for m in linea:                              # los tramos vecinos se estiran o encogen hasta los bordes nuevos
                     m0, m1 = _iv(m, d)
                     if abs(m1 - a0) <= TOL:
-                        _pon(m, d, m0, b0)
+                        _pon(m, d, m0, b0); izq = m
                     elif abs(m0 - a1) <= TOL:
-                        _pon(m, d, b1, m1)
+                        _pon(m, d, b1, m1); der = m
+                # el vano estaba en el extremo de la línea y se corre hacia dentro: el hueco que deja se vuelve muro (5-dic)
+                for falta, (c0, c1), modelo in ((izq is None and b0 > a0 + TOL, (a0, b0), der), (der is None and b1 < a1 - TOL, (b1, a1), izq)):
+                    if falta and (modelo or linea):
+                        n = copy.deepcopy(modelo or linea[0])
+                        n["id"] = f"{a['id']}m{len(q['muros'])}"
+                        _pon(n, d, c0, c1)
+                        q["muros"].append(n)
                 _pon(next(v for v in q["vanos"] if v["id"] == a["id"]), d, b0, b1)
                 for c in q.get("columnas", []):                # las columnas del borde viejo van al borde nuevo
                     k, e = ("x", "y") if d == "X" else ("y", "x")
@@ -643,9 +786,15 @@ def _autoprueba():
     assert sorted((m["x0"], m["x1"]) for m in r["muros"] if m["piso"] == 2) == [(0, 2.5), (3.5, 4.3), (5.5, 6)]
     assert sorted((v["x0"], v["x1"]) for v in r["vanos"] if v["piso"] == 2) == [(2.5, 3.5), (4.3, 5.5)] and continuidad(r) == []
     assert continuidad(p) == [] and c["muros"][3]["x1"] == 2.7                # sin aberturas no propone nada; el original no cambia
-    # arriba más ancha que abajo (2,4–3,6 sobre 2,5–3,5): el muro de arriba se apoya en muro, no se propone nada para P
+    # arriba más ancha que abajo (2,4–3,6 sobre 2,5–3,5): las columnas de los bordes de arriba no caen sobre las de abajo
+    # (10 cm, más de 5 cm) y no llegan al motor; desde el 5-dic se achica la de arriba al ancho de la de abajo
     ancha = {**c, "muros": c["muros"][:3] + [mu("B1", 2, 0, 0, 2.4, 0), mu("B2", 2, 3.6, 0, 6, 0)], "vanos": [va("P", 1, 2.5, 3.5, "puerta"), va("W", 2, 2.4, 3.6)]}
-    assert continuidad(ancha) == []
+    ac = continuidad(ancha)
+    assert [(a["tipo"], a["id"], a["x0"], a["x1"]) for a in ac] == [("alinear_vano", "W", 2.5, 3.5)], ac
+    r = aplicar(ancha, ac)
+    assert sorted((m["x0"], m["x1"]) for m in r["muros"] if m["piso"] == 2) == [(0, 2.5), (3.5, 6)] and continuidad(r) == []
+    mucho = {**ancha, "vanos": [va("P", 1, 2.5, 3.5, "puerta"), va("W", 2, 1.5, 3.6)]}        # sobresale 1 m: no se achica
+    assert continuidad(mucho) == []
     # corrida (2,9–3,9 sobre 2,5–3,5): se ensancha a 2,5–3,9
     corr = {**c, "muros": c["muros"][:3] + [mu("B1", 2, 0, 0, 2.9, 0), mu("B2", 2, 3.9, 0, 6, 0)], "vanos": [va("P", 1, 2.5, 3.5, "puerta"), va("W", 2, 2.9, 3.9)]}
     assert [(a["tipo"], a["x0"], a["x1"]) for a in continuidad(corr)] == [("alinear_vano", 2.5, 3.9)]
@@ -714,6 +863,28 @@ def _autoprueba():
     pc = next(v for v in q2["vanos"] if v["id"] == "PC")
     assert (pc["x0"], pc["y0"], pc["y1"]) == (4, 2, 3) and not achica_mucho(cambio_espacios(r, q2)), (pc, cambio_espacios(r, q2))
     assert not arquitectura(r, q) and arquitectura(r, aplicar(r, [{"tipo": "mover_muro", "id": "C", "eje": 7.5}]))   # 0,50 m: franja que no sirve
+    # aberturas E.3.4 (5-dic): dos ventanas a 0,40 m en un muro de 6 m (0–6): se corre la segunda; la puerta no se toca
+    e34 = {**c, "muros": [mu("A1", 1, 0, 0, 1, 0), mu("A2", 1, 2, 0, 2.4, 0), mu("A3", 1, 3.4, 0, 6, 0)],
+           "vanos": [va("V1", 1, 1, 2), va("V2", 1, 2.4, 3.4)]}
+    ab = aberturas(e34)
+    assert [(a["id"], a["x0"], a["x1"]) for a in ab] == [("V2", 2.55, 3.55)], ab
+    r = aplicar(e34, ab)
+    assert sorted((m["x0"], m["x1"]) for m in r["muros"]) == [(0, 1), (2, 2.55), (3.55, 6)] and aberturas(r) == [], r["muros"]
+    # mitad: ventanas de 2 + 1,5 m en 6 m (3,5 ≥ 3): se achican, centradas, hasta 2,85 m en total
+    mitad = {**c, "muros": [mu("B1", 1, 0, 0, 0.5, 0), mu("B2", 1, 2.5, 0, 3.5, 0), mu("B3", 1, 5, 0, 6, 0)],
+             "vanos": [va("V1", 1, 0.5, 2.5), va("V2", 1, 3.5, 5)]}
+    r = aplicar(mitad, aberturas(mitad))
+    assert sum(v["x1"] - v["x0"] for v in r["vanos"]) < 3 - 1e-6 and aberturas(r) == []
+    # esquina: ventana pegada al extremo 0: se corre 0,30 m y el hueco se vuelve muro
+    esq = {**c, "muros": [mu("C1", 1, 1.2, 0, 6, 0), mu("Y", 1, 0, 0, 0, 4)], "vanos": [va("V1", 1, 0, 1.2)]}
+    ab = aberturas(esq)
+    assert [(a["id"], a["x0"], a["x1"]) for a in ab] == [("V1", 0.3, 1.5)], ab
+    r = aplicar(esq, ab)
+    assert sorted((m["x0"], m["x1"]) for m in r["muros"] if m["y0"] == m["y1"]) == [(0, 0.3), (1.5, 6)], r["muros"]
+    # divisorios: en el 1.er piso se vuelven de carga; en el 2.º solo si van enteros sobre un muro de carga
+    dv = {**c, "muros": [mu("D1", 1, 0, 0, 6, 0), {**mu("D2", 1, 0, 3, 6, 3), "estructural": False},
+                         {**mu("D3", 2, 0, 0, 6, 0), "estructural": False}, {**mu("D4", 2, 0, 5, 6, 5), "estructural": False}]}
+    assert [a["id"] for a in divisorios(dv)] == ["D2", "D3"]
     print("autoprueba de propuesta de muros: OK")
 
 

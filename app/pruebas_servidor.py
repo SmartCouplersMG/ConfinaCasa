@@ -1210,6 +1210,12 @@ def prueba_pedido():
     assert r["acciones"][0]["alto"] == 2.1 and "Puerta nueva de 0,90" in r["acciones"][0]["texto"]
     assert r["acciones"][1] == {**r["acciones"][1], "desde": 1, "hasta": 2.5} and r["acciones"][4]["carga"] is True
     assert len(r["descartadas"]) == 4 and any("V9" in x for x in r["descartadas"])
+    # 6-dic (Sergio): muro de carga paralelo a menos de 0,30 m de otro: la losa entre los dos no forma paño; se descarta
+    with con_modelo({"es_cambio": True, "acciones": [{"tipo": "muro_nuevo", "piso": 1, "x0": 1, "y0": 0.2, "x1": 4, "y1": 0.2},
+                                                     {"tipo": "muro_nuevo", "piso": 1, "x0": 1, "y0": 0.2, "x1": 4, "y1": 0.2, "carga": False},
+                                                     {"tipo": "muro_nuevo", "piso": 1, "x0": 1, "y0": 0.4, "x1": 4, "y1": 0.4}]}):
+        r = post("/api/pedido", {"pais": "CO", "pedido": "pon un muro pegado a la fachada", "plano": plano})
+    assert [a["carga"] for a in r["acciones"]] == [False, True] and "a menos de 0,30 m del muro de carga M1" in r["descartadas"][0], r
     with con_modelo({"es_cambio": False}):
         assert post("/api/pedido", {"pais": "CO", "pedido": "¿qué es una columneta?", "plano": plano})["es_cambio"] is False
     with con_modelo({"es_cambio": True, "acciones": [], "aclaracion": "¿La ventana de la fachada o la del fondo?"}):

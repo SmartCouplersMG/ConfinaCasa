@@ -938,9 +938,11 @@ def _modelo_asistente():
 CHAT_PROSA = os.environ.get("CHAT_PROSA") == "1"
 ELEGIDOS = ("Los pasajes marcados abajo tratan su pregunta: léalos tal como están escritos. "
             "Qué significan para su casa lo dice el informe de revisión o un ingeniero civil, no este texto.")
+# 5-dic-2026 (pedido de Sergio: que el asistente analice y aplique las fuentes a su caso): ya puede hablarle de usted y
+# de «su casa» en general; sigue fuera lo que suena a resultado de la revisión (eso solo lo dice el motor).
 _SOBRE_LA_CASA = re.compile(
-    r"\b(su|tu|mi|esta|nuestra)s? (casa|vivienda|proyecto|plano|obra|construcci[oó]n|edificaci[oó]n|muro|columna|viga|losa)s?\b"
-    r"|\busted(es)?\b|\bpasa[ns]? (la|el|los|las) (revisi|norma|chequeo|prueba)\w*|\bqueda[ns]? pendientes?\b"
+    r"\b(su|tu|mi|esta|nuestra)s? (casa|vivienda|proyecto|plano|obra)s? (ya )?(est[aá]|queda|qued[oó]|pasa|pas[oó]|tiene|cuenta|presenta|da|cumple\w*)\b"
+    r"|\bpasa[ns]? (la|el|los|las) (revisi|norma|chequeo|prueba)\w*|\bqueda[ns]? pendientes?\b"
     r"|\b(aprueba\w*|aprobad\w+|conforme|satisfac\w+|en regla)\b", re.I)
 
 
@@ -1884,6 +1886,12 @@ def proponer_muros(d):
     cand = _sin_cargas({k: copy.deepcopy(v) for k, v in p.items() if k != "confirmado"})
     acciones, columnas, corte, despues, faltan = propuesta_muros.continuidad(cand), [], "", None, []
     cand = propuesta_muros.aplicar(cand, acciones)             # primero se alinean las aberturas entre pisos: recupera muros que ya existen
+    # después, aberturas de un mismo muro (E.3.4) y divisorios que pueden ser de carga (5-dic-2026, pedido de Sergio:
+    # que «Mejorar» resuelva también lo que no es falta de muros y que todos los muros que puedan, cuenten)
+    for a in propuesta_muros.aberturas(cand) + propuesta_muros.divisorios(cand):
+        prueba = propuesta_muros.aplicar(cand, [a])
+        if not _validar(prueba)[0]:                            # un ajuste que deja el plano inválido no se propone
+            cand, acciones = prueba, acciones + [a]
     for _ in range(MAX_RONDAS_MUROS):
         try:
             nuevas, _, _, _ = _proponer(cand)
@@ -1916,6 +1924,34 @@ def proponer_muros(d):
     return out
 
 
+def _vigas_losa(cand):
+    """Bordes de paño de losa sin muro ni viga (E.4.4.3): se cierran con una viga, como «Vigas y anillos» → «cerrar
+    anillos» (5-dic-2026: «Mejorar» los dejaba sueltos). Mismo cálculo que chequeos_co.co_anillos_amarre, sobre la
+    entrada del motor del plano cambiado. Cambia cand y devuelve las acciones. Solo Colombia y con paños."""
+    if cand.get("pais") != "CO" or not cand.get("panos"):
+        return []
+    try:
+        e = P.a_entrada(cand)
+    except (ValueError, KeyError):
+        return []
+    out = []
+    for n, panos in (e.get("panos") or {}).items():
+        ms = [chequeos_co._seg(m) for m in e["muros"] if str(m["piso"]) == str(n) and m.get("estructural", True)]
+        vs = [chequeos_co._seg(v) for v in (e.get("vigas") or {}).get(n, [])]
+        for x0, y0, x1, y1 in ([chequeos_co.fr(v) for v in q] for q in panos):
+            for d, c, a, b in (("X", y0, x0, x1), ("X", y1, x0, x1), ("Y", x0, y0, y1), ("Y", x1, y0, y1)):
+                for a2, b2 in chequeos_co._cubierto(ms + vs, d, c, a, b, chequeos_co.F(0)):
+                    v = {"x0": a2, "y0": c, "x1": b2, "y1": c} if d == "X" else {"x0": c, "y0": a2, "x1": c, "y1": b2}
+                    v = {k: round(float(x), 3) for k, x in v.items()}
+                    vs.append(chequeos_co._seg(v))
+                    cand.setdefault("vigas", {}).setdefault(str(n), []).append(v)
+                    L = float(b2 - a2)
+                    out.append({"tipo": "viga_losa", "nivel": str(n), "piso": int(n), "direccion": d, "L": round(L, 3), **v,
+                                "texto": f"Añadir una viga de amarre de {L:.2f} m".replace(".", ",") + f" en el borde de la losa sobre el piso {n} "
+                                         "que no tiene muro ni viga, para cerrar el anillo (E.4.4.3); su sección y acero los define el ingeniero"})
+    return out
+
+
 def _cierra_muros(p, avisos, cand, acciones, columnas, corte, despues, faltan, solo_columnas=False):
     """Vigas de cimentación de los muros nuevos, evaluación final y comparación con el plano fijado."""
     vigas_nuevas = []
@@ -1933,6 +1969,8 @@ def _cierra_muros(p, avisos, cand, acciones, columnas, corte, despues, faltan, s
         vigas_nuevas = [{"tipo": "viga_cimentacion", "piso": 1, "direccion": "Y" if v["x0"] == v["x1"] else "X",
                          "L": round(abs(v["x1"] - v["x0"]) + abs(v["y1"] - v["y0"]), 3), **v} for v in vi]
         acciones = acciones + vigas_nuevas
+    vigas_losa = _vigas_losa(cand)
+    acciones = acciones + vigas_losa
     if not acciones and not (solo_columnas and columnas):
         return {**_sello(p), "pais": p["pais"], "disponible": True, "acciones": [], "columnas": [],
                 "aviso_metodo": AVISO_METODO_CO if p["pais"] == "PE" else "", "mensaje": corte or ("Con las columnas propuestas el motor ya no encuentra falta de muros: no se proponen muros nuevos."
@@ -2405,7 +2443,7 @@ def preguntar(d):
         if "error" in r:
             raise Falla(422, r["error"][:MAX_MENSAJE])
     modelo, nombre = _modelo_asistente()
-    elegidas, citadas = [], []
+    elegidas, citadas, dictamina = [], [], []
 
     def vigilado(ctx):
         # una nota binacional trae texto del otro país: no va al modelo ni al usuario
@@ -2419,12 +2457,15 @@ def preguntar(d):
             _CANDADO.acquire()
         r = json.loads(r) if isinstance(r, str) else r
         if isinstance(r, dict) and isinstance(r.get("afirmaciones"), list):
-            if len(r["afirmaciones"]) > MAX_AFIRMACIONES:
-                raise ValueError("demasiadas afirmaciones")
+            if len(r["afirmaciones"]) > MAX_AFIRMACIONES:              # se pasó del pedido: se recorta, conservando el cierre
+                r["afirmaciones"] = r["afirmaciones"][:MAX_AFIRMACIONES - 1] + r["afirmaciones"][-1:]
             if r.get("abstiene") is False and not CHAT_PROSA:        # solo cuentan las citas; la redacción se tira
                 elegidas.extend(k for a in r["afirmaciones"] if isinstance(a, dict) and isinstance(a.get("citas"), list)
                                 for k in a["citas"] if isinstance(k, str) and k in sesion.fuentes)
                 return {"abstiene": True, "afirmaciones": []}
+            if any(isinstance(a, dict) and isinstance(a.get("texto"), str) and _SOBRE_LA_CASA.search(a["texto"])
+                   for a in r["afirmaciones"]):
+                dictamina.append(True)                               # quiso dar el resultado de la casa: se tira toda la respuesta
             if r.get("abstiene") is False:
                 citadas.extend(k for a in r["afirmaciones"] if isinstance(a, dict) and isinstance(a.get("citas"), list)
                                for k in a["citas"] if isinstance(k, str) and k in sesion.fuentes)
@@ -2442,8 +2483,10 @@ def preguntar(d):
     citas_mostradas = r.get("citas", [])                             # en prosa: las fuentes de las frases que se muestran
     if r["ok"] and elegidas:
         r = {"ok": True, "texto": "\n".join(sesion.motor + [ELEGIDOS])}
-    if r["ok"] and any(re.search("veredicto|casa del usuario", x) for x in problemas):
-        r, detalles = {"ok": False, "texto": "\n".join(sesion.motor + [asistente.FALLBACK])}, []
+    if r["ok"] and (dictamina or any("casa del usuario" in x for x in problemas)):  # quiso dar el resultado de la casa: se tira toda (eso lo dice el motor)
+        r = {"ok": False, "texto": "\n".join(sesion.motor + [asistente.FALLBACK])}
+    # 5-dic-2026: cada afirmación se verifica por separado; la que dictamina en general («segura»…) se quita sola; la que da el resultado de la casa tira todo (arriba)
+    # (antes tiraba toda la respuesta y las preguntas de análisis quedaban casi siempre sin respuesta)
     if not r["ok"] and citadas and not any(re.search("veredicto|casa del usuario|país|formato|campos", x) for x in problemas):
         # la redacción no pasó el verificador, pero el modelo sí señaló fuentes recuperadas: se muestran esos pasajes
         # tal como están escritos (lo mismo que el modo «pasajes»); la frase del modelo no se enseña
@@ -2499,6 +2542,11 @@ Acciones posibles:
   {"tipo": "cumbrera", "valor": "x"}                               (dirección de la cumbrera del techo liviano: x, y o auto)
   {"tipo": "cubierta_forma", "puntos": [[0, 0], [6, 0], [6, 8], [0, 8]]}   (mancha del techo en planta, esquinas a escuadra en orden)
   {"tipo": "cubierta_toda"}                                        (el techo cubre toda la casa: quita la mancha)
+  {"tipo": "confirmar_medidas", "ids": ["<id>", ...]}              (el propietario da por buenas las medidas de esos muros,
+        puertas, ventanas o columnas; sin "ids" = todas las del dibujo. Úsala cuando pida «guarda», «valida», «confirma»,
+        «acepta» o «deja así» las medidas o dimensiones, también las de lo que acabas de construir)
+Si el PEDIDO trae «(Lo último que se construyó: …)», son los id de lo que se acaba de aplicar en el dibujo: úsalos cuando
+el propietario se refiera a «eso», «lo que hiciste» o «lo que construiste».
 Sobre cada muro de carga ya va una viga de amarre y debajo de cada muro del piso 1 una viga de cimentación: no las agregues.
 En "explicacion", una o dos frases al propietario (de usted) con lo que vas a cambiar, dicho en palabras de la casa.
 No digas si la casa queda bien, cumple o es segura: eso lo dice la revisión de la app después.
@@ -2547,6 +2595,18 @@ def _mancha_valida(q):
     return all(abs(q[i][0] - q[i - 1][0]) < 1e-6 or abs(q[i][1] - q[i - 1][1]) < 1e-6 for i in range(len(q)))
 
 
+def _muro_junto(pl, m, salvo=None):
+    """Id del muro de carga paralelo a menos de 0,30 m entre ejes de `m` (a escuadra, con tramo en común), o None.
+    Con menos, la losa entre los dos no forma paño y el motor rechaza el plano al revisar (6-dic, Sergio)."""
+    ejes = lambda q: ("X", q["y0"], *sorted((q["x0"], q["x1"]))) if abs(q["y0"] - q["y1"]) < 0.01 else         ("Y", q["x0"], *sorted((q["y0"], q["y1"]))) if abs(q["x0"] - q["x1"]) < 0.01 else None
+    e = ejes(m)
+    for q in pl["muros"].values():
+        o = ejes(q) if q["id"] != salvo and q["piso"] == m["piso"] and q.get("carga") is not False else None
+        if e and o and o[0] == e[0] and 0.05 < abs(o[1] - e[1]) < 0.30 and min(o[3], e[3]) - max(o[2], e[2]) > 0.05:
+            return q["id"]
+    return None
+
+
 def _accion_pedido(pl, a):
     """Acción validada contra el plano, con su texto escrito por el script; o un texto con el motivo por el que no vale."""
     if not isinstance(a, dict):
@@ -2563,6 +2623,8 @@ def _accion_pedido(pl, a):
         L = largo(n)
         if not 0.3 <= L <= 30:
             return "muro_nuevo: el muro mediría menos de 0,30 m o más de 30 m"
+        if n["carga"] and (j := _muro_junto(pl, n)):
+            return f"muro_nuevo: quedaría a menos de 0,30 m del muro de carga {j}, paralelo; la losa entre los dos no forma paño"
         return {**n, "texto": f"Muro {'de carga' if n['carga'] else 'divisorio'} nuevo de {f(L)} m en el piso {n['piso']}, "
                               f"de ({f(n['x0'])}; {f(n['y0'])}) a ({f(n['x1'])}; {f(n['y1'])})"}
     if t in ("muro_quitar", "muro_carga"):
@@ -2573,6 +2635,8 @@ def _accion_pedido(pl, a):
             return {"tipo": t, "muro": m["id"], "texto": f"Quitar el muro {m['id']} del piso {m['piso']} ({f(largo(m))} m), con sus puertas, ventanas y columnas"}
         if not isinstance(a.get("carga"), bool):
             return "muro_carga: falta carga (true o false)"
+        if a["carga"] and (j := _muro_junto(pl, m, salvo=m["id"])):
+            return f"muro_carga: {m['id']} está a menos de 0,30 m del muro de carga {j}, paralelo; la losa entre los dos no forma paño"
         return {"tipo": t, "muro": m["id"], "carga": a["carga"],
                 "texto": f"El muro {m['id']} del piso {m['piso']} pasa a ser {'muro de carga' if a['carga'] else 'divisorio'}"}
     if t == "vano_nuevo":
@@ -2654,6 +2718,17 @@ def _accion_pedido(pl, a):
         return {"tipo": t, "puntos": q, "texto": f"Forma del techo: {len(q)} esquinas, {f(area)} m² en planta (sin aleros)"}
     if t == "cubierta_toda":
         return {"tipo": t, "texto": "El techo cubre toda la casa (se quita la forma dibujada)"}
+    if t == "confirmar_medidas":
+        ids = a.get("ids")
+        if ids is None or ids == []:
+            return {"tipo": t, "ids": [], "texto": "Dar por buenas las medidas de todo el dibujo (muros, puertas, ventanas y columnas)"}
+        conocidos = set(pl["muros"]) | set(pl["vanos"]) | set(pl["columnas"])
+        if not isinstance(ids, list) or not all(isinstance(k, str) for k in ids):
+            return "confirmar_medidas: ids debe ser una lista de id del plano"
+        ids = [k for k in dict.fromkeys(ids) if k in conocidos]
+        if not ids:
+            return "confirmar_medidas: ninguno de esos id está en el plano"
+        return {"tipo": t, "ids": ids, "texto": f"Dar por buenas las medidas de {', '.join(ids[:12])}" + ("…" if len(ids) > 12 else "")}
     if t == "dato":
         k, v = a.get("campo"), a.get("valor")
         if k in DATOS_PEDIDO:
@@ -2947,6 +3022,21 @@ async def visor3d():
     if not VISOR3D.is_file():
         raise Falla(503, "el visor 3D no está disponible")
     return FileResponse(VISOR3D, media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-store"})
+
+
+MAPAS = RAIZ / "app" / "web" / "mapas"
+
+
+@app.get("/api/mapa/{pais}/{nombre}")
+async def mapa(pais: str, nombre: str):
+    """Límites de departamentos y de sus municipios o provincias para elegir la ubicación (5-dic). Datos públicos, con
+    código de acceso como todo /api; el nombre se valida contra un patrón antes de tocar el disco (nada de rutas)."""
+    if pais not in ("CO", "PE") or not re.fullmatch(r"[A-Z0-9_]{1,40}\.json|departamentos\.json", nombre):
+        raise Falla(404, "mapa inexistente")
+    f = MAPAS / pais / nombre
+    if not f.is_file():
+        raise Falla(404, "mapa inexistente")
+    return FileResponse(f, media_type="application/json", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/")

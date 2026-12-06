@@ -263,6 +263,97 @@ def viento(pais, pendiente_grados, luz_m, separacion_m, h_media_m, region=None, 
             "pasajes": VIENTO[pais]}
 
 
+
+VIENTO_CASA = {"CO": ["NSR10-TituloB#B.6.4.1.1-B.6.4.2.1", "NSR10-TituloB#FiguraB.6.4-2-ps10", "NSR10-TituloB#FiguraB.6.4-1-D340",
+                      "NSR10-TituloB#TablaB.6.5-1", "NSR10-TituloB#B.6.1.3"],
+               "PE": ["E020-2006#12", "E020-2006#12-muros"]}
+
+
+def viento_casa(pais, pisos, cubierta=None, region=None, exposicion="C", V_kmh=None, Kzt=1.0, I=1.0):
+    """Fuerza horizontal del viento sobre la casa entera (sistema principal), por piso y dirección, para compararla con
+    el cortante sísmico. CO: Método 1, ec. B.6.4-1 y Fig. B.6.4-2 (nivel B.2.4, 1.0W); PE: E.020 12.4 con C = 1,4 en la
+    proyección vertical (de servicio). Pasajes en VIENTO_SPRFV.yaml (aprobados por Sergio el 6-dic-2026).
+    pisos: [{"piso", "z0", "ztop", "dx", "dy"}] (dx, dy = medidas en planta del piso; ztop = donde termina su muro).
+    cubierta: {"eje": "x"|"y" (cumbrera), "theta": grados, "z_alero", "z_cumbrera"} o None si es losa.
+    Dirección "X" = viento que empuja a lo largo de x: carga la fachada de ancho dy. El cortante del piso n es la fuerza
+    de todo lo que queda por encima de la mitad de su altura (la mitad de abajo pasa directo al nivel inferior)."""
+    todos, sup = _pasajes_todos(), []
+    pisos = sorted(pisos, key=lambda q: q["piso"])
+    sup_ = pisos[-1]
+    rise = (cubierta["z_cumbrera"] - cubierta["z_alero"]) if cubierta else 0.0
+    theta = cubierta["theta"] if cubierta else 0.0
+    h_media = (cubierta["z_alero"] + rise / 2) if cubierta else sup_["ztop"]
+    if pais == "CO":
+        regiones = todos["NSR10-TituloB#FiguraB.6.4-1-D340"]["tabla"]["region"]
+        t = todos["NSR10-TituloB#FiguraB.6.4-2-ps10"]["tabla"]
+        if region is None:
+            region = 3
+            sup.append("región de viento 3 de la Fig. B.6.4-1 (35 m/s para B.2.4); confirmar la región del municipio en el mapa")
+        V23, V24 = regiones[region]
+        f = (V24 / V23) ** 2
+        h_l = cubierta["z_alero"] if cubierta and theta <= 10 else h_media          # nota 10: con θ ≤ 10° se usa el alero
+        alt = sorted(t["lambda"])
+        lam = _interp(h_l, alt, [t["lambda"][h]["BCD".index(exposicion)] for h in alt])
+        Bmin = min(min(q["dx"], q["dy"]) for q in pisos)
+        a = max(min(0.1 * Bmin, 0.4 * h_media), 0.04 * Bmin, 0.9)
+        fila = t["ps10"][V23]
+
+        def ps(th):          # [A, B, C, D] interpolados en θ (nota 6) y llevados a la obra (B.6.4-1)
+            return [lam * Kzt * I * f * _interp(th, t["angulos"], [fila[g][i] for g in t["angulos"]]) for i in range(4)]
+        det = {"region": region, "V_B23_m_s": V23, "V_B24_m_s": V24, "factor_V24_V23": round(f, 4), "lambda": round(lam, 4),
+               "h_lambda_m": round(h_l, 2), "exposicion": exposicion, "Kzt": Kzt, "I": I, "a_m": round(a, 2)}
+        if exposicion == "C":
+            sup.append("exposición C (terreno abierto, lado seguro); en ciudad rodeada de casas sería B")
+        sup.append(f"Kzt = {Kzt:g} (sin colina ni escarpe) e I = {I:g} (decisión de Sergio del 3-dic-2026 para el viento)")
+        sup.append("la casa se toma como baja, cerrada, regular, rígida y de diafragma simple (B.6.4.1.1); no se verifican "
+                   "la canalización ni los casos torsionales de viento (B.6.4.1.1 f y h)")
+    else:
+        tE = todos["E020-2006#12"]["tabla"]; Cv = todos["E020-2006#12-muros"]["tabla"]["C_vertical"]
+        V = max(V_kmh or 0, tE["V_min_kmh"])
+        if not V_kmh:
+            sup.append(f"velocidad del viento {tE['V_min_kmh']} km/h, el mínimo de 12.3; confirmarla en el mapa eólico (Anexo 2)")
+        Vh = V * (max(sup_["ztop"] + rise, 10) / 10) ** 0.22
+        C = Cv["barlovento"] - Cv["sotavento"]
+        q = 0.005 * Vh ** 2 * KGF
+        det = {"V_kmh": V, "Vh_kmh": round(Vh, 2), "C": C, "q_kN_m2": round(q, 4)}
+        sup.append("C = 0,8 a barlovento + 0,6 a sotavento sobre toda la proyección vertical, también la del techo (lado "
+                   "seguro); fuerza de servicio, sin mayorar")
+    filas = []
+    for d in "XY":
+        ancho = (lambda q: q["dy"]) if d == "X" else (lambda q: q["dx"])
+        transversal = bool(cubierta) and cubierta["eje"] != d.lower()          # cumbrera perpendicular al viento
+        th = theta if transversal else 0.0
+        P = ps(th) if pais == "CO" else None
+        for n in pisos:
+            zc = n["z0"] + (n["ztop"] - n["z0"]) / 2
+            F = A = 0.0
+            for k in pisos:
+                hb = k["ztop"] - max(k["z0"], zc)
+                if hb <= 0:
+                    continue
+                w = ancho(k); A += w * hb
+                if pais == "CO":
+                    e = min(2 * a, w); F += (P[0] * e + P[2] * (w - e)) * hb
+                else:
+                    F += C * q * w * hb
+            if cubierta:
+                w = ancho(sup_)
+                Ar = w * rise if transversal else w * rise / 2                 # longitudinal: culata triangular
+                A += Ar
+                if pais == "CO":
+                    e = min(2 * a, w)
+                    pb, pd = (max(P[1], 0), max(P[3], 0)) if transversal else (P[0], P[2])    # nota 7: B y D ≥ 0
+                    F += (pb * e + pd * (w - e)) * (Ar / w)
+                else:
+                    F += C * q * Ar
+            minimo = False
+            if pais == "CO" and F < 0.40 * A:                                   # B.6.4.2.1.1
+                F, minimo = 0.40 * A, True
+            filas.append({"piso": n["piso"], "dir": d, "theta": round(th, 2), "area_m2": round(A, 2), "F_kN": round(F, 2),
+                          "rige_minimo": minimo, **({"ps_A_B_C_D": [round(x, 3) for x in P]} if P else {})})
+    return {"filas": filas, "detalle": det, "supuestos": sup, "pasajes": VIENTO_CASA[pais],
+            "nivel": "resistencia (1.0W de B.2.4)" if pais == "CO" else "servicio (E.020)"}
+
 def combinaciones(pais, D, Lr, G_=0.0):
     """Combinaciones mayoradas sin L de piso, viento ni sismo. CO: B.2.4.2 (B.2.4-1 y B.2.4-3 con Lr o G); PE: E.090
     1.4 (1.4-1 y 1.4-3; en G va S o R: granizo solo en CO). Servicio para deflexión: D + Lr (o G), sin factores."""
@@ -387,7 +478,7 @@ def disenar(pais, luz_m, separacion_m, pendiente_grados, D_cubierta_kN_m2, Lr_kN
 # ----------------------------------------------------------------------------------------------- estados
 def _pasajes_todos():
     out = {}
-    for f in ("ACERO_CORREAS.yaml", "CARGAS_CUBIERTA_CO.yaml", "VIENTO_CUBIERTA.yaml", "SISMO_COMBINACIONES_CO.yaml"):
+    for f in ("ACERO_CORREAS.yaml", "CARGAS_CUBIERTA_CO.yaml", "VIENTO_CUBIERTA.yaml", "SISMO_COMBINACIONES_CO.yaml", "VIENTO_SPRFV.yaml"):
         ruta = RAIZ / "04_reglas" / "pasajes" / f
         if ruta.exists():
             for p in (yaml.safe_load(open(ruta, encoding="utf-8")) or {}).get("pasajes", []):
@@ -526,5 +617,31 @@ def _autoprueba():
           f"{pv['elegido']['referencia']} ({pv['elegido']['combinacion']})")
 
 
+def _autoprueba_viento_casa():
+    # casa de 1 piso 8 × 10 m, muro de 0 a 2,7 m, losa: región 3 (V23 28, V24 35), exposición B, h 2,7 -> λ 1,00
+    # θ = 0 -> fila 5: A 0,29, C 0,19; f = (35/28)² = 1,5625; a = max(min(0,8, 1,08), 0,32, 0,9) = 0,9; 2a = 1,8
+    # X: ancho dy = 10; mitad superior 1,35 m: (0,29·1,8 + 0,19·8,2)·1,5625·1,35 = 4,388 kN; mínimo 0,40·13,5 = 5,4 -> rige
+    r = viento_casa("CO", [{"piso": 1, "z0": 0, "ztop": 2.7, "dx": 8, "dy": 10}], region=3, exposicion="B")
+    fx = next(x for x in r["filas"] if x["dir"] == "X")
+    assert fx["F_kN"] == 5.4 and fx["rige_minimo"] and abs(fx["ps_A_B_C_D"][0] - 0.29 * 1.5625) < 1e-3, fx
+    # región 5 (V23 36, V24 46): A 0,50, C 0,33 × (46/36)² -> (0,5·1,8 + 0,33·8,2)·1,6327·1,35 = 7,948 > 5,4
+    r = viento_casa("CO", [{"piso": 1, "z0": 0, "ztop": 2.7, "dx": 8, "dy": 10}], region=5, exposicion="B")
+    fx = next(x for x in r["filas"] if x["dir"] == "X")
+    assert abs(fx["F_kN"] - round((0.5 * 1.8 + 0.33 * 8.2) * (46 / 36) ** 2 * 1.35, 2)) < 0.011 and not fx["rige_minimo"], fx
+    # cubierta a dos aguas, cumbrera en x: el viento en Y es transversal (θ real), el de X longitudinal (θ = 0, culata)
+    c = {"eje": "x", "theta": 14.04, "z_alero": 2.9, "z_cumbrera": 3.9}
+    r = viento_casa("CO", [{"piso": 1, "z0": 0, "ztop": 2.9, "dx": 10, "dy": 8}], c, region=3)
+    fy = next(x for x in r["filas"] if x["dir"] == "Y"); fx = next(x for x in r["filas"] if x["dir"] == "X")
+    assert fy["theta"] == 14.04 and fx["theta"] == 0 and fy["area_m2"] == round(10 * 1.45 + 10 * 1.0, 2), (fx, fy)
+    # Perú: 75 km/h, h < 10 -> Vh 75; q = 0,005·75²·0,00980665 = 0,2758; F = 1,4·q·10·1,35
+    r = viento_casa("PE", [{"piso": 1, "z0": 0, "ztop": 2.7, "dx": 8, "dy": 10}])
+    fx = next(x for x in r["filas"] if x["dir"] == "X")
+    assert abs(fx["F_kN"] - round(1.4 * 0.005 * 75 ** 2 * KGF * 13.5, 2)) < 0.011, fx
+    for pid in VIENTO_CASA["CO"] + VIENTO_CASA["PE"]:
+        assert pid in _pasajes_todos(), pid
+    print("autoprueba de viento_casa: OK")
+
+
 if __name__ == "__main__":
+    _autoprueba_viento_casa()
     _autoprueba()

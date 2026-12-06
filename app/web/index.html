@@ -142,11 +142,12 @@ ul.chk{list-style:none;padding-left:4px}ul.chk li{padding:3px 0;border-bottom:1p
 #edita-resp{position:fixed;inset:0;z-index:70;background:#0005;display:flex;align-items:center;justify-content:center;padding:12px}
 #edita-resp .caja{background:#fff;border-radius:12px;box-shadow:0 12px 40px #0006;width:min(520px,100%);max-height:88vh;overflow:auto;padding:14px 16px}
 #edita-resp .cab{display:flex;align-items:center;gap:8px;margin-bottom:6px}#edita-resp .cab h2{margin:0;flex:1;font-size:17px}
+svg[data-mapa] path[data-d]:hover{fill:#f0b429;stroke:#7a4b00}
 #piensa-glob{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;box-shadow:0 8px 28px #0004;width:min(460px,92vw);border-radius:10px;background:#fff}
 </style>
 </head>
 <body>
-<header><h1>Asistente de vivienda</h1><button class="pais" id="h-pais" data-act="cambiaPais" title="País de la revisión">—</button><span class="sim" id="h-srv">conectando con el servidor…</span>
+<header><h1>Asistente de vivienda</h1><button class="pais" id="h-pais" data-act="cambiaPais" title="País de la revisión">—</button><button class="mini" id="h-ub" data-act="cambiaResp" data-id="ubicacion" hidden></button><span class="sim" id="h-srv">conectando con el servidor…</span>
   <span style="flex:1"></span><button class="mini" data-act="inicio" id="b-inicio" hidden>⌂ Volver al inicio</button></header>
 <main>
 <section id="v-inicio" class="card" style="max-width:720px;margin:0 auto">
@@ -160,7 +161,9 @@ ul.chk{list-style:none;padding-left:4px}ul.chk li{padding:3px 0;border-bottom:1p
     <button data-act="pais" data-p="CO"><svg class="bandera" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="1" fill="#FCD116"/><rect y="1" width="3" height=".5" fill="#003893"/><rect y="1.5" width="3" height=".5" fill="#CE1126"/></svg><b>Colombia</b><small>NSR-10 Título E</small></button>
     <button data-act="pais" data-p="PE"><svg class="bandera" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#D91023"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#D91023"/></svg><b>Perú</b><small>E.070 / E.030</small></button></div></div>
   <div id="ini-modo" hidden>
-  <h3>2 · ¿Cómo quiere empezar? <button class="mini" data-act="otroPais" id="b-otro-pais">Cambiar de país</button></h3>
+  <h3>2 · ¿Dónde queda el lote?</h3>
+  <div id="ini-ub"></div>
+  <h3>3 · ¿Cómo quiere empezar? <button class="mini" data-act="otroPais" id="b-otro-pais">Cambiar de país</button></h3>
   <div class="grande">
     <button class="pri" data-act="blanco" id="b-blanco"><b>Dibujar en lienzo en blanco</b><small>Dibuje sus muros; columnas y medidas se ponen solas</small></button>
     <button class="pri" data-act="foto" id="b-foto" disabled><b>Subir bosquejo (foto)</b><small>Foto, PDF o DXF; la IA lee su dibujo y usted lo corrige</small></button></div>
@@ -174,7 +177,7 @@ ul.chk{list-style:none;padding-left:4px}ul.chk li{padding:3px 0;border-bottom:1p
       <option value="angosta">Casa de 2 pisos en lote angosto, 5 × 12 m, con cochera y escalera</option>
       <option value="diag">Casa de 2 pisos con un muro inclinado</option></select></label></div>
   <p class="aviso" id="foto-motivo" style="margin-top:8px">Consultando al servidor si hay lector de bosquejos…</p></div>
-  <input type="file" id="f-abrir" accept=".json,application/json" hidden><input type="file" id="f-foto" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf,.dxf,.dwg" hidden><input type="file" id="f-ctx" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf,.dxf,.dwg" multiple hidden>
+  <input type="file" id="f-abrir" accept=".json,application/json" hidden><input type="file" id="f-foto" accept="image/png,image/jpeg,image/webp,image/avif,.avif,application/pdf,.pdf,.dxf,.dwg" hidden><input type="file" id="f-ctx" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf,.dxf,.dwg" multiple hidden>
   <p class="alerta" id="error-inicio" hidden></p>
   <details id="limites-inicio" style="margin-top:8px"><summary>Límites de esta versión (léalos antes de usarla)</summary><ul class="req" id="limites-lista"><li>Consultando al servidor…</li></ul></details>
   <p class="nota" style="margin-top:8px">El muro inclinado del segundo ejemplo se revisa (columnas y apoyo) y suma su proyección (L·cos²θ en X y L·sin²θ en Y) si tiene columna en los dos extremos. El ejemplo es una casa de 6 × 8 m; sus
@@ -234,6 +237,51 @@ const num = t => /^-?\d+([.,]\d+)?$/.test(String(t).trim()) ? Number(String(t).t
 const CATS = {}; let SALUD = null, PET = 0;
 const CAT = () => CATS[E ? E.pais : UI.pais];
 const UB = {}, ubic = pais => UB[pais] || (UB[pais] = CATS[pais].ubicaciones[pais].map(({texto, aprobada, dato, ...u}) => ({t: texto, ok: aprobada, dato, u})));
+// ubicación elegida en el inicio (5-dic): desplegables en cascada sobre la misma tabla de la tarjeta «ubicacion»
+const ubIniN = pais => { const sel = UI.ubIni || [], U = CATS[pais] ? ubic(pais) : [], ks = U.length ? Object.keys(U[0].u) : [];
+  return pais == UI.pais && ks.length && sel.length == ks.length ? U.findIndex(u => ks.every((k, j) => u.u[k] == sel[j])) : -1; };
+function ubIniHTML() { const U = ubic(UI.pais), ks = Object.keys(U[0].u), sel = UI.ubIni || [], n = ubIniN(UI.pais);
+  const o = [`<p class="nota">${UI.pais == "PE" ? "Departamento, provincia y distrito" : "Departamento y municipio"}: de ahí sale la amenaza sísmica de la norma. Se puede cambiar después con el botón 📍 de arriba.</p><div class="campos">`];
+  ks.forEach((k, i) => { const ops = i <= sel.length ? [...new Set(U.filter(u => ks.slice(0, i).every((q, j) => u.u[q] == sel[j])).map(u => u.u[k]))].sort((a, c) => a.localeCompare(c, "es")) : [];
+    o.push(`<label class="c">${titulo(k)}<select data-ubi="${i}"${ops.length ? "" : " disabled"}><option value="">Elija…</option>${ops.map(x => `<option value="${esc(x)}"${sel[i] == x ? " selected" : ""}>${esc(titulo(x))}</option>`).join("")}</select></label>`); });
+  o.push(`</div>`, mapaHTML(sel));
+  o.push(n >= 0 ? `<p class="${U[n].ok ? "bien" : "aviso"}" id="ub-ini-dato">Dato de la tabla: <b>${esc(U[n].dato)}</b>.${U[n].ok ? "" : " Fila todavía sin verificar por el ingeniero: se usa y el resultado lo advierte."}</p>`
+    : `<p class="aviso" id="ub-ini-dato">Elija la ubicación antes de empezar: sin ella la casa no se puede revisar. Si la deja para después, la app se la volverá a pedir.</p>`);
+  return o.join(""); }
+// mapa para elegir la ubicación (5-dic): departamentos y, al elegir uno, zoom con sus municipios (CO) o provincias (PE).
+// Límites: jacasta2/colombian_map (MIT, MGN del DANE) y juaneladio/peru-geojson (MPL-2.0, INEI 2007); ver 03_diseno/mapas/README.md.
+const MAPA = {};
+async function cargaMapa(pais, k) {        // k = clave del departamento; sin k, los departamentos
+  const M = MAPA[pais] = MAPA[pais] || {sub: {}}, n = k || "departamentos";
+  if (k ? M.sub[k] : M.deps) return;
+  try { const r = await api(`/api/mapa/${pais}/${n}.json`); if (!r.ok) throw 0; const it = r.d.items; if (k) M.sub[k] = it; else M.deps = it; }
+  catch (_) { if (k) M.sub[k] = []; else M.deps = []; }
+  pinta();
+}
+const mpX = (x, y) => [x * Math.cos(y * Math.PI / 180), -y];
+function mpCaja(items) { let a = [1e9, 1e9, -1e9, -1e9];
+  for (const it of items) for (const p of it.p) for (const [x, y] of p[0]) { const [X, Y] = mpX(x, y); a = [Math.min(a[0], X), Math.min(a[1], Y), Math.max(a[2], X), Math.max(a[3], Y)]; }
+  return a; }
+const mpD = it => it.p.map(p => p.map(r => "M" + r.map(([x, y]) => mpX(x, y).map(v => v.toFixed(3)).join(" ")).join("L") + "Z").join("")).join("");
+function mapaHTML(sel, pais = UI.pais, act = "ubMapa") {        // act: ubMapa (inicio) o ubMapaT (tarjeta y botón 📍)
+  const M = MAPA[pais]; if (!M || !M.deps) { cargaMapa(pais); return `<p class="nota" id="ub-mapa-${act}">Cargando el mapa…</p>`; }
+  if (!M.deps.length) return "";                                     // sin mapa: quedan los desplegables
+  const dep = M.deps.find(d => d.d == sel[0]); if (dep && !M.sub[dep.k]) cargaMapa(pais, dep.k);
+  const subs = dep && M.sub[dep.k] || [], cj = mpCaja(dep ? [dep] : M.deps), m = Math.max(cj[2] - cj[0], cj[3] - cj[1]) * .04;
+  const vb0 = [cj[0] - m, cj[1] - m, cj[2] - cj[0] + 2 * m, cj[3] - cj[1] + 2 * m].map(v => v.toFixed(3)).join(" "), sw = (cj[2] - cj[0]) / 400;
+  const V = UI.mpVB, vb = V && V.act == act && V.dep == (dep ? dep.d : "") ? V.vb : vb0;     // zoom y paneo del usuario, mientras siga en el mismo departamento
+  const o = [`<div id="ub-mapa-${act}" style="margin:8px 0"><div class="fila" style="align-items:center"><b style="font-size:13px">${dep ? esc(titulo(dep.d)) + ": toque su " + (pais == "PE" ? "provincia" : "municipio") : "Toque su departamento en el mapa"}</b>
+    ${dep ? `<button class="mini" data-act="${act}" data-d="" id="b-ub-pais-${act}">Ver todo el país</button>` : ""}
+    <span class="mp-nombre" style="flex:1;text-align:right;font-size:13px;color:#a05a00;font-weight:600"></span>
+    <button class="mini" data-act="mpZoom" data-a="${act}" data-f="0.6" title="Acercar">＋</button><button class="mini" data-act="mpZoom" data-a="${act}" data-f="1.6" title="Alejar">－</button><button class="mini" data-act="mpZoom" data-a="${act}" data-f="0" title="Volver a encuadrar">Encuadrar</button></div>
+    <svg viewBox="${vb}" data-mapa="${act}" data-dep="${dep ? esc(dep.d) : ""}" data-vb0="${vb0}" style="width:100%;height:340px;background:#eef3f7;border-radius:8px;display:block;touch-action:none;cursor:grab" role="img" aria-label="Mapa de ${pais == "PE" ? "Perú" : "Colombia"}">`];
+  for (const d of M.deps) { const es = dep && d.d == dep.d;
+    if (!es) o.push(`<path d="${mpD(d)}" data-act="${act}" data-d="${esc(d.d)}" fill="${dep ? "#dde3e9" : "#cfe0cf"}" stroke="#fff" stroke-width="${sw}" style="cursor:pointer"><title>${esc(titulo(d.d))}</title></path>`); }
+  if (dep) { if (!subs.length) o.push(`<path d="${mpD(dep)}" fill="#9cc79c" stroke="#355" stroke-width="${sw}"/>`);
+    for (const s of subs) { const on = sel[1] == s.s;
+      o.push(`<path d="${mpD(s)}" data-act="${act}" data-d="${esc(s.d)}" data-s="${esc(s.s)}" fill="${on ? "#1f7a3d" : "#bfdcbf"}" stroke="#4a6" stroke-width="${sw / 2}" style="cursor:pointer"><title>${esc(titulo(s.s))}</title></path>`); } }
+  o.push(`</svg><p class="nota" style="margin:2px 0 0">Rueda del mouse o ＋/－ para acercar; arrastre para moverse. Mapa orientativo: la fila que vale es la del desplegable${pais == "PE" ? " (el distrito se elige arriba)" : ""}.</p></div>`);
+  return o.join(""); }
 const titulo = s => String(s).toLowerCase().replace(/(^|[\s(-])(\p{L})/gu, (x, a, b) => a + b.toUpperCase());
 let E = null, HIST = [], REV = 0, P0 = null, LP = 0, T = null;
 const UI = {pais: "CO", piso: 1, herr: "sel", sel: null, modo: "plano", tab: null, ini: null, prev: null, vb: [0, 0, 800, 600], aviso: "",
@@ -485,7 +533,7 @@ function tarjetaHTML(t) {
   else if (t.tipo == "ubic") { const U = ubic(E.pais), ks = Object.keys(U[0].u), cur = typeof v == "number" && U[v] ? U[v] : null, sel = UI.ubSel || (cur ? ks.map(k => cur.u[k]) : []);
     if (t.op.length) o.push(`<div class="fila">${t.op.map(([k, tx]) => b(k, tx)).join("")}</div>`);
     o.push(`<div class="campos">` + ks.map((k, i) => { const ops = i <= sel.length ? [...new Set(U.filter(u => ks.slice(0, i).every((q, j) => u.u[q] == sel[j])).map(u => u.u[k]))].sort((a, c) => a.localeCompare(c, "es")) : [];
-      return `<label class="c">${titulo(k)}<select data-ub="${i}"${ops.length ? "" : " disabled"}><option value="">Elija…</option>${ops.map(x => `<option value="${esc(x)}"${sel[i] == x ? " selected" : ""}>${esc(titulo(x))}</option>`).join("")}</select></label>`; }).join("") + `</div>`);
+      return `<label class="c">${titulo(k)}<select data-ub="${i}"${ops.length ? "" : " disabled"}><option value="">Elija…</option>${ops.map(x => `<option value="${esc(x)}"${sel[i] == x ? " selected" : ""}>${esc(titulo(x))}</option>`).join("")}</select></label>`; }).join("") + `</div>`, mapaHTML(sel, E.pais, "ubMapaT"));
     if (cur && !UI.ubSel) o.push(`<p class="${cur.ok ? "bien" : "aviso"}" id="ub-dato" style="margin-top:6px">Dato de la tabla: <b>${esc(cur.dato)}</b>.${cur.ok ? " Fila verificada por el ingeniero." : " <b>Fila todavía sin verificar por el ingeniero</b>: la casa se revisa con este dato, y el resultado lo dirá como advertencia."}</p>`); }
   else if (t.tipo == "cim") { const g = v && typeof v == "object" ? v : {}, r = cimRec(E) || {};
     o.push(`<div class="fila"><label class="c">Profundidad del fondo (mm)<input inputmode="numeric" data-cim="fondo_mm" value="${g.fondo_mm ?? ""}" style="width:130px"></label></div>
@@ -804,11 +852,17 @@ function archivoOk(f) {
   if (n.endsWith(".dxf")) f = new File([f], f.name, {type: "image/vnd.dxf"});
   else if (!f.type && n.endsWith(".pdf")) f = new File([f], f.name, {type: "application/pdf"});
   if (!["image/png", "image/jpeg", "image/webp", "application/pdf", "image/vnd.dxf"].includes(f.type) || f.size > 5e6)
-    throw new Error("Suba una foto (PNG, JPG o WEBP), un PDF o un DXF de hasta 5 MB.");
+    throw new Error("Suba una foto (PNG, JPG, WEBP o AVIF), un PDF o un DXF de hasta 5 MB.");
   return f;
 }
+async function aPng(f) {                    // 6-dic: la IA no lee AVIF; el navegador la pasa a PNG antes de enviarla
+  const b = await createImageBitmap(f), c = document.createElement("canvas"); c.width = b.width; c.height = b.height; c.getContext("2d").drawImage(b, 0, 0);
+  return new File([await new Promise(r => c.toBlob(r, "image/png"))], f.name.replace(/\.avif$/i, "") + ".png", {type: "image/png"});
+}
 async function leeFoto(f) {
-  UI.error = ""; try { f = archivoOk(f); } catch (e) { return falla(e); }
+  UI.error = "";
+  if (f.type == "image/avif" || /\.avif$/i.test(f.name || "")) { try { f = await aPng(f); } catch (_) { return falla(new Error("No se pudo abrir la imagen AVIF: guárdela como PNG o JPG y súbala de nuevo.")); } }
+  try { f = archivoOk(f); } catch (e) { return falla(e); }
   const conIA = !!(SALUD && SALUD.modelo && SALUD.modelo.conectado), dxf = f.type == "image/vnd.dxf";
   if (!conIA && !dxf) return falla(new Error("Sin IA en el servidor solo se puede leer un DXF. Dibuje el plano a mano o suba el DXF."));
   const piso = UI.fotoPiso || null; UI.fotoPiso = null;
@@ -883,10 +937,11 @@ async function indLeerPlantas(I, sel, R, pais) {   // un dibujo a la vez, recort
       const M = importaLectura(r.d.lectura, pais), av = `Piso ${p.piso}: ${(r.d.avisos || []).join(" ")}`;
       if (tarde) { UI.lectura = {M, av}; break; }                     // se trabajó mientras se esperaba: se ofrece aparte
       if (E && otro) juntaPiso(M, p.piso); else carga(M);
+      UI.ocupado = "foto";                                           // carga() lo limpia: sigue la lectura del piso siguiente
       avs.push(av); }
     UI.aviso = `Se leyeron ${avs.length} dibujo(s) por separado. ${avs.join(" ")}`; }
-  catch (e) { UI.ocupado = ""; return falla(e); }
-  UI.ocupado = ""; pinta();
+  catch (e) { UI.ocupado = ""; autoCols(); return falla(e); }
+  UI.ocupado = ""; autoCols(); pinta();
 }
 function caja(M, piso) {                         // rectángulo de los nudos de un piso, o null si está vacío
   const N = M.nudos.filter(n => n.piso == piso && M.muros.some(m => m.piso == piso && (m.a == n.id || m.b == n.id)));
@@ -1215,7 +1270,7 @@ function dibuja(svg, M, o = {}) {
   if (o.ani && piso == o.ani.piso) out.push(aniSVG(o.ani, px));
   for (const a of o.murosProp || []) if (a.piso == piso && a.tipo == "mover_muro") { const ej = a.direccion == "X", f = (k, v) => (ej ? (k == "y" ? a.antes : v) : (k == "x" ? a.antes : v)) * U;   // posición de antes, en rojo
     out.push(`<line class="pm-antes" x1="${f("x", a.x0)}" y1="${f("y", a.y0)}" x2="${f("x", a.x1)}" y2="${f("y", a.y1)}" stroke="#c0392b" stroke-width="${px(4)}" stroke-dasharray="${px(4)} ${px(6)}" opacity=".8"/>`); }
-  for (const a of o.murosProp || []) if (a.piso == piso) out.push(`<line class="pm-linea" x1="${a.x0 * U}" y1="${a.y0 * U}" x2="${a.x1 * U}" y2="${a.y1 * U}" stroke="${a.tipo == "viga_cimentacion" ? "#8a5a2b" : "#1f7a4d"}" stroke-width="${px(6)}" stroke-dasharray="${px(10)} ${px(6)}" stroke-linecap="round"/>`);
+  for (const a of o.murosProp || []) if (a.piso == piso) out.push(`<line class="pm-linea" x1="${a.x0 * U}" y1="${a.y0 * U}" x2="${a.x1 * U}" y2="${a.y1 * U}" stroke="${a.tipo == "viga_cimentacion" ? "#8a5a2b" : a.tipo == "viga_losa" ? "#6b4fa0" : "#1f7a4d"}" stroke-width="${px(6)}" stroke-dasharray="${px(10)} ${px(6)}" stroke-linecap="round"/>`);
   for (const c of o.props || []) if (c.piso == piso) { const w = Math.max(c.bx * U, px(9)), h = Math.max(c.by * U, px(9));
     out.push(`<rect x="${c.x * U - w / 2}" y="${c.y * U - h / 2}" width="${w}" height="${h}" fill="#fff" stroke="${rojo}" stroke-width="${px(2.5)}"/>`); }
   if (!o.ro) { out.push(enc.join(""));
@@ -1497,6 +1552,7 @@ let AUTO = {k: null, t: 0, motivo: ""};
 function autoCols() { clearTimeout(AUTO.t); AUTO.t = setTimeout(autoColsYa, 300); }
 async function autoColsYa() {
   if (!E || E.arch || !E.muros.length || UI.ocupado == "fijar" || vigente() || E.autoSalta === E.rev) return;          // plano fijado o fijándose, o propuesta recién aceptada: no se toca
+  if (UI.ocupado == "foto") return;              // leyendo el bosquejo piso por piso: si cambiara el plano, el piso siguiente llegaría «tarde»; se ponen al terminar
   const M0 = E, rev = E.rev; let p;
   // los pisos se ponen al día al revisar (sincroniza): para las columnas cuentan los pisos dibujados (p. ej. tras leer un bosquejo)
   const pisos = Math.max(E.datos.pisos || 1, ...E.muros.map(m => m.piso));
@@ -1593,6 +1649,7 @@ async function evalua() {
   if (r.d.huella_entrada !== F.huella || r.d.confirmado !== true) { UI.res = {estado: "error", error: "El servidor evaluó otra cosa que el plano fijado (la huella no coincide)."}; return pinta(); }
   UI.res = {estado: "ok", d: r.d}; pinta();
   UI.mej = null; proponer().then(comparaPrevio);        // no se esperan: el resultado ya está en pantalla
+  if (r.d.explicaciones.length) { UI.mej = "mur"; pideMuros(true); }     // 5-dic (Sergio): al revisar, también las alternativas de mejora
   sismo();
 }
 // Tarjeta «¿Cómo se comportaría su casa en un sismo?» (Colombia y Perú): análisis aproximado e informativo, no cambia el estado.
@@ -1814,6 +1871,7 @@ function vRes() {
   o.push(`<div class="card dict ${sem}" id="dictamen" data-estado="${esc(c.estado_global)}"><p style="margin:0"><span class="sem ${sem}">●</span> <strong>${esc(c.texto_global)}</strong></p>
     <p class="res-cuenta" id="conteo"><span class="ok-v">✓ ${nb} cumple${nb == 1 ? "" : "n"}</span> <span class="no-v">✗ ${c.explicaciones.length} no cumple${c.explicaciones.length == 1 ? "" : "n"}</span> <span class="fa-v">… ${fa.length} sin dato</span></p>
     ${c.piezas_sin_liberar.length ? `<p class="aviso">Resultado preliminar: piezas del cálculo sin liberar (${c.piezas_sin_liberar.map(esc).join(", ")}).</p>` : ""}</div>`);
+  if (c.explicaciones.length) o.push(mejorasHTML(false));
   if (UI.cmp) o.push(cmpPreviaHTML());
   o.push(`<div class="filtro" id="tablero"><button class="tile chip-f${sel ? "" : " on"}" data-act="tile" data-e="">Todos</button>${c.tablero.map(t => { const n = cuenta(t), k = t.peor && clase(t.peor);
     return `<button class="tile chip-f ${k ? k.semaforo : "gris"}${UI.tile == t.id ? " on" : ""}" data-act="tile" data-e="${t.id}" data-peor="${t.peor || ""}">${esc(t.titulo)} <small>${n.b ? `✓${n.b}` : ""}${n.m ? ` ✗${n.m}` : ""}</small></button>`; }).join("")}
@@ -1870,7 +1928,34 @@ function cmpPreviaHTML() {
 function resumenCmp(D) {
   const n = {}; D.comparacion.filas.filter(f => f.tipo != "requisito").forEach(f => { const c = f.parcial ? "resuelto" : f.cambio; n[c] = (n[c] || 0) + 1; });
   const r = n.resuelto || 0, q = n.persiste || 0, m = n.nuevo || 0, w = n.empeora || 0;
-  return `<p id="mej-resumen"><b>${r ? `Arregla ${r} problema(s)` : "No arregla ningún problema"}</b>${q ? `; quedan ${q} por resolver` : r ? "; no queda ninguno de los que había" : ""}${w ? `; <span class="alerta" style="display:inline;padding:0 4px">empeoran ${w}</span>` : ""}${m ? `; ${m} problema(s) que antes no se podían revisar quedan a la vista (vea los consejos de abajo o consulte a un ingeniero)` : ""}.</p>`;
+  const h1 = D.resultado_candidato && UI.res && UI.res.d ? `<b class="ok-v" id="mej-hallazgos">Hallazgos: de ${UI.res.d.explicaciones.length} a ${D.resultado_candidato.explicaciones.length}.</b> ` : "";
+  return `<p id="mej-resumen">${h1}<b>${r ? `Arregla ${r} problema(s)` : "No arregla ningún problema"}</b>${q ? `; quedan ${q} por resolver` : r ? "; no queda ninguno de los que había" : ""}${w ? `; <span class="alerta" style="display:inline;padding:0 4px">empeoran ${w}</span>` : ""}${m ? `; ${m} problema(s) que antes no se podían revisar quedan a la vista (vea los consejos de abajo o consulte a un ingeniero)` : ""}.</p>`;
+}
+// Alternativas de mejora tras revisar (5-dic): cada una con lo que arregla según el motor y «Ver y aplicar» (abre Mejora
+// con esa opción dibujada en el plano; ahí están Aceptar / Descartar).
+function cuentaCmp(D) { const n = {}; ((D.comparacion || {}).filas || []).filter(f => f.tipo != "requisito").forEach(f => { const c = f.parcial ? "resuelto" : f.cambio; n[c] = (n[c] || 0) + 1; });
+  return {r: n.resuelto || 0, q: n.persiste || 0, w: n.empeora || 0}; }
+function alternativas() {
+  const P = pmVale() ? UI.pm : null; if (!P || P.estado != "ok") return null;
+  const ops = pmOps(P.d).map(o => ({id: o.id, nombre: (o.origen == "propuesta_ia" ? "IA: " : "") + o.nombre, d: o}));
+  if ((P.d.acciones || []).length || (P.d.columnas || []).length) ops.push({id: "", nombre: "Del programa", d: P.d});
+  const h0 = UI.res.d.explicaciones.length, hd = d => ((d.resultado_candidato || {}).explicaciones || []).length;     // hallazgos: lo mismo que cuenta «✗ no cumplen»
+  return ops.filter(o => (o.d.acciones || []).length || (o.d.columnas || []).length).map(o => ({...o, n: cuentaCmp(o.d), h0, h: hd(o.d)}))
+    .filter(o => o.d.resultado_candidato && o.h < h0 && !o.n.w).sort((a, b) => a.h - b.h);
+}
+function mejorasHTML(corto) {
+  const P = pmVale() ? UI.pm : null; if (!P) return "";
+  if (P.estado == "esperando") return corto ? `<span class="nota" id="sem-mej">🔎 Buscando alternativas de mejora con IA…</span>` : `<div class="card" id="res-mej"><h2>Alternativas de mejora</h2>${piensaHTML(PIENSA.mejora, "La IA propone cambios y el motor revisa cada uno. Puede tardar uno o dos minutos.")}</div>`;
+  if (P.estado == "error") return corto ? "" : `<div class="card" id="res-mej"><h2>Alternativas de mejora</h2><p class="aviso">No se pudieron calcular: ${esc(P.error)}</p><button class="mini" data-act="pideMuros">Intentar de nuevo</button></div>`;
+  const A = alternativas() || [], k = (P.d.consejos_ia || {}), nc = (k.consejos || []).length + (k.cambios_datos || []).length;
+  if (corto) return A.length ? `<span class="nota" id="sem-mej"><b>${A.length} alternativa(s) de mejora</b> (la mejor deja ${A[0].h} de ${A[0].h0} hallazgos) · <button class="mini" data-act="verMej" data-m="${esc(A[0].id)}" id="b-sem-mej">Ver y aplicar</button></span>`
+    : nc ? `<span class="nota" id="sem-mej">Sin cambios de plano que ayuden; ${nc} consejo(s) de la IA en Mejora.</span>` : "";
+  return `<div class="card" id="res-mej"><h2>Alternativas de mejora <span class="chip">IA + motor</span></h2>
+    ${A.length ? `<p class="nota">Cada alternativa la revisó el motor, que cuenta cuántos hallazgos quedarían. Ninguna se aplica sola: véala en el plano y decida si la acepta.</p><ul class="req" id="res-mej-lista">${A.map(o => `<li><b>${esc(o.nombre)}</b>: <b class="ok-v">los hallazgos pasan de ${o.h0} a ${o.h}</b>${o.h ? "" : " (ninguno en lo revisado)"}.
+      <span class="nota">${esc((o.d.acciones || []).slice(0, 3).map(acCorto).join("; "))}${(o.d.acciones || []).length > 3 ? "…" : ""}${(o.d.columnas || []).length ? ` · ${o.d.columnas.length} columneta(s)` : ""}</span>
+      <div class="fila" style="margin-top:4px"><button class="mini pri" data-act="verMej" data-m="${esc(o.id)}">Ver y aplicar</button><button class="mini" data-act="descMej" data-m="${esc(o.id)}">No me interesa</button></div></li>`).join("")}</ul>`
+      : `<p class="nota" id="res-mej-nada">No se encontró un cambio de plano que arregle algo sin empeorar otra cosa.</p>`}
+    ${nc ? `<p class="nota">La IA dejó además ${nc} consejo(s) para lo que queda: <button class="mini" data-act="verMej" data-m="" id="b-res-consejos">Ver consejos</button></p>` : ""}</div>`;
 }
 function vMejora() {
   const c = UI.res && UI.res.d, m = UI.mej;
@@ -1948,12 +2033,12 @@ function consejosHTML(k) {
     ${cs.length ? `<ul id="ia-textos">${cs.map(c => `<li><b>${esc(c.problema)}</b> (${esc(c.ambito)}): ${esc(c.texto)}${c.fuentes.map(fte).join("")}</li>`).join("")}</ul>` : ""}
     <p class="nota">Los consejos son de la IA. La app comprobó que citan fuentes del corpus y que sus cifras están en esas fuentes; los cambios de datos los evaluó el motor. Confírmelos con un ingeniero.</p></div>`;
 }
-async function pideMuros() {
-  const F = UI.fijado, P = UI.pm = {estado: "esperando", F}; UI.capaM = false; pinta();
+async function pideMuros(auto) {         // auto: lanzada al revisar; no cubre el plano con la propuesta hasta que la persona la pida
+  const F = UI.fijado, P = UI.pm = {estado: "esperando", F, auto: !!auto}; UI.capaM = false; pinta();
   try { const r = await api("/api/mejorar_ia", {proyecto: F.proyecto, revision: F.rev});
     if (UI.pm !== P || UI.fijado !== F || !vigente()) { UI.descartadas++; return pinta(); }
     if (!r.ok) Object.assign(P, {estado: "error", error: errorDe(r)});
-    else { Object.assign(P, {estado: "ok", d: r.d}); UI.capaM = !!(r.d.acciones || []).length;
+    else { Object.assign(P, {estado: "ok", d: r.d}); UI.capaM = !P.auto && !!(r.d.acciones || []).length;
       if (P.selTorsion && r.d.torsion && (r.d.torsion.acciones || []).length) { P.sel = "torsion"; UI.capaM = true; } }
   } catch (e) { if (UI.pm === P) Object.assign(P, {estado: "error", error: e.message}); return falla(e); }
   pinta();
@@ -1990,15 +2075,17 @@ function aplicaMuros(M, d) {               // lleva la propuesta al editor; devu
         && Math.max(ej ? g.a.x : g.a.y, ej ? g.b.x : g.b.y) > Math.min(ej ? a.x0 : a.y0, ej ? a.x1 : a.y1) + .01; });
       if (m) mueveLinea(M, m, ej ? 0 : a.eje - a.antes, ej ? a.eje - a.antes : 0); else no.push(a); }
     else if (a.tipo == "viga_cimentacion") { (M.datos.vigas_extra = M.datos.vigas_extra || []).push({x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1}); M.datos.vigas_cim = "si"; }
+    else if (a.tipo == "viga_losa") { const ve = M.datos.vigas_ent = M.datos.vigas_ent || {}; (ve[a.nivel] = ve[a.nivel] || []).push({x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1}); }      // borde de paño sin viga (5-dic)
     else if (a.tipo == "cerrar_ventana") { const v = M.vanos.find(v => { const m = W(M, v.muro), [x, y] = en(geo(M, m), v.d + v.w / 2); return m.piso == a.piso && Math.hypot(x - mx, y - my) < .06; }); if (v) M.vanos = M.vanos.filter(q => q !== v); else no.push(a); }
     else if (!creaMuro(M, puntoEn(M, a.x0, a.y0, a.piso), puntoEn(M, a.x1, a.y1, a.piso), a.piso)) no.push(a); }
-  d.columnas.forEach(c => M.columnas.push({id: nid(M, "C"), piso: c.piso, x: c.x, y: c.y, bx: c.bx, by: c.by, origen: "usuario", auto: true}));      // del programa: se recalculan si el plano cambia
+  d.columnas.filter(c => !M.columnas.some(q => q.piso == c.piso && Math.hypot(q.x - c.x, q.y - c.y) < .05))      // ya hay una ahí: sin esto el motor la rechaza por repetida (6-dic)
+    .forEach(c => M.columnas.push({id: nid(M, "C"), piso: c.piso, x: c.x, y: c.y, bx: c.bx, by: c.by, origen: "usuario", auto: true}));      // del programa: se recalculan si el plano cambia
   return no;
 }
 // ================================================================ el asistente cambia el plano (/api/pedido, 4-dic)
 // La IA traduce el pedido a acciones sobre los ids del dibujo; el servidor las valida y escribe su texto; aquí se aplican
 // solo cuando la persona pulsa «Aplicar al plano», con cambia() (así «Deshacer» las revierte). El motor revisa después.
-const EDITA_RX = /\b(pon|ponga|poner|ponle|agrega|agregue|agregar|añade|añada|quita|quite|quitar|borra|borre|elimina|elimine|mueve|mueva|corre|corra|cambia|cambie|cambiar|convierte|convierta|abre|abra|cierra|cierre|agranda|agrande|achica|achique|ensancha|ensanche|reduce|reduzca|haz|hazme|haga|vuelve|vuelva|sube|suba|baja|baje|arregla|arregle|corrige|corrija|completa|complete|gira|gire|recorta|recorte|modifica|modifique|modificar|ajusta|ajuste|ajustar|deja|deje|dejar|pasa|pase|pasar|amplía|amplia|amplíe|alarga|alargue|acorta|acorte|alinea|alinee|reemplaza|reemplace)\b/i;
+const EDITA_RX = /\b(construye|construya|construir|dibuja|dibuje|dibujar|crea|cree|crear|traza|trace|levanta|levante|guarda|guarde|guardar|valida|valide|validar|confirma|confirme|confirmar|acepta|acepte|aceptar|pon|ponga|poner|ponle|agrega|agregue|agregar|añade|añada|quita|quite|quitar|borra|borre|elimina|elimine|mueve|mueva|corre|corra|cambia|cambie|cambiar|convierte|convierta|abre|abra|cierra|cierre|agranda|agrande|achica|achique|ensancha|ensanche|reduce|reduzca|haz|hazme|haga|vuelve|vuelva|sube|suba|baja|baje|arregla|arregle|corrige|corrija|completa|complete|gira|gire|recorta|recorte|modifica|modifique|modificar|ajusta|ajuste|ajustar|deja|deje|dejar|pasa|pase|pasar|amplía|amplia|amplíe|alarga|alargue|acorta|acorte|alinea|alinee|reemplaza|reemplace)\b/i;
 const PIDE_RX = /^¿?\s*(puedes|podr[ií]as|puede|podr[ií]a|quiero|quisiera|me gustar[ií]a|necesito|por favor)\b/i;   // pedido cortés: va al cambio aunque termine en «?» (5-dic)
 const PREGUNTA_RX = /\?\s*$|^¿|^(qu[eé]|c[oó]mo|cu[aá]nt?[oa]?s?|por qu[eé]|d[oó]nde|cu[aá]l(es)?|se puede|puedo)\b/i;
 function planoIA(M) {
@@ -2015,20 +2102,20 @@ function planoIA(M) {
 const sobreMuro = (M, m, c) => { if (m.piso != c.piso) return false; const g = geo(M, m), q = proy(g, c.x, c.y); return q.d < .03 && q.s > -.03 && q.s < g.L + .03; };
 const huellaPed = M => { const p = planoIA(M), manual = new Set(M.columnas.filter(c => !c.auto).map(c => c.id)); p.columnas = p.columnas.filter(c => manual.has(c.id)); return JSON.stringify(p); };
 function aplicaPedido(M, acciones) {        // devuelve las que no se pudieron dibujar y las columnas nuevas (para su sección)
-  const no = [], cols = [];
+  const no = [], cols = [], hechos = [];
   for (const a of acciones) { const m = a.muro ? W(M, a.muro) : null, v = a.vano && a.tipo != "vano_nuevo" ? V(M, a.vano) : null;
-    if (a.tipo == "muro_nuevo") { if (!creaMuro(M, puntoEn(M, a.x0, a.y0, a.piso), puntoEn(M, a.x1, a.y1, a.piso), a.piso, a.carga)) no.push(a); }
+    if (a.tipo == "muro_nuevo") { const id = creaMuro(M, puntoEn(M, a.x0, a.y0, a.piso), puntoEn(M, a.x1, a.y1, a.piso), a.piso, a.carga); if (id) hechos.push(id); else no.push(a); }
     else if (a.tipo == "muro_quitar") { if (!m) { no.push(a); continue; }
       const suyas = M.columnas.filter(c => sobreMuro(M, m, c)); M.muros = M.muros.filter(k => k !== m);
       M.columnas = M.columnas.filter(c => !suyas.includes(c) || M.muros.some(k => sobreMuro(M, k, c))); limpia(M); M.vanosRev = false; }
     else if (a.tipo == "muro_carga") { if (m) m.est = a.carga; else no.push(a); }
     else if (a.tipo == "vano_nuevo") { const w = r3(a.hasta - a.desde), n = {id: nid(M, "V"), muro: a.muro, tipo: a.vano, d: a.desde, w, alto: a.alto, alf: a.alfeizar, origen: "usuario", conf: false};
-      if (m && cabe(M, m, n, n.d, w)) { M.vanos.push(n); M.vanosRev = false; } else no.push(a); }
+      if (m && cabe(M, m, n, n.d, w)) { M.vanos.push(n); M.vanosRev = false; hechos.push(n.id); } else no.push(a); }
     else if (a.tipo == "vano_cambiar") { const k = v && W(M, v.muro), w = r3(a.hasta - a.desde);
       if (k && cabe(M, k, v, a.desde, w)) { v.d = a.desde; v.w = w; if (a.alto != null) v.alto = a.alto; if (a.alfeizar != null) v.alf = a.alfeizar; } else no.push(a); }
     else if (a.tipo == "vano_quitar") { if (v) { M.vanos = M.vanos.filter(q => q !== v); M.vanosRev = false; } else no.push(a); }
     else if (a.tipo == "columna_nueva") { const c = {id: nid(M, "C"), piso: a.piso, x: a.x, y: a.y, origen: "usuario"};
-      if (M.muros.some(k => sobreMuro(M, k, c)) && !M.columnas.some(q => q.piso == c.piso && Math.hypot(q.x - c.x, q.y - c.y) < .05)) { M.columnas.push(c); cols.push(c.id); } else no.push(a); }
+      if (M.muros.some(k => sobreMuro(M, k, c)) && !M.columnas.some(q => q.piso == c.piso && Math.hypot(q.x - c.x, q.y - c.y) < .05)) { M.columnas.push(c); cols.push(c.id); hechos.push(c.id); } else no.push(a); }
     else if (a.tipo == "columna_quitar") { const c = M.columnas.find(q => q.id == a.columna); if (!c) { no.push(a); continue; }
       if (c.auto) (M.colQuitadas = M.colQuitadas || []).push({piso: c.piso, x: c.x, y: c.y}); M.columnas = M.columnas.filter(q => q !== c); }
     else if (a.tipo == "viga_nueva") { const v = {x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1};
@@ -2040,13 +2127,18 @@ function aplicaPedido(M, acciones) {        // devuelve las que no se pudieron d
     else if (a.tipo == "cumbrera") M.cumbrera = a.valor == "auto" ? null : a.valor;
     else if (a.tipo == "cubierta_forma") M.cubMancha = a.puntos.map(q => [...q]);
     else if (a.tipo == "cubierta_toda") delete M.cubMancha;
+    else if (a.tipo == "confirmar_medidas") { const ids = new Set(a.ids || []), todo = !ids.size;      // como «Guardar medidas» en cada objeto (5-dic)
+      M.vanos.forEach(v => { if (todo || ids.has(v.id)) { v.conf = true; delete v.supApp; if (v.origen == "sin_cota") v.origen = "usuario"; } });
+      M.muros.forEach(m => { if ((todo || ids.has(m.id)) && m.origen == "sin_cota") { m.origen = "usuario"; delete m.supApp; } });
+      M.columnas.forEach(c => { if ((todo || ids.has(c.id)) && c.origen == "sin_cota") { c.origen = "usuario"; c.auto = false; } }); }
     else if (a.tipo == "dato") { if (M.sup) delete M.sup[a.campo]; M.datos[a.campo] = a.valor; delete M.ej[a.campo]; }
     else no.push(a); }
-  return {no, cols};
+  return {no, cols, hechos};
 }
 async function pideCambio(q) {              // true si el pedido era un cambio (y ya quedó en el chat)
   const m = {de: "ia", t: "", piensa: true}, rev = huellaPed(E), pais = E.pais; UI.chat.push(m); pinta();
-  try { const r = await api("/api/pedido", {pais, pedido: q, plano: planoIA(E)}); m.piensa = false;
+  const ult = (UI.ultCons || []).filter(id => W(E, id) || V(E, id) || E.columnas.some(c => c.id == id)), qq = ult.length ? `${q} (Lo último que se construyó: ${ult.slice(0, 20).join(", ")})`.slice(0, 500) : q;
+  try { const r = await api("/api/pedido", {pais, pedido: qq, plano: planoIA(E)}); m.piensa = false;
     if (!r.ok) { m.t = "El servidor no pudo leer el pedido: " + errorDe(r); return true; }
     const d = r.d;
     if (d.disponible === false) { m.t = `Para cambiar el plano desde el chat hace falta la IA (${d.motivo}). Puede hacerlo a mano en el dibujo.`; return true; }
@@ -2062,7 +2154,7 @@ async function aplicaPed(i) {
   if (p.rev !== huellaPed(E) || p.acciones.some(a => a.tipo == "columna_quitar" && !E.columnas.some(c => c.id == a.columna))) { p.estado = "viejo"; UI.aviso = "El plano cambió después de pedir ese cambio: no se aplicó. Pídalo otra vez."; return; }
   let r = {no: [], cols: []};
   cambia(() => { r = aplicaPedido(E, p.acciones); E.supuestos.push(`${p.acciones.length - r.no.length} cambio(s) pedidos al asistente y aplicados por el propietario; no están medidos en obra`.slice(0, 299)); });
-  p.estado = "aplicado"; r.cols.forEach(seccionDe);
+  p.estado = "aplicado"; r.cols.forEach(seccionDe); if ((r.hechos || []).length) UI.ultCons = r.hechos;      // «guarda eso»: la IA sabe qué fue lo último (5-dic)
   for (const a of p.acciones.filter(a => a.tipo == "cerrar_anillos")) {      // las vigas las calcula el mismo programa del panel «Vigas y anillos»
     let sg = null;
     try { const q = await api("/api/anillos", {proyecto: exportar().proyecto}), nv = q.ok && q.d.niveles.find(n => n.clave == a.nivel); sg = nv ? sugeridas(nv) : null; } catch (_) {}
@@ -2140,7 +2232,7 @@ async function dice(q) {
 function vChat() {
   const pend = tarjetas().filter(t => !respondida(t)), o = [], md = SALUD && SALUD.modelo;
   o.push(`<div class="fila chat-cab" id="chat-cab" title="Arrastre para mover"><h2 style="margin:0;flex:1">Asistente${pend.length ? ` <span class="cuenta">${pend.length}</span>` : ""}</h2><button class="mini" data-act="chatMin" id="min-chat">${UI.chatMin ? "Desplegar" : "Recoger"}</button><button class="mini" data-act="chat" id="x-chat">Cerrar</button></div>
-    <p class="nota" id="chat-modo" style="margin:0">${!md ? "Consultando al servidor qué modelo hay…" : md.conectado ? (md.prosa ? `Modelo conectado (${esc(md.nombre)}): explica con las fuentes que cita (normas, detalles constructivos y notas); un verificador quita las frases que no estén en ellas y, si no queda ninguna, muestra los pasajes literales.` : `Modelo conectado (${esc(md.nombre)}): solo elige pasajes; lo que usted lee es el texto literal de cada fuente.`)
+    <p class="nota" id="chat-modo" style="margin:0">${!md ? "Consultando al servidor qué modelo hay…" : md.conectado ? (md.prosa ? `Modelo conectado (${esc(md.nombre)}): responde con un análisis propio apoyado en las fuentes que cita como [1], [2]… (normas, detalles constructivos y notas). Toda cifra o numeral debe estar en su fuente; un verificador quita la frase que no lo esté.` : `Modelo conectado (${esc(md.nombre)}): solo elige pasajes; lo que usted lee es el texto literal de cada fuente.`)
       : `Modo pasajes: no hay modelo de IA configurado (${esc(md.motivo)}). El chat muestra el resultado del motor y los pasajes literales que encuentra el buscador.`} No calcula ni dictamina. ${md && md.conectado ? "También cambia el dibujo si se lo pide («quita la ventana V3», «sube el grosor a 15 cm»): usted ve los cambios y decide si aplicarlos." : ""}</p><div class="msgs" id="msgs">`);
   if (pend.length) o.push(`<div class="msg" id="pregunta-chat">Me falta saber (${pend.length} pendiente${pend.length > 1 ? "s" : ""}):</div>${tarjetaHTML(pend[0])}`);
   UI.chat.forEach((m, i) => { const viejo = m.rev && m.rev !== E.rev, fs = m.fuentes || [], el = fs.filter(f => f.elegida), ver = el.length ? el : fs;
@@ -2159,7 +2251,15 @@ function vChat() {
 
 // ================================================================ acciones y pintado
 const ACT = {
-  pais(b) { UI.pais = b.dataset.p; UI.iniPaso = "modo"; conCat(UI.pais).then(pinta, () => {}); }, otroPais() { UI.iniPaso = "pais"; },
+  ubMapaT(b) { const U = ubic(E.pais), ks = Object.keys(U[0].u), cur = typeof E.datos.ubicacion == "number" && U[E.datos.ubicacion], d = b.dataset.d, s0 = b.dataset.s;
+    const prev = UI.ubSel || (cur ? ks.map(k => cur.u[k]) : []), sel = !d ? [] : s0 ? [d, s0] : prev[0] == d ? prev.slice(0, 1) : [d];
+    const n = sel.length == ks.length ? U.findIndex(u => ks.every((k, j) => u.u[k] == sel[j])) : -1;
+    if (n >= 0) { UI.ubSel = null; responde("ubicacion", n); } else UI.ubSel = sel; },
+  mpZoom(b) { const g = document.querySelector(`svg[data-mapa="${b.dataset.a}"]`), f = +b.dataset.f; if (!g) return false;
+    if (!f) { g.setAttribute("viewBox", g.dataset.vb0); UI.mpVB = null; return false; }
+    const [x, y, w, h] = g.getAttribute("viewBox").split(" ").map(Number); mpVista(g, [x + w * (1 - f) / 2, y + h * (1 - f) / 2, w * f, h * f]); return false; },
+  ubMapa(b) { const d = b.dataset.d, s = b.dataset.s; UI.ubIni = !d ? [] : s ? [d, s] : (UI.ubIni || [])[0] == d ? UI.ubIni : [d]; },
+  pais(b) { if (UI.pais != b.dataset.p) UI.ubIni = []; UI.pais = b.dataset.p; UI.iniPaso = "modo"; conCat(UI.pais).then(pinta, () => {}); }, otroPais() { UI.iniPaso = "pais"; },
   async ejemplo(b) { try { UI.error = ""; await conCat(UI.pais); carga(ejemplo(UI.pais, b.dataset.ej || (b.dataset.diag ? "diag" : "dos"))); } catch (e) { return falla(e); } pinta(); },
   async blanco() { try { UI.error = ""; await conCat(UI.pais); carga(nuevo(UI.pais)); UI.herr = "muro"; } catch (e) { return falla(e); } pinta(); },
   inicio() { if (E && E.muros.length && !confirm("¿Volver al inicio? El plano actual se pierde si no lo guardó («Guardar proyecto», en 1 · Datos y fijar).")) return false; E = null; UI.error = ""; },
@@ -2219,7 +2319,7 @@ const ACT = {
   lamina() { if (!vigente() || UI.ocupado) return; const F = UI.fijado, w = window.open("", "_blank"); UI.ocupado = "lamina";
     api("/api/lamina", {proyecto: F.proyecto, revision: F.rev, cubierta: {cumbrera: E.cumbrera || "auto"}}).then(r => { UI.ocupado = "";
       if (!r.ok) { if (w) w.close(); UI.error = errorDe(r); }
-      else if (w) { w.document.open(); w.document.write(compras === true ? r.d.html_lista : r.d.html); w.document.close(); }
+      else if (w) { w.document.open(); w.document.write(r.d.html); w.document.close(); }
       else UI.aviso = "El navegador bloqueó la ventana nueva: permita ventanas emergentes para esta página.";
       pinta(); }).catch(e => { UI.ocupado = ""; if (w) w.close(); falla(e); }); },
   memoria() { if (!vigente() || UI.ocupado) return; const F = UI.fijado, w = window.open("", "_blank"); UI.ocupado = "memoria";
@@ -2227,8 +2327,11 @@ const ACT = {
     pide(true).then(r => r.codigo == 501 ? pide(false) : r).then(r => { UI.ocupado = "";   // sin Chromium en el servidor: HTML
       if (!r.ok) { if (w) w.close(); UI.error = errorDe(r); }
       else if (w && r.d.pdf_b64) { const b = Uint8Array.from(atob(r.d.pdf_b64), c => c.charCodeAt(0));   // PDF con índice paginado
-        w.location = URL.createObjectURL(new Blob([b], {type: "application/pdf"})); }
-      else if (w) { w.document.open(); w.document.write(compras === true ? r.d.html_lista : r.d.html); w.document.close(); }
+        const u = URL.createObjectURL(new Blob([b], {type: "application/pdf"}));      // visor incrustado + descarga (en celular el visor puede no abrir)
+        w.document.open(); w.document.write(`<!doctype html><meta charset="utf-8"><title>Memoria de cálculo</title><body style="margin:0;font:14px system-ui">
+          <div style="padding:8px;background:#1d2733;color:#fff">Memoria de cálculo (borrador) · <a style="color:#9fd" href="${u}" download="memoria_de_calculo.pdf">Descargar PDF</a></div>
+          <iframe src="${u}" style="border:0;width:100%;height:calc(100vh - 40px)"></iframe></body>`); w.document.close(); }
+      else if (w) { w.document.open(); w.document.write(r.d.html); w.document.close(); }
       else UI.aviso = "El navegador bloqueó la ventana nueva: permita ventanas emergentes para esta página.";
       pinta(); }).catch(e => { UI.ocupado = ""; if (w) w.close(); falla(e); }); },
   listaCompras() { return ACT.memoriaPre(true); },
@@ -2273,6 +2376,11 @@ const ACT = {
   pq(b) { if (!vigente()) return; UI.ficha = null; UI.pq = UI.res.d.explicaciones.find(x => x.n == b.dataset.n); pintaPq(); return false; }, pqNo() { cierraPq(); return false; },
   capa() { UI.capa = !UI.capa; }, capaH() { UI.capaH = UI.capaH === false; }, evalAlt() { evaluaAlt(); return false; },
   giroMej() { if (!vigente()) return; UI.tab = "mejora"; UI.foco = null; ACT.mej({dataset: {m: "mur"}}); if (pmVale() && UI.pm.d && UI.pm.d.torsion && (UI.pm.d.torsion.acciones || []).length) UI.pm.sel = "torsion"; else if (UI.pm) UI.pm.selTorsion = true; },
+  verMej(b) { if (!vigente()) return; UI.mej = "mur"; UI.tab = "mejora"; UI.foco = null; UI.modo = "plano";
+    if (pmVale() && UI.pm.estado == "ok") { UI.pm.sel = b.dataset.m || null; UI.capaM = true; } else if (!pmVale()) pideMuros(); },
+  descMej(b) { if (!pmVale() || UI.pm.estado != "ok") return; const d = UI.pm.d, id = b.dataset.m;
+    if (!id) { d.acciones = []; d.columnas = []; } else { if (d.ia) d.ia.opciones = d.ia.opciones.filter(o => o.id != id); if (d.torsion && d.torsion.id == id) d.torsion.acciones = []; }
+    if (UI.pm.sel == id) UI.pm.sel = undefined; },
   mej(b) { if (!vigente()) return; UI.mej = b.dataset.m || null;
     if (UI.mej == "mur") { UI.capa = false; if (!pmVale()) pideMuros(); else UI.capaM = true; }
     else { UI.capa = false; UI.capaM = false; } },
@@ -2292,10 +2400,28 @@ const ACT = {
     if (E.pais == "CO" && typeof E.datos.espesor == "number") seccionDe(id); else { UI.aviso = "Escriba los dos lados de la columna (clic derecho sobre ella): no se supone ninguna sección."; } },
   borrar() { if (UI.sel && editable()) borraSel(UI.sel); },
 };
-function carga(M) { if (!M.arch && CATS[M.pais]) precontesta(M); E = M; HIST = []; AUTO.k = null; setTimeout(autoCols, 0); Object.assign(UI, {vista: false, aviso: "", pq: null, piso: 1, herr: "sel", sel: null, modo: "plano", tab: null, menuDet: false, fijado: null, res: null, rep: null, foco: null, alt: null, capa: false, chat: [], tile: null, ini: null, prev: null,
+function carga(M) { if (!M.arch && CATS[M.pais]) precontesta(M);
+  // la ubicación elegida al inicio manda (también sobre la del ejemplo)
+  { const n = ubIniN(M.pais); if (!M.arch && n >= 0) { M.datos.ubicacion = n; if (M.ej) delete M.ej.ubicacion; } } E = M; HIST = []; AUTO.k = null; setTimeout(autoCols, 0); Object.assign(UI, {vista: false, aviso: "", pq: null, piso: 1, herr: "sel", sel: null, modo: "plano", tab: null, menuDet: false, fijado: null, res: null, rep: null, foco: null, alt: null, capa: false, chat: [], tile: null, ini: null, prev: null,
   error: "", errFijar: null, prop: null, cmp: null, previo: null, ficha: null, ocupado: ""}); encaja(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; const enVentana = b.dataset.act == "cim" && b.closest("#edita-resp"), av = UI.aviso;
   if (ACT[b.dataset.act](b) !== false) { if (enVentana && UI.aviso === av) UI.editaResp = null; pinta(); } });     // «Guardar» medidas en la ventana flotante la cierra si no hubo aviso de error
+// mapa de ubicación: rueda = zoom alrededor del cursor, arrastre = paneo (sin elegir región), nombre de la región bajo el mouse
+function mpVista(g, v) { g.setAttribute("viewBox", v.map(n => n.toFixed(4)).join(" ")); UI.mpVB = {act: g.dataset.mapa, dep: g.dataset.dep, vb: g.getAttribute("viewBox")}; }
+const mpPunto = (g, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(g.getScreenCTM().inverse()); return [p.x, p.y]; };
+document.addEventListener("wheel", e => { const g = e.target.closest && e.target.closest("svg[data-mapa]"); if (!g) return; e.preventDefault();
+  const f = e.deltaY > 0 ? 1.25 : 0.8, [px, py] = mpPunto(g, e), [x, y, w, h] = g.getAttribute("viewBox").split(" ").map(Number);
+  mpVista(g, [px - (px - x) * f, py - (py - y) * f, w * f, h * f]); }, {passive: false});
+let MP_ARR = null, MP_MOVIO = false;
+document.addEventListener("pointerdown", e => { const g = e.target.closest && e.target.closest("svg[data-mapa]"); if (!g || e.button) return;
+  MP_ARR = {g, x: e.clientX, y: e.clientY, vb: g.getAttribute("viewBox").split(" ").map(Number), k: g.getScreenCTM().a}; MP_MOVIO = false; });
+document.addEventListener("pointermove", e => { if (!MP_ARR) return; const {g, x, y, vb, k} = MP_ARR, dx = e.clientX - x, dy = e.clientY - y;
+  if (!MP_MOVIO && Math.hypot(dx, dy) < 4) return; MP_MOVIO = true; g.style.cursor = "grabbing";
+  mpVista(g, [vb[0] - dx / k, vb[1] - dy / k, vb[2], vb[3]]); });
+document.addEventListener("pointerup", () => { if (MP_ARR) MP_ARR.g.style.cursor = "grab"; MP_ARR = null; });
+document.addEventListener("click", e => { if (MP_MOVIO) { MP_MOVIO = false; if (e.target.closest && e.target.closest("svg[data-mapa]")) { e.stopPropagation(); e.preventDefault(); } } }, true);
+document.addEventListener("mouseover", e => { const g = e.target.closest && e.target.closest("svg[data-mapa]"); if (!g) return; const p = e.target.closest("path[data-d]"),
+  l = g.parentNode.querySelector(".mp-nombre"); if (l) l.textContent = p ? (p.querySelector("title") || {}).textContent || "" : ""; });
 document.addEventListener("change", e => { const t = e.target;
   if (t.dataset && t.dataset.indTxt && UI.indaga) { UI.indaga.txt[t.dataset.indTxt] = t.value; return; }
   if (t.id == "f-ctx") { const fs = [...t.files]; t.value = ""; if (!UI.indaga) return; UI.indaga.ctxErr = "";
@@ -2305,6 +2431,7 @@ document.addEventListener("change", e => { const t = e.target;
   else if (t.id == "rev") cambia(() => E.vanosRev = t.checked);
   else if (t.id == "por") { UI.por = t.value; pinta(); }
   else if (t.id == "sel-ej") { const k = t.value; t.value = ""; if (k) ACT.ejemplo({dataset: {ej: k}}).then(() => {}); }
+  else if (t.dataset.ubi !== undefined) { const i = +t.dataset.ubi; UI.ubIni = [...(UI.ubIni || []).slice(0, i), ...(t.value ? [t.value] : [])]; pinta(); }
   else if (t.dataset.ub !== undefined) { const U = ubic(E.pais), ks = Object.keys(U[0].u), cur = typeof E.datos.ubicacion == "number" && U[E.datos.ubicacion], i = +t.dataset.ub;
     const sel = [...(UI.ubSel || (cur ? ks.map(k => cur.u[k]) : [])).slice(0, i), ...(t.value ? [t.value] : [])], n = sel.length == ks.length ? U.findIndex(u => ks.every((k, j) => u.u[k] == sel[j])) : -1;
     if (n >= 0) { UI.ubSel = null; responde("ubicacion", n); } else { UI.ubSel = sel; pinta(); } }
@@ -2331,7 +2458,7 @@ function semaforoHTML() {
   if (R.estado != "ok") return `<div id="semaforo" class="rojo"><b>No hay resultado.</b> ${F}</div>`;
   const c = R.d, g = CAT().estados.global[c.estado_global], k = g && clase(g.clase), sem = k ? k.semaforo : "gris";
   return `<div id="semaforo" class="${sem}" data-estado="${esc(c.estado_global)}"><span class="sem ${sem}">●</span> <b>${esc(c.texto_global)}</b><br>
-    <span class="nota">${c.explicaciones.length} hallazgo(s) · ${faltanDe(c).length} sin dato</span><div style="margin-top:4px">${F}${c.explicaciones.some(x => x.ubicacion) ? ` <button class="mini${UI.capaH !== false ? " on" : ""}" data-act="capaH" id="b-capa-h">${UI.capaH !== false ? "Ocultar marcas" : "Marcar en el plano"}</button>` : ""}</div>
+    <span class="nota">${c.explicaciones.length} hallazgo(s) · ${faltanDe(c).length} sin dato</span>${c.explicaciones.length ? "<br>" + mejorasHTML(true) : ""}<div style="margin-top:4px">${F}${c.explicaciones.some(x => x.ubicacion) ? ` <button class="mini${UI.capaH !== false ? " on" : ""}" data-act="capaH" id="b-capa-h">${UI.capaH !== false ? "Ocultar marcas" : "Marcar en el plano"}</button>` : ""}</div>
     ${UI.capaH !== false && c.explicaciones.some(x => x.ubicacion) ? `<span class="nota" id="capa-h-ley">En el plano: <b style="color:#d00000">rojo</b> = elemento con problema; <b style="color:#c77700">naranja</b> = dirección a la que le falta muro. El número es el del hallazgo en «Ver resultados».${[1, 2].filter(p => p != UI.piso && c.explicaciones.some(x => x.ubicacion && [...(x.ubicacion.segs || []).map(s => s[4] || x.ubicacion.piso), ...(x.ubicacion.pts || []).map(q => q[2] || x.ubicacion.piso)].includes(p))).map(p => ` También hay en el piso ${p}.`).join("")}</span>` : ""}</div>`;
 }
 // vista «Techo»: tipo de techo (dato de la casa) y dirección de la cumbrera (supuesto, E.cumbrera); la planta de cubierta
@@ -2452,6 +2579,9 @@ function pintaFlotantes() {
 }
 function pinta() {
   $("#v-inicio").hidden = !!E; $("#v-app").hidden = !E; $("#b-inicio").hidden = !E; { const pa = E ? E.pais : UI.pais; $("#h-pais").innerHTML = `${BANDERA[pa]} ${PAIS_N[pa]}${E ? " ▾" : ""}`; $("#h-pais").title = E ? "Cambiar de país: revisar este mismo plano con la otra norma" : "País de la revisión"; }
+  { const b = $("#h-ub"); b.hidden = !E; if (E) { const v = E.datos.ubicacion, u = typeof v == "number" && CATS[E.pais] ? ubic(E.pais)[v] : null, A = v === "archivo" && E.arch ? Object.values(E.arch.p.ubicacion || {}).join(" / ") : "";
+    b.textContent = u ? "📍 " + titulo(Object.values(u.u).slice(1).join(", ") + " (" + Object.values(u.u)[0] + ")") : A ? "📍 " + A : "📍 Falta la ubicación";
+    b.classList.toggle("on", !(u || A)); b.title = "Departamento y municipio del lote: de ahí sale la amenaza sísmica. Clic para cambiarlo"; } }
   $("#h-srv").textContent = !SALUD ? "conectando con el servidor…" : SALUD.error ? "SIN SERVIDOR" : `motor ${SALUD.version_motor.slice(0, 12)} · ${SALUD.puerta.metodos_liberados}/${SALUD.puerta.metodos_total} métodos liberados · IA ${SALUD.modelo.conectado ? "conectada" : "sin conectar"}`;
   { let w = $("#edita-resp"); const t = E && UI.editaResp && tarjetas().find(x => x.id == UI.editaResp);
     if (!t) { if (w) w.remove(); UI.editaResp = null; }
@@ -2464,6 +2594,7 @@ function pinta() {
   { let g = $("#piensa-glob"); if (UI.ocupado == "foto") { if (!g) { g = document.createElement("div"); g.id = "piensa-glob"; g.innerHTML = piensaHTML(PIENSA.foto, "La IA lee el dibujo; después usted confirma cada muro."); document.body.appendChild(g); } } else if (g) g.remove(); }
   if (!E) { $("#b-chat").hidden = true; const md = SALUD && SALUD.modelo, hay = !!(md && md.conectado);
     $("#ini-pais").hidden = UI.iniPaso == "modo"; $("#ini-modo").hidden = UI.iniPaso != "modo";
+    if (UI.iniPaso == "modo" && CATS[UI.pais]) { const h = ubIniHTML(), w = $("#ini-ub"); if (w.dataset.k !== h) { w.dataset.k = h; w.innerHTML = h; } }
     $("#b-foto").disabled = !SALUD || UI.ocupado == "foto";      // sin IA igual se puede subir un DXF (lo lee un programa) $("#b-foto").querySelector("b").textContent = UI.ocupado == "foto" ? "Leyendo el bosquejo…" : "Subir bosquejo (foto)";
     $("#foto-motivo").hidden = hay; $("#foto-motivo").textContent = !SALUD ? "Consultando al servidor si hay lector de bosquejos…" : SALUD.error ? "No se pudo consultar al servidor: el lector de bosquejos queda deshabilitado."
       : `Sin IA: el servidor no tiene un modelo de IA configurado (${md.motivo}). «Subir bosquejo» solo lee archivos DXF (los lee un programa); para fotos y PDF dibuje el plano a mano, cargue el ejemplo o abra un proyecto guardado.`;

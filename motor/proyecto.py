@@ -343,8 +343,11 @@ def _opcionales(p, pisos, segs, errores):
                     errores.append(f"panos piso {n}: cada paño es [x0, y0, x1, y1]"); continue
                 v = [_num(z, f"panos piso {n}", errores) for z in q]
                 if None not in v:
-                    if v[2] - v[0] < F(3, 10) or v[3] - v[1] < F(3, 10):
-                        errores.append(f"panos piso {n}: paño sin ancho")
+                    if (v[2] - v[0] < F(3, 10) or v[3] - v[1] < F(3, 10)) and not any(MUROS_JUNTOS in e for e in errores):
+                        c = lambda z: f"{float(z):.2f}".replace(".", ",")
+                        eje, z0, z1 = ("x", v[0], v[2]) if v[2] - v[0] < F(3, 10) else ("y", v[1], v[3])
+                        errores.append(f"panos piso {n}: paño de {c(z1 - z0)} m entre {eje} = {c(z0)} y {eje} = {c(z1)}: dos muros "
+                                       "de carga o vigas paralelos a menos de 0,30 m; únalos o sepárelos")
                     total += max(F(0), v[2] - v[0]) * max(F(0), v[3] - v[1])
             if len(errores) == antes:
                 from shapely.geometry import box
@@ -382,6 +385,10 @@ def _opcionales(p, pisos, segs, errores):
                     _num(losa["liviana_kPa"], f"cargas.niveles {n} liviana_kPa", errores, F(5, 100), F(5))
                 elif not (isinstance(losa, str) and losa in M.E020_ALIGERADO):
                     errores.append(f"cargas.niveles {n}: losa no válida")
+
+
+SEP_MIN_MUROS = F(3, 10)     # m entre ejes: con menos, el paño de losa entre dos muros de carga paralelos no tiene ancho
+MUROS_JUNTOS = ": muros de carga paralelos a "
 
 
 def validar(p):
@@ -481,6 +488,10 @@ def _validar(p):
             separados, comun = abs(c1 - c2), min(b1, b2) - max(a1, a2)
             if comun > SOLAPE and (separados <= CH.TOL_EJE or separados < grueso.get(p1, CAJA_ALINEADA)):
                 errores.append(f"{x1['id']} y {x2['id']} se solapan (ocupan el mismo sitio)")
+            elif (comun > SOLAPE and l1 == l2 == "muros" and x1["estructural"] is True and x2["estructural"] is True
+                  and separados < SEP_MIN_MUROS):        # 6-dic (Sergio): la losa entre ellos no forma paño; se avisa claro
+                errores.append(f"{x1['id']} y {x2['id']} (piso {p1}){MUROS_JUNTOS}{f'{float(separados):.2f}'.replace('.', ',')} m entre ejes"
+                               + "; únalos en una sola línea o sepárelos al menos 0,30 m")
             elif comun <= SOLAPE and CH.TOL_EJE < separados < CAJA_ALINEADA:
                 errores.append(f"{x1['id']} y {x2['id']}: ejes casi alineados ({float(separados):.2f} m); confirme la cota")
     for piso, d, c, a, b, x in segs["vanos"]:
@@ -759,7 +770,8 @@ def _autoprueba():
     falla(lambda q: q["niveles"].update({"01": {"altura_libre": 3.9, "t": 0.3}}), "no válida o repetida")
     falla(lambda q: q["diafragmas"].update({"1": [{"contorno": [[0, 0], [1, 0], [1, 1], [0, 1]]}]}), "fuera del contorno")
     falla(lambda q: q.update(vigas_cimentacion=[{"x0": 0, "y0": 0, "x1": 0.1, "y1": 0, "b": 100}]), "revise la unidad")
-    falla(lambda q: q.update(panos={"1": [[0, 0, 0, 0]]}), "sin ancho")
+    falla(lambda q: q.update(panos={"1": [[0, 0, 0, 0]]}), "paño de 0,00 m entre x = 0,00 y x = 0,00")
+    falla(lambda q: q["muros"].append(otro(q["muros"][2], "N4", y0=3.2, y1=3.2, estructural=True)), "N4 (piso 1): muros de carga paralelos a 0,20 m")   # 6-dic
     falla(lambda q: q.update(panos={"1": [[0, 0, 1, 1]]}), "no cubren la planta")
     falla(lambda q: q.update(losa_aligerada={"placa_mm": 50, "vigueta_mm": 100, "separacion_mm": -600}), "revise la unidad")
     falla(lambda q: q.update(cimentacion={"b_mm": 1e9, "h_mm": 300, "fondo_mm": 500, "sobresale_mm": 80}), "revise la unidad")

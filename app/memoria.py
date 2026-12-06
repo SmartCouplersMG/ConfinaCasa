@@ -905,7 +905,7 @@ ESTADOS = {"con_hallazgos": "Con hallazgos: hay requisitos que no se cumplen en 
            "no_evaluable": "No evaluable con los datos dados"}
 
 
-def _resumen(p, res, cor, losa, totales, sismo=None):
+def _resumen(p, res, cor, losa, totales, sismo=None, viento=None):
     """Primera página: lo esencial en una tabla, para el propietario y para el revisor."""
     u = p.get("ubicacion") or {}
     norma = "NSR-10 Título E (Colombia)" if p["pais"] == "CO" else "E.070-2006 y E.030 (Perú, pre-chequeo)"
@@ -929,6 +929,8 @@ def _resumen(p, res, cor, losa, totales, sismo=None):
         filas.append(["Losa de entrepiso", nom.get(losa["tipo"], str(losa["tipo"])) + (f", luz {_n(losa['luz'])} m" if losa.get("luz") else "")])
     if sismo:
         filas.append(["Análisis sísmico aproximado", sismo])
+    if viento:
+        filas.append(["Viento sobre la casa", viento])
     filas.append(["Lo que sigue", "Un ingeniero revisa esta memoria y los planos, completa lo marcado «lo define el ingeniero» y firma."])
     return _tabla(["Concepto", "Valor"], filas, "res")
 
@@ -1072,6 +1074,54 @@ def _fig_sismo(v, fig):
             "no se suma." if nc else "") + "</figcaption></figure>")
 
 
+def _fig_espectro(est, fig):
+    """Figura: espectro elástico de aceleraciones (en g contra T) con el de diseño (÷R) y el punto de la casa. CO: NSR-10
+    A.2.6 (ec. A.2.6-3 y A.2.6-5, meseta hasta TC, TL = 2,4·Fv), las mismas cifras de sismo_co; PE: Z·U·C·S de la
+    E.030 (C = 2,5 hasta TP, 2,5·TP/T hasta TL, 2,5·TP·TL/T²) con TP y TL de la Tabla N° 5."""
+    import metodos as MET
+    S, SP = est["sismo"], est["sismo_param"]
+    if est.get("pais") == "PE":
+        TP, TL = map(float, MET.TP_TL[SP["suelo"]])
+        k = SP["Z"] * SP["U"] * SP["S"]
+        Sa = lambda T: k * 2.5 * (1 if T <= TP else TP / T if T < TL else TP * TL / T ** 2)
+        marcas, nom = [("TP", TP), ("TL", TL)], "Z·U·C·S"
+        cita = "E.030-2026: factor C y Tabla N° 5 (TP y TL del suelo " + str(SP["suelo"]) + ")"
+    else:
+        Aa, Av, Fa, Fv, I = SP["Aa"], SP["Av"], SP["Fa"], SP["Fv"], SP["I"]
+        TC, TL = S["TC"], 2.4 * Fv
+        Sa = lambda T: 2.5 * Aa * Fa * I if T <= TC else (1.2 * Av * Fv * I / T if T <= TL else 1.2 * Av * Fv * TL * I / T ** 2)
+        marcas, nom = [("TC", TC), ("TL", TL)], "Sa"
+        cita = "NSR-10 A.2.6.1, ec. A.2.6-3 a A.2.6-5 (meseta desde T = 0, la que usa la fuerza horizontal equivalente)"
+    R, T0 = S["R"], S["T"]
+    Tmax = min(max(4.0, marcas[-1][1] * 1.15), 6.0)
+    x0, x1, y0, y1 = 60, 580, 250, 30
+    top = Sa(0)
+    X = lambda T: x0 + (x1 - x0) * T / Tmax
+    Y = lambda v: y0 - (y0 - y1) * v / (top * 1.15)
+    ts = [Tmax * i / 300 for i in range(301)]
+    curva = lambda f: " ".join(f"{X(t):.1f},{Y(f(t)):.1f}" for t in ts)
+    ejes = (f"<line x1='{x0}' y1='{y0}' x2='{x1}' y2='{y0}' stroke='#000'/><line x1='{x0}' y1='{y0}' x2='{x0}' y2='{y1 - 10}' stroke='#000'/>"
+            + "".join(f"<line x1='{X(t):.1f}' y1='{y0}' x2='{X(t):.1f}' y2='{y0 + 4}' stroke='#000'/><text x='{X(t):.1f}' y='{y0 + 16}' "
+                      f"font-size='10' text-anchor='middle'>{_n(t, 1)}</text>" for t in [i * 0.5 for i in range(int(Tmax / 0.5) + 1)])
+            + "".join(f"<line x1='{x0 - 4}' y1='{Y(v):.1f}' x2='{x0}' y2='{Y(v):.1f}' stroke='#000'/><text x='{x0 - 6}' y='{Y(v) + 3:.1f}' "
+                      f"font-size='10' text-anchor='end'>{_n(v, 2)}</text>" for v in [top * i / 4 for i in range(5)])
+            + f"<text x='{(x0 + x1) / 2}' y='{y0 + 34}' font-size='11' text-anchor='middle'>Período T (s)</text>"
+            f"<text x='16' y='{(y0 + y1) / 2}' font-size='11' text-anchor='middle' transform='rotate(-90 16 {(y0 + y1) / 2})'>{nom} (g)</text>")
+    mk = "".join(f"<line x1='{X(t):.1f}' y1='{y1}' x2='{X(t):.1f}' y2='{y0}' stroke='#999' stroke-dasharray='3 3'/>"
+                 f"<text x='{X(t) + 3:.1f}' y='{y1 + 10}' font-size='10' fill='#555'>{n} = {_n(t, 2)} s</text>" for n, t in marcas if t <= Tmax)
+    pt = (f"<circle cx='{X(T0):.1f}' cy='{Y(Sa(T0)):.1f}' r='5' fill='#c0392b'/>"
+          f"<text x='{X(T0) + 8:.1f}' y='{Y(Sa(T0)) - 8:.1f}' font-size='11' fill='#c0392b'>casa: T = {_n(T0, 3)} s, {nom} = {_n(Sa(T0), 3)}</text>"
+          f"<circle cx='{X(T0):.1f}' cy='{Y(Sa(T0) / R):.1f}' r='4' fill='#1f4e8c'/>"
+          f"<text x='{X(T0) + 8:.1f}' y='{Y(Sa(T0) / R) - 6:.1f}' font-size='11' fill='#1f4e8c'>{nom}/R = {_n(Sa(T0) / R, 3)}</text>")
+    svg = (f"<svg viewBox='0 0 600 300' width='600' xmlns='http://www.w3.org/2000/svg'>{ejes}{mk}"
+           f"<polyline points='{curva(Sa)}' fill='none' stroke='#c0392b' stroke-width='2'/>"
+           f"<polyline points='{curva(lambda t: Sa(t) / R)}' fill='none' stroke='#1f4e8c' stroke-width='2' stroke-dasharray='6 4'/>{pt}"
+           f"<text x='{x1}' y='{Y(top) - 6:.1f}' font-size='10' text-anchor='end' fill='#c0392b'>elástico</text>"
+           f"<text x='{x1}' y='{Y(top / R) - 6:.1f}' font-size='10' text-anchor='end' fill='#1f4e8c'>reducido ({nom}/R, R = {_n(R)})</text></svg>")
+    return (f"<figure>{svg}<figcaption><b>Figura {next(fig)}.</b> Espectro de aceleraciones del sitio: elástico (línea llena) y "
+            f"reducido por R (discontinua), con el punto de la casa en su período fundamental aproximado. {_e(cita)}.</figcaption></figure>")
+
+
 def _s_sismo(p, fig):
     """Capítulo informativo (solo Colombia): fuerza horizontal equivalente del Título A, reparto por rigidez y cortante por
     paño de D.10.7-18 (app/analisis_sismico.py, el mismo de la tarjeta de Resultados y del 3D). No cambia el estado (D4).
@@ -1100,6 +1150,7 @@ def _s_sismo(p, fig):
              ["Vs = Sa·W", f"{_n(S['Vs'], 1)} kN", _pas_html(F["Vs"])],
              ["R = φa·φp·φr·R0", f"{_n(S['R'])} (R0 = 2,0; φp por la torsión calculada)", _pas_html(F["R"]) + " " + _pas_html(F["phi_p"])]]
     h += "<h3>Parámetros</h3>" + _tabla(["Parámetro", "Valor", "Fuente"], filas)
+    h += "<h3>Espectro de respuesta</h3>" + _fig_espectro(est, fig)
     h += "<h3>Fuerzas por nivel</h3>" + _tabla(["Nivel", "h (m)", "W (kN)", "Fs (kN)", "E = Fs/R (kN)"],
                                                [[f["nivel"], _n(f["h"]), _n(f["W"], 1), _n(f["Fs"], 1), _n(f["E"], 1)] for f in S["fuerzas"]])
     h += "<p class='nota'>Fuente de la distribución: " + _pas_html(F["Fx"]) + "; de E = Fs/R: " + _pas_html("NSR10-TituloA#A.3.1.1") + ".</p>"
@@ -1168,6 +1219,7 @@ def _s_sismo_pe(A, est, fig):
              ["Unidad / v'm", f"{_e(est['unidad'])} / {_n(est['vm_MPa'])} MPa" + (" (SUPUESTO)" if supuesta else ""),
               _fuentes_pe(F["vm"])]]
     h += "<h3>Parámetros</h3>" + _tabla(["Parámetro", "Valor", "Fuente"], filas)
+    h += "<h3>Espectro de respuesta</h3>" + _fig_espectro(est, fig)
     h += "<h3>Fuerzas por nivel</h3>" + _tabla(["Nivel", "h (m)", "P (kN)", "Fi (kN)"],
                                                [[f["nivel"], _n(f["h"]), _n(f["W"], 1), _n(f["E"], 1)] for f in S["fuerzas"]])
     h += "<p class='nota'>Fuente de la distribución: " + _fuentes_pe(F["Fi"]) + ".</p>"
@@ -1211,6 +1263,79 @@ def _s_sismo_pe(A, est, fig):
             f"con el sismo moderado{', ladrillo supuesto' if supuesta else ''}) — capítulo 6")
     return h, res1
 
+def _s_viento(p, cubierta):
+    """Capítulo informativo: viento sobre la casa entera (sistema principal, correas.viento_casa) comparado piso a piso con
+    el cortante sísmico del capítulo anterior. Devuelve (html, resumen de una línea) o None si no hay análisis sísmico."""
+    import analisis_sismico as A
+    import modelo3d as M3
+    try:
+        est, arq = A.analizar(p)
+    except ValueError as ex:                         # sin sismo (p. ej. sin columnas) el viento sale igual, sin comparar
+        est, arq, sin_sismo = None, M3.modelo3d(p), str(ex)
+    niv = arq["meta"]["niveles"]
+    pisos = []
+    for n in range(1, int(p["pisos"]) + 1):
+        ms = [m for m in p["muros"] if int(m["piso"]) == n]
+        xs = [float(m[k]) for m in ms for k in ("x0", "x1")]; ys = [float(m[k]) for m in ms for k in ("y0", "y1")]
+        L = niv[n]
+        pisos.append({"piso": n, "z0": float(L["z_base"]), "ztop": float(L["z_base"]) + float(L["H"]) + float(L["hv"]),
+                      "dx": max(xs) - min(xs), "dy": max(ys) - min(ys)})
+    mc, cub = arq["meta"].get("cubierta") or {}, dict(cubierta or {})
+    c = None
+    if p.get("tipo_cubierta", "liviana") == "liviana" and "z_alero" in mc and "z_cumbrera" in mc:
+        c = {"eje": mc["cumbrera"], "theta": round(math.degrees(math.atan(mc["pendiente"])), 2), "z_alero": mc["z_alero"], "z_cumbrera": mc["z_cumbrera"]}
+    v = correas.viento_casa(p["pais"], pisos, c, region=cub.get("region_viento"), V_kmh=cub.get("V_viento_kmh"))
+    E = lambda n: sum(f["E"] for f in est["sismo"]["fuerzas"] if f["nivel"] >= n) if est else None
+    sa, d = _sa(*v["pasajes"]), v["detalle"]
+    co = p["pais"] == "CO"
+    h = ("<p class='alerta'>Capítulo informativo para el ingeniero, como el análisis sísmico: no cambia el resultado de la "
+         "revisión. Compara la fuerza horizontal del viento sobre toda la casa con el cortante sísmico de cada piso, para ver "
+         "cuál de las dos manda en los muros." + ("" if not sa else " Los pasajes del viento sobre la casa están PENDIENTES de "
+         "aprobar.") + "</p>")
+    if co:
+        h += ("<p>Método: procedimiento simplificado del sistema principal (Método 1, B.6.4.2.1): ps = λ·Kzt·I·ps10 (ec. B.6.4-1), "
+              "con ps10 de la Fig. B.6.4-2 por zona (A: franja de 2a en el extremo del muro; C: resto del muro; B y D: lo mismo en "
+              "la proyección del techo, no menos que 0 por la nota 7), interpolado en la pendiente. Viento perpendicular a la "
+              "cumbrera con la pendiente real; paralelo a ella con θ = 0 y la culata cargada como muro (nota 3). Se toma el mayor "
+              "entre ese caso y el mínimo de 0,40 kN/m² sobre toda la proyección vertical (B.6.4.2.1.1). Velocidad para B.2.4 "
+              "(1.0W): el mismo nivel de la fuerza sísmica E = Fs/R.</p>")
+        filas = [["Región de viento", f"{d['region']}: V {d['V_B23_m_s']} m/s (B.2.3) y {d['V_B24_m_s']} m/s (B.2.4); factor "
+                                      f"({d['V_B24_m_s']}/{d['V_B23_m_s']})² = {_n(d['factor_V24_V23'], 3)}"],
+                 ["λ (exposición " + d["exposicion"] + ")", f"{_n(d['lambda'], 3)} a h = {_n(d['h_lambda_m'])} m"],
+                 ["Kzt · I", f"{d['Kzt']:g} · {d['I']:g}"], ["a (ancho de la franja de extremo es 2a)", f"{_n(d['a_m'])} m"]]
+    else:
+        h += ("<p>Método: E.020 12.4, Ph = 0,005·C·Vh² con C = 0,8 a barlovento + 0,6 a sotavento (Tabla 4, superficies "
+              "verticales; 12.1: simultáneas) sobre toda la proyección vertical. Fuerza de SERVICIO: la E.030 da el sismo a "
+              "nivel de resistencia, así que la comparación es solo orientativa.</p>")
+        filas = [["Velocidad", f"V = {_n(d['V_kmh'], 0)} km/h; Vh = {_n(d['Vh_kmh'], 1)} km/h"],
+                 ["Presión", f"q = 0,005·Vh² = {_n(d['q_kN_m2'], 3)} kN/m²; C = {_n(d['C'], 1)}"]]
+    h += "<h3>Parámetros</h3>" + _tabla(["Dato", "Valor"], filas)
+    rf, peor = [], None
+    for f in v["filas"]:
+        e = E(f["piso"]); r = f["F_kN"] / e if e else None
+        if r is not None and (peor is None or r > peor[0]):
+            peor = (r, f)
+        rf.append([f"Piso {f['piso']} · {f['dir']}", _n(f["theta"], 1) + "°" if co else "—",
+                   ", ".join(_n(x, 3) for x in f["ps_A_B_C_D"]) if co else "—", _n(f["area_m2"], 1),
+                   _n(f["F_kN"], 1) + (" (mínimo 0,40)" if f["rige_minimo"] else "") + sa, _n(e, 1) if e is not None else "—",
+                   f"<b>{'viento' if r and r > 1 else 'sismo'}</b> ({_n(r, 2)})" if r is not None else "—"])
+    if not est:
+        h += f"<p class='alerta'>Sin comparación con el sismo: el análisis sísmico no se pudo hacer ({_e(sin_sismo)}).</p>"
+    h += "<h3>Viento y sismo por piso y dirección</h3>" + _tabla(
+        ["Piso · dirección del viento", "θ usada", "ps A, B, C, D (kN/m²)" if co else "—", "Área proyectada (m²)",
+         "Cortante por viento (kN)", "Cortante sísmico E (kN)", "Manda (viento/sismo)"], rf)
+    h += ("<h3>Supuestos</h3><ul>" + "".join(f"<li>{_e(x)}</li>" for x in v["supuestos"]) +
+          "<li>Cortante del piso = fuerza sobre todo lo que queda por encima de la mitad de su altura (la mitad de abajo "
+          "pasa directo al nivel inferior); fachada = medida en planta del rectángulo de muros de cada piso, perpendicular al "
+          "viento.</li><li>El reparto del viento entre los muros es el mismo del sismo (por rigidez), así que si el sismo "
+          "manda en el cortante del piso, manda también en cada muro. El empuje del viento fuera del plano de cada muro y el "
+          "levantamiento de la cubierta van aparte (capítulo de correas).</li>"
+          "<li>Pasajes: " + " ".join(_pas_html(i) for i in v["pasajes"]) + "</li></ul>")
+    res1 = (f"informativo: el viento llega como máximo al {round(100 * peor[0])} % del cortante sísmico (piso {peor[1]['piso']}, "
+            f"{peor[1]['dir']}){': manda el sismo' if peor[0] <= 1 else ': MANDA EL VIENTO'} — capítulo 7" if peor else None)
+    return h, res1
+
+
 def memoria(proyecto, resultado, cubierta=None):
     p, res = proyecto, flujo.a_json(resultado)
     if not p.get("confirmado"):
@@ -1227,23 +1352,27 @@ def memoria(proyecto, resultado, cubierta=None):
                    list((losa or {}).get("pasajes", {}).values()))
     fig = iter(range(1, 10))
     f1, f2 = _fig_muros(res, fig), _fig_regla(res, fig)
-    f3 = _fig_correa(cor, fig)
     sis = _s_sismo(p, fig)
+    vie = _s_viento(p, cubierta)
+    f3 = _fig_correa(cor, fig)                       # después del sismo: las figuras quedan numeradas en el orden del texto
     secciones = [
-        ("1. Descripción del proyecto y alcance", _s1(p, res)),
-        ("2. Normas y documentos", _s2(res, ids)),
-        ("3. Materiales", _s3(p, cor)),
-        ("4. Avalúo de cargas", _s4(filas, totales, p["pais"])),
-        ("5. Análisis de cada criterio", f1 + f2 + _s5(res)),
-        *([("6. Análisis sísmico aproximado (informativo, " + ("E.030 y E.070)" if p["pais"] == "PE" else "Títulos A, B y D)"), sis[0])]
+        ("Descripción del proyecto y alcance", _s1(p, res)),
+        ("Normas y documentos", _s2(res, ids)),
+        ("Materiales", _s3(p, cor)),
+        ("Avalúo de cargas", _s4(filas, totales, p["pais"])),
+        ("Análisis de cada criterio", f1 + f2 + _s5(res)),
+        *([("Análisis sísmico aproximado (informativo, " + ("E.030 y E.070)" if p["pais"] == "PE" else "Títulos A, B y D)"), sis[0])]
           if sis else []),
-        (f"{6 + bool(sis)}. Correas de cubierta (con viento)", f3 + _s6(cor, sup_cub)),
-        (f"{7 + bool(sis)}. Losa de entrepiso: vigueta o franja", _s_losa(losa, p["pais"])),
-        (f"{8 + bool(sis)}. Losa de contrapiso (guía ilustrativa, no norma)", _s_contrapiso(p, filas)),
-        (f"{9 + bool(sis)}. Supuestos y avisos del motor", _s_motor(p, res)),
-        (f"{10 + bool(sis)}. Supuestos y advertencias de este cálculo", _s7(p, res, sup_av, sup_cub, cor, losa)),
-        (f"{11 + bool(sis)}. Lo que debe definir el ingeniero", _s8(p, res, cor)),
+        *([("Viento sobre la casa y comparación con el sismo (informativo, " + ("E.020)" if p["pais"] == "PE" else "Título B)"), vie[0])]
+          if vie else []),
+        ("Correas de cubierta (con viento)", f3 + _s6(cor, sup_cub)),
+        ("Losa de entrepiso: vigueta o franja", _s_losa(losa, p["pais"])),
+        ("Losa de contrapiso (guía ilustrativa, no norma)", _s_contrapiso(p, filas)),
+        ("Supuestos y avisos del motor", _s_motor(p, res)),
+        ("Supuestos y advertencias de este cálculo", _s7(p, res, sup_av, sup_cub, cor, losa)),
+        ("Lo que debe definir el ingeniero", _s8(p, res, cor)),
     ]
+    secciones = [(f"{k}. {t}", x) for k, (t, x) in enumerate(secciones, 1)]
     cuerpo = "".join(f"<h2 id='sec-{k}'>{_e(t)}</h2>{h}" for k, (t, h) in enumerate(secciones, 1))
     titulo = "Memoria descriptiva y de cálculo — vivienda de mampostería confinada"
     indice = "<ol class='indice'>" + "".join(f"<li><span class='t'>{_e(t.split('. ', 1)[1])}</span><span class='pg' data-sec='{k}'></span></li>"
@@ -1251,7 +1380,7 @@ def memoria(proyecto, resultado, cubierta=None):
     return (f"<!doctype html><html lang='es'><head><meta charset='utf-8'><title>{_e(titulo)}</title><style>{CSS}</style>"
             f"</head><body><div class='portada'><h1>{_e(titulo)}</h1><div class='sello'>BORRADOR generado por la app a partir de los datos "
             "confirmados. No es un plano ni un diseño para construir: lo revisa y firma un ingeniero.</div>"
-            f"<h2>Resumen</h2>{_resumen(p, res, cor, losa, totales, sis and sis[1])}<h3>Contenido</h3>{indice}</div>"
+            f"<h2>Resumen</h2>{_resumen(p, res, cor, losa, totales, sis and sis[1], vie and vie[1])}<h3>Contenido</h3>{indice}</div>"
             f"{cuerpo}<p class='nota'>Huella del proyecto {_e(p['confirmado']['sha256'])}. Las cifras salen del motor y de "
             "pasajes literales de las normas; las rotuladas «pendiente» o «supuesto» no están aprobadas.</p></body></html>")
 
@@ -1308,7 +1437,7 @@ def _autoprueba():
         p = P.confirmar({k: v for k, v in p.items() if k != "confirmado"}, "autoprueba", "2026-12-02")
         res = P.evaluar(p, fila_sin_verificar=True)
         h = memoria(p, res)
-        ns = 12                                            # capítulo 6, análisis sísmico (informativo), en los dos países
+        ns = 13                                            # capítulos 6 y 7: sismo y viento (informativos), en los dos países
         for i in range(1, ns + 1):
             assert f"<h2 id='sec-{i}'>{i}. " in h, (pais, i)
         assert "Análisis sísmico aproximado" in h and "No se pudo hacer el análisis sísmico" not in h, pais

@@ -546,3 +546,49 @@ Corregido en la prueba: al fijar, el front copiaba en `proyecto.vigas` la viga d
 - **Aviso falso en Perú:** seguía diciendo «en Perú casi no hay precios cargados… la cifra que se ve es solo la parte que tiene precio», de cuando había 2 de 8; hoy la cobertura es 100 %. Lo reemplaza un aviso que vale para los dos países y se calcula del CSV: «8 de los 15 precios usados están INFERIDOS del otro país con el factor del CSV (±25 %)», con los insumos nombrados.
 La autoprueba de `app/presupuesto.py` corre ahora 7 plantas variadas además del ejemplo y falla si una línea de «no incluye» no sigue a la casa. Límites que siguen: la app solo admite 1 o 2 pisos (`motor/proyecto.py`), el área construida sin contorno de losa es el rectángulo envolvente de los ejes, y falta el precio colombiano del relleno del entrepiso aligerado.
 
+
+**Pedidos de Sergio del 5-dic (chat, ubicación, medidas, hallazgos sueltos y muros que no cuentan):**
+- Chat: la IA responde con un análisis propio. Primero la respuesta directa, luego el análisis y al final una frase práctica, con las fuentes como [1], [2]… y la línea «Fuentes: …». Una frase sin cita (razonamiento) pasa si no trae cifras, numerales, normas ni medidas escritas con palabras. Cada frase se verifica por separado y la que no pasa se quita sola. Sigue tirándose toda la respuesta si una frase da el resultado de la casa del usuario (`_SOBRE_LA_CASA`, que ahora incluye «cumple»). Si el modelo escribe más de 12 afirmaciones, se recortan conservando la última.
+- Ubicación: justo después de elegir el país, el inicio pide departamento y municipio (o provincia y distrito en PE) con desplegables en cascada sobre la tabla A-4 / Anexo II. Vale para el lienzo, el bosquejo y los ejemplos (manda sobre la del ejemplo), pero no para un archivo abierto. La cabecera muestra «📍 municipio (departamento)», o «📍 Falta la ubicación», y permite cambiarla. Está pendiente el mapa con departamentos: necesita GeoJSON, y descargarlo requiere permiso de Sergio.
+- «Guarde / valide las medidas» en el chat: acción `confirmar_medidas`, equivalente a «Guardar medidas» en cada objeto. La app le pasa a la IA los ids de lo último que se construyó.
+- Mejora (`proponer_muros`):
+  - achica la ventana de arriba, hasta 0,5 m por lado, cuando sobresale de la abertura de abajo, para que sus columnas continúen;
+  - corrige E.3.4 (`propuesta_muros.aberturas`: corre la abertura 0,30 m desde la esquina, separa aberturas vecinas y reduce las ventanas si suman la mitad del muro);
+  - convierte divisorios (`divisorios`): todos en el piso 1, y en el piso 2 solo si están sobre un muro de carga;
+  - cierra bordes de losa sin viga (`_vigas_losa`, acción `viga_losa`).
+
+  Cada cambio se aplica solo si el plano sigue siendo válido. Son supuestos de Claude, sin casos ciegos, pendientes de revisión de Sergio. Con el programa solo, sin IA, los hallazgos que quedan bajan de 2 a 0 en «pequena», de 10 a 1 en «dos», de 1 a 0 en «ocho» y de 12 a 3 en «angosta».
+**Mapa de ubicación (5-dic, descarga autorizada por Sergio):**
+- Dónde están los archivos:
+  - los originales en `03_diseno/mapas/fuente/`: Colombia de jacasta2/colombian_map (MIT, MGN del DANE) y Perú de juaneladio/peru-geojson (MPL-2.0, INEI 2007), con licencias y sha256 en `03_diseno/mapas/README.md`;
+  - `03_diseno/mapas/convertir_mapas.py` (con autoprueba) los pasa a `app/web/mapas/<PAÍS>/`, un archivo por departamento, con los nombres de la tabla A-4 o del Anexo II;
+  - el servidor los entrega en `GET /api/mapa/{pais}/{nombre}`, que pide el código de acceso y valida el nombre con un patrón.
+- Cómo funciona en el inicio: en el paso 2, un clic en el departamento hace zoom y muestra sus municipios (CO) o provincias (PE), y otro clic elige.
+  - El mapa y los desplegables están sincronizados. La fila que vale es la del desplegable; el mapa es orientativo.
+  - Con un mapa que no carga quedan los desplegables.
+- Límites:
+  - San Andrés aparece desplazado (así viene en el archivo de Colombia).
+  - Bogotá se dibuja dentro de Cundinamarca, como en el A-4.
+  - No tienen polígono 27086, 94663 ni Putumayo (PE); se eligen con el desplegable.
+**Revisar también propone mejoras (5-dic, pedido de Sergio).** Si la revisión deja hallazgos, la app llama sola a `/api/mejorar_ia`, con una llamada a la IA por revisión.
+- El semáforo muestra «N alternativa(s) de mejora (la mejor deja X de Y hallazgos)».
+- La ventana de resultados trae la tarjeta «Alternativas de mejora». Cada opción dice cuántos hallazgos dejaría, según el motor (`resultado_candidato`), y tiene «Ver y aplicar» (abre Mejora con esa opción dibujada, donde están Aceptar y Descartar) y «No me interesa».
+- Solo se listan las opciones que bajan los hallazgos sin empeorar ninguno.
+
+**Corregido el mismo día:** «Lámina» y «Memoria» se cerraban sin mostrar nada, por una variable `compras` inexistente copiada de la lista de compras. La memoria en PDF ahora se abre en un visor incrustado y trae un enlace para descargarla.
+
+**Viento sobre la casa en la memoria (6-dic, pedido de Sergio: «incluir el análisis sísmico y el de viento»).** El sismo ya estaba (capítulo 6); el viento solo estaba en las correas. Sergio eligió transcribir primero la Fig. B.6.4-2 (Método 1 del SPRFV) antes que usar solo el mínimo de B.6.1.3.1. Nuevo `04_reglas/pasajes/VIENTO_SPRFV.yaml` con 3 pasajes **APROBADOS por Sergio el 6-dic** (con sus lecturas): `NSR10-TituloB#B.6.4.1.1-B.6.4.2.1`, `NSR10-TituloB#FiguraB.6.4-2-ps10` (ps10 zonas A–D, caso 1, y λ hasta 18 m; transcripción cotejada a ciegas por un subagente: 150/150 cifras iguales, `revision/VERIFICACION_VIENTO_SPRFV.md`; ojo V 33, 25°: B 0,08 y D 0,09) y `E020-2006#12-muros` (C = 0,8 + 0,6 en la proyección vertical). Código: `correas.viento_casa()` (con autoprueba a mano) y capítulo 7 de la memoria `_s_viento` (los siguientes se renumeran solos; la memoria ahora tiene 13 capítulos), que compara el cortante por viento de cada piso y dirección con el sísmico E = Fs/R y sale aunque el sismo no se pueda calcular. Lecturas aceptadas en `nota_lectura` de cada pasaje (factor (V24/V23)², θ = 0 en la dirección longitudinal con la culata como muro, B y D ≥ 0, mínimo 0,40 sobre toda la proyección, cortante = lo que queda sobre la mitad del piso). Casa de ejemplo de 2 pisos: el viento llega al 7 % del sismo.
+
+**Espectro de respuesta en la memoria (6-dic, pedido de Sergio).** El capítulo 6 (sísmico) trae ahora la figura «Espectro de respuesta» (`_fig_espectro` en `app/memoria.py`): espectro elástico y reducido por R, con TC/TL (CO, ec. A.2.6-3 a A.2.6-5, meseta desde T = 0 como la fuerza horizontal equivalente) o TP/TL (PE, factor C de la E.030 y Tabla N° 5), y el punto de la casa en su T. Usa las mismas cifras del cálculo (Sa de la casa = el de la tabla de parámetros). Además la figura de la correa se numera después de las del sismo, así que las figuras quedan en orden 1 a 5.
+
+**Muros de carga paralelos muy juntos y columnas repetidas (6-dic, decisión de Sergio: «aviso claro»).** Al grabar el video del recorrido, «Revisar» fallaba después de aceptar una mejora de la IA, con dos causas:
+- Columnas repetidas: `aplicaMuros` (front) agregaba las columnas del programa sin mirar si ya había una a menos de 5 cm. Ahora no las repite.
+- «paño sin ancho»: dos muros de carga (o una viga y un muro) paralelos a menos de 0,30 m entre ejes hacen que `panos_losa` arme un paño de menos de 0,30 m, y el motor lo rechaza. No se toca la geometría: `proyecto.validar` da un error que nombra los dos muros y su separación («M1.2 y MX (piso 1): muros de carga paralelos a 0,20 m entre ejes; únalos en una sola línea o sepárelos al menos 0,30 m»). Si el paño fino viene de una viga, el error dice el ancho y las coordenadas del paño. Las opciones de «Mejorar con IA» que dejen muros así se descartan, porque pasan por `_validar`. El asistente descarta `muro_nuevo` y `muro_carga` que queden a menos de 0,30 m de un muro de carga paralelo (`_muro_junto`).
+- Pruebas: autoprueba de `proyecto` (casos nuevos), `prueba_pedido`. `pruebas_servidor.py` da 28/32: las 4 que fallan necesitan `05_demo/plano_neiva/proyecto.json`, que no está en este clon. `probar_e2e.py` falla en la línea 459 (espera que no haya `#pm` después de Revisar): es por el cambio del 5-dic («Revisar también propone mejoras»), y hay que actualizar esa prueba. Para correrla: `CODIGO_ACCESO=` vacío, si no, la espera del servidor recibe 401.
+- Video del recorrido: `05_demo/video/recorrido_confinacasa.mp4` (4:45), con `graba.py`, `monta.py` y `srv.py` para volver a grabarlo (usa la API real).
+
+**Paños de losa partidos de más y AVIF (6-dic).**
+- `lamina.panos_losa`: `cubierto()` daba por apoyado todo tramo de 0,10 m o menos aunque en la línea no hubiera muro ni viga. Con dos bordes de ventana cerca (por ejemplo, una ventana en el muro x = 0 que termina en y = 1,80 y otra abajo que termina en x = 3,50), la losa salía partida en una tira de 0,20 m, y el motor rechazaba el plano con «paño sin ancho». Esa fue la causa del rechazo intermitente al grabar el video, no solo los muros paralelos juntos. Ahora, sin ningún apoyo en la línea, no hay apoyo. Caso nuevo en la autoprueba de la lámina (con el código anterior el lado derecho salía en 3 paños; ahora en 1).
+- Bosquejo en AVIF: la API de Claude no lee AVIF, así que el navegador lo pasa a PNG antes de enviarlo (`aPng` en `leeFoto`). `#f-foto` acepta `.avif`.
+- `probar_e2e.py` está al día con el cambio del 5-dic: «Mejorar con IA» usa la propuesta que pidió «Revisar» y no la pide otra vez. Para correrla: `CODIGO_ACCESO=` y `LIMITE_MINUTO=` vacíos. Pasa hasta la parte de Neiva, que necesita `05_demo/plano_neiva/proyecto.json`.
+- Video: tres caminos (lienzo en blanco y el asistente traza una casa de 8 × 13 m; plano en AVIF de 2 pisos con su cuestionario; ejemplo con el recorrido completo, que incluye el acero en el 3D), 8:26 min.
